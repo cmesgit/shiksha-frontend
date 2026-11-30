@@ -64,6 +64,45 @@
   color: var(--brand-2);
 }
 
+/* ── Screenshots ── */
+.dlapp-shots-container {
+  padding-bottom: 8px;
+}
+
+.dlapp-shots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.dlapp-shot-frame {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--sh-card);
+  border: 1px solid var(--line);
+  line-height: 0;
+}
+
+.dlapp-shot-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .dlapp-shots-grid {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 420px;
+  }
+  .dlapp-shots-grid .dlapp-shot-frame:last-child {
+    grid-column: 1 / -1;
+    max-width: 48%;
+    margin: 0 auto;
+  }
+}
+
 /* ── Install steps ── */
 .dlapp-container {
   max-width: 1100px;

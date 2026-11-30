@@ -16,6 +16,15 @@ import { HeroDeco } from './hero/HeroLook';
 const DOWNLOAD_URL = 'https://shiksha-media.b-cdn.net/public-downloads/shikshacom-app-latest.apk';
 const QR_IMG = '/app-download-qr.png';
 
+/* Real screen captures taken while device-verifying the app (an A55, both
+   accounts), not mockups — so this gallery only ever shows what the app
+   actually looks like today. */
+const SCREENSHOTS = [
+  { src: '/app-screenshots/student-home.png', alt: "A student's Home screen, showing the week calendar and syllabus progress" },
+  { src: '/app-screenshots/teacher-home.png', alt: "A teacher's Home screen, showing items to review and private session requests" },
+  { src: '/app-screenshots/settings-profiles.png', alt: 'Settings, including managing more than one learner profile on one account' },
+];
+
 const STEPS = [
   {
     icon: 'download',
@@ -82,6 +91,21 @@ const DownloadApp = () => {
             </div>
           </div>
         </header>
+
+        <div className="dlapp-container dlapp-shots-container">
+          <div className="dlapp-head">
+            <h2>See it in action</h2>
+            <p>Real screens from the app — a student's Home, a teacher's Home, and account settings.</p>
+          </div>
+
+          <div className="dlapp-shots-grid">
+            {SCREENSHOTS.map((shot) => (
+              <div key={shot.src} className="dlapp-shot-frame">
+                <img src={shot.src} alt={shot.alt} loading="lazy" />
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div className="dlapp-container">
           <div className="dlapp-head">
