@@ -90,7 +90,7 @@
           mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%); }
 .ep-hero__glow { position: absolute; border-radius: 50%; pointer-events: none; }
 .ep-hero__glow--1 { width: 600px; height: 600px; top: -280px; right: -100px;
-  background: radial-gradient(circle, rgba(44,99,46,.34), transparent 70%); }
+  background: radial-gradient(circle, rgba(30,41,59,.34), transparent 70%); }
 .ep-hero__glow--2 { width: 420px; height: 420px; bottom: -220px; left: -100px;
   background: radial-gradient(circle, rgba(255,145,1,.26), transparent 70%); }
 
@@ -112,7 +112,7 @@
   font-family: "Montserrat", sans-serif; font-size: 48px; font-weight: 900; color: #fff;
 }
 .ep-hero__introBtn { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px;
-  background: rgba(0,50,35,.86); color: #fff; border: none; border-radius: 999px;
+  background: rgba(30,41,59,.86); color: #fff; border: none; border-radius: 999px;
   padding: 5px 10px 5px 7px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
 .ep-hero__introBtn i { width: 16px; height: 16px; border-radius: 50%; background: var(--sk-orange, #ff9900);
   display: grid; place-items: center; font-size: 8px; font-style: normal; }
@@ -164,7 +164,7 @@
    underneath it. Left in place so the restructure does not have to
    rediscover it. */
 .ep-hero__col3 { min-width: 0; }
-.ep-panel { position: sticky; top: calc(var(--ep-header-h, 78px) + 16px); background: linear-gradient(0deg, rgba(0,0,0,.3), rgba(0,0,0,.3)), rgba(0,50,35,.9);
+.ep-panel { position: sticky; top: calc(var(--ep-header-h, 78px) + 16px); background: linear-gradient(0deg, rgba(0,0,0,.3), rgba(0,0,0,.3)), rgba(30,41,59,.92);
   border-radius: 18px; padding: 20px; color: #fff; }
 .ep-panel__price { font-family: "Montserrat", sans-serif; font-size: 28px; font-weight: 900; letter-spacing: -.8px; }
 .ep-panel__sub { font-size: 11.5px; color: rgba(255,255,255,.6); margin-bottom: 14px; }
