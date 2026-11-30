@@ -76,7 +76,7 @@ export default function DownloadAppHome() {
                   <img src="/app-download-qr.png" alt="QR code linking to the Shikshacom app download" />
                   <div className="dlh-card-copy">
                     <b>Scan to install</b>
-                    <p>Android only, direct download — no Play Store yet.</p>
+                    <p>Android only, direct download.</p>
                   </div>
                 </div>
               </div>

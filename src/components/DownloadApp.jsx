@@ -77,8 +77,7 @@ const DownloadApp = () => {
                 </Link>
               </div>
               <p className="dlapp-note">
-                Not on the Play Store yet — this is a direct install. An iOS version
-                is on the way.
+                This is a direct install. An iOS version is on the way.
               </p>
             </div>
 
@@ -110,7 +109,7 @@ const DownloadApp = () => {
         <div className="dlapp-container">
           <div className="dlapp-head">
             <h2>Installing it takes a minute</h2>
-            <p>Three steps, since this isn’t coming from the Play Store yet.</p>
+            <p>Three steps to get it installed.</p>
           </div>
 
           <div className="dlapp-steps-grid">
