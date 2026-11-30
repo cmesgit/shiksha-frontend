@@ -94,6 +94,7 @@ const Footer = () => {
               <li><Link to="/skill/browse">Skill Development</Link></li>
               <li><Link to="/counselling">Counselling</Link></li>
               <li><Link to="/upcoming">Placement</Link></li>
+              <li><Link to="/download-app">Download App</Link></li>
               <li><Link to="/become-faculty">Become a Faculty</Link></li>
               {/* The Skill Dev half of the same offer. Its absence here (and
                   in the Navbar drawer) is why the track had no public door. */}

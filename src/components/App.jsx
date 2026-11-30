@@ -93,6 +93,7 @@ const CurrentAffairs   = lazy(() => import("./CurrentAffairs"));
 const CurrentAffairDetail = lazy(() => import("./CurrentAffairDetail"));
 const Payment          = lazy(() => import("./Payment"));
 const Upcoming         = lazy(() => import("./Upcoming"));
+const DownloadApp      = lazy(() => import("./DownloadApp"));
 // /quiz picks between the Quiz Hub and the "coming soon" placeholder at
 // runtime, on the public_quiz_hub_enabled flag. QuizRoute owns that choice
 // and lazy-loads only the one it needs — see its header comment.
@@ -634,6 +635,7 @@ function App() {
         } />
 
         <Route path="/upcoming"        element={<Upcoming />} />
+        <Route path="/download-app"    element={<DownloadApp />} />
         <Route path="/payment"         element={<Page><Payment /></Page>} />
         {/* Forum renders its OWN chrome (topstrip/header/sitenav) to match the
             standalone design, so it sits outside the marketing <Page> wrapper —

@@ -48,12 +48,6 @@ const Upcoming = () => {
      
     },
     {
-      title: "Mobile App Launch",
-      description: "Native mobile applications for iOS and Android",
-      status: "Coming Soon",
-      
-    },
-    {
       title: "AI-Powered Learning Paths",
       description: "Personalized learning recommendations using AI",
       status: "Research Phase",

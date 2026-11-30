@@ -77,6 +77,7 @@ import {
   IcInfo,
   IcMail,
   IcChat,
+  IcPhone,
 } from "./home/HomeIcons";
 
 /* ────────────────────────── MENU DATA ────────────────────────── */
@@ -277,6 +278,7 @@ const RESOURCES_MENU = [
   // /upcoming. Three entry points with the same name, two behaviours. That
   // page now leads with a Placements card, so this one links there too.
   { title: "Placements", icon: IcBriefcase, to: "/upcoming", desc: "Career & placement support." },
+  { title: "Download App", icon: IcPhone, to: "/download-app", desc: "Get ShikshaCom on your Android phone." },
 ];
 
 // "Vision & Mission" and "Why ShikshaCom" used to sit between About Us and
