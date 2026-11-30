@@ -9,6 +9,18 @@
    and FilterSidebar.css already are. */
 
 .ep-loading { padding: 60px; text-align: center; color: var(--sk-body, #5e7469); }
+
+/* Slate + orange, scoped to this page only — shadows theme.css's global
+   --sk-green, --sk-mint and --sk-ink tokens without touching them, so no
+   other page that reads those globals (Home, Courses, etc.) is affected.
+   Mirrors the same override SkillBrowsePage does locally on .skills-page.
+   Was green (design_handoff_dashboards_v2 / Skill Public.dc.html's own
+   choice, never adopted into the P1-P3 build). */
+.ep-page {
+  --sk-green: #ff8f01; --sk-green-dark: #c96a00; --sk-green-deep: #8a4a00;
+  --sk-mint: #fff1dc;
+  --sk-ink: #1e293b; --sk-ink-2: #334155;
+}
 .ep-page    { min-height: 100vh; background: var(--sk-paper, #f6faf7); font-family: var(--sk-font, "Poppins", sans-serif); }
 .ep-back    { display: block; max-width: 1180px; margin: 0 auto; padding: 20px 24px 0; background: none; border: none; color: var(--sk-green-dark, #0b5b3e); font-weight: 600; cursor: pointer; font-size: 14px; position: relative; z-index: 2; text-align: left; }
 .ep-back:hover { text-decoration: underline; }
@@ -122,7 +134,7 @@
 .ep-hero__title { color: var(--sk-body, #5e7469); font-size: 14px; margin-bottom: 14px; }
 
 .ep-tags  { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-.ep-tag   { background: rgba(4,31,9,.05); color: #0b5b3e; padding: 5px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+.ep-tag   { background: rgba(30,41,59,.05); color: var(--sk-green-dark, #c96a00); padding: 5px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
 
 .ep-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px 18px; border: 1px solid var(--sk-line, #edf3ee);
   border-radius: 14px; box-shadow: var(--sk-sh-sm, 0 6px 22px rgba(11,46,32,.06)); margin-top: 20px; }
@@ -171,7 +183,7 @@
   border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
   border: none; font-family: inherit; white-space: nowrap;
 }
-.ep-btn--primary { background: var(--sk-green, #0f9d6b); color: #fff; box-shadow: 0 10px 22px rgba(15,157,107,.24); }
+.ep-btn--primary { background: var(--sk-green, #ff8f01); color: #fff; box-shadow: 0 10px 22px rgba(255,143,1,.24); }
 .ep-btn--primary:hover { background: var(--sk-green-dark, #0b5b3e); }
 .ep-hero__col3 .ep-btn--ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2); }
 .ep-hero__col3 .ep-btn--ghost:hover { background: rgba(255,255,255,.18); }
@@ -255,7 +267,7 @@
 .ep-pill { cursor: pointer; border: 1px solid var(--sk-line, #edf3ee); background: var(--sk-paper, #f6faf7);
   color: var(--sk-ink-2, #2b4237); font-size: 12.5px; font-weight: 600; padding: 7px 13px;
   border-radius: 999px; font-family: inherit; }
-.ep-pill.on { border-color: var(--sk-green, #0f9d6b); background: #e7f6ee; color: #0b5b3e; }
+.ep-pill.on { border-color: var(--sk-green, #ff8f01); background: var(--sk-mint, #fff1dc); color: var(--sk-green-dark, #c96a00); }
 
 /* Sidebar */
 .ep-sidebar { display: flex; flex-direction: column; gap: 16px; }
