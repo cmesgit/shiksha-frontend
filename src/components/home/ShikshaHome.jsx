@@ -11,6 +11,7 @@ import Collaborate from "./Collaborate";
 import Faq from "./Faq";
 import Cta from "./Cta";
 import TickerBand from "./TickerBand";
+import DownloadAppHome from "./DownloadAppHome";
 import { getHomeSectionOrder } from "../../api/contentApi";
 
 // Keys match content.HomeSection on the backend exactly.
@@ -26,6 +27,7 @@ const SECTION_COMPONENTS = {
   faq: Faq,
   cta: Cta,
   ticker_band: TickerBand,
+  download_app: DownloadAppHome,
 };
 
 // Same order as the current site and the design handoff's own composer —
@@ -49,6 +51,10 @@ const DEFAULT_ORDER = [
   // admin has already arranged. The band renders null when empty, so its
   // position only matters once there is something in it.
   "ticker_band",
+  // Same "append last" reasoning as ticker_band above (see content/00XX's
+  // migration docstring) — an admin can drag it anywhere else via the
+  // Content Studio page editor once it exists.
+  "download_app",
 ];
 
 export default function ShikshaHome() {

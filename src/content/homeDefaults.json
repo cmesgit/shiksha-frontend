@@ -125,5 +125,12 @@
     "cta_primary_href": "/courses",
     "cta_secondary_label": "Create free account",
     "cta_secondary_href": "/register"
+  },
+  "download_app": {
+    "eyebrow": "Mobile App",
+    "heading": "Take ShikshaCom with you",
+    "body": "Live classes, assignments, quizzes and expert sessions \u2014 the same account you already use here, now on your phone.",
+    "cta_primary_label": "Download for Android",
+    "cta_primary_href": "/download-app"
   }
 }
