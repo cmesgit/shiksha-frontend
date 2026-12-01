@@ -8,27 +8,27 @@ import { sanitizeInline } from "../../utils/sanitizeInline";
 /* Section-scoped styles, ported from the design handoff's TeachersStudents.jsx —
    shared tokens/classes (--coral, .sec, .peach, .eyebrow, .em, .btn, .rv, etc.)
    come from ShikshaHome.css, imported once by the homepage composer. */
-const css = `.duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.duo-card{background:#fff;border-radius:20px;padding:36px 34px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;box-shadow:var(--sh-sm);transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden;border:1px solid transparent}
+const css = `.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:760px;margin:0 auto}
+.duo-card{background:#fff;border-radius:18px;padding:26px 24px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;box-shadow:var(--sh-sm);transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden;border:1px solid transparent}
 .duo-card:hover{transform:translateY(-6px);box-shadow:var(--sh)}
 .duo-card.teach{background:linear-gradient(160deg,#FFF9E6 0%,#FDEFC1 100%);border-color:rgba(255,178,29,.22)}
 .duo-card.learn{background:linear-gradient(160deg,#EDFBF3 0%,#D9F1E1 100%);border-color:rgba(15,157,107,.22)}
 .duo-card::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at center,rgba(11,46,32,.08) 1.1px,transparent 1.6px);background-size:22px 22px;pointer-events:none;z-index:0}
-.duo-ghost{position:absolute;right:-34px;bottom:-34px;width:180px;height:180px;opacity:.07;pointer-events:none;z-index:0}
+.duo-ghost{position:absolute;right:-26px;bottom:-26px;width:140px;height:140px;opacity:.07;pointer-events:none;z-index:0}
 .duo-card.teach .duo-ghost{color:#B45309}
 .duo-card.learn .duo-ghost{color:var(--coral-dark)}
 .duo-ghost svg{width:100%;height:100%}
-.duo-pill{position:relative;z-index:1;display:inline-block;font-family:var(--font);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:5px 13px;border-radius:999px;margin-bottom:14px}
+.duo-pill{position:relative;z-index:1;display:inline-block;font-family:var(--font);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:10px}
 .duo-card.teach .duo-pill{background:rgba(255,178,29,.18);color:#8A4A05}
 .duo-card.learn .duo-pill{background:rgba(15,157,107,.14);color:var(--coral-dark)}
 .duo-ill,.duo-card h3,.duo-card p,.duo-card .btn{position:relative;z-index:1}
-.duo-ill{width:60px;height:60px;margin-bottom:14px;opacity:.95}
+.duo-ill{width:46px;height:46px;margin-bottom:10px;opacity:.95}
 .duo-card.teach .duo-ill{color:#8A4A05}
 .duo-card.learn .duo-ill{color:var(--coral-dark)}
 .duo-ill svg{width:100%;height:100%}
-.duo-card h3{font-size:21px;font-weight:700}
-.duo-card p{margin-top:10px;font-size:14px;color:var(--body);max-width:320px}
-.duo-card .btn{margin-top:20px}
+.duo-card h3{font-size:18px;font-weight:700}
+.duo-card p{margin-top:8px;font-size:13px;color:var(--body);max-width:280px}
+.duo-card .btn{margin-top:16px}
 @media(max-width:620px){
   .duo{grid-template-columns:1fr}
 }`;
