@@ -38,6 +38,7 @@ import AssistanceProvider, { useAssistance } from "./assistance/AssistanceProvid
 import AssistanceMenu from "./assistance/AssistanceMenu";
 import ControlRequestDialog from "./assistance/ControlRequestDialog";
 import ControlStatusBar from "./assistance/ControlStatusBar";
+import ControlledScreen from "./assistance/ControlledScreen";
 import "./assistance/assistance.css";
 import soundManager from "../../utils/soundManager";
 import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
@@ -659,7 +660,12 @@ export default function GroupSessionClassroomUI({
         {screenShareTrack ? (
           <div className="gs-stage gs-stage--spotlight">
             <div className="gs-spotlight-main">
-              <VideoTrack trackRef={screenShareTrack} />
+              {/* RC-015. Renders the video unchanged unless this user is the
+                  controller of an ACTIVE grant AND the spotlight is the
+                  companion's own track — see ControlledScreen. */}
+              <ControlledScreen trackRef={screenShareTrack}>
+                <VideoTrack trackRef={screenShareTrack} />
+              </ControlledScreen>
               <span className="gs-spotlight-label">
                 {(screenShareTrack.participant?.name || "Presenter")} · Presenting
               </span>
