@@ -42,6 +42,26 @@ export function companionIdentity(hostBindingId) {
 /** DOM `MouseEvent.button` index -> the wire name the companion decodes. */
 const BUTTON_NAMES = ['left', 'middle', 'right'];
 
+/** The companion refuses a wheel delta outside this many steps (wire.rs). */
+export const MAX_WHEEL_STEPS = 10;
+
+/**
+ * Convert a DOM wheel delta to the wire's unit: wheel notches ("normalized
+ * logical wheel steps"), which the Windows adapter scales by WHEEL_DELTA.
+ *
+ * The DOM reports pixels (a notch is ~100 in Chromium), lines (3 per notch) or
+ * pages depending on `deltaMode`. Sending the raw number made the companion
+ * refuse every scroll as out of range (a single notch is 100, the limit is 10).
+ * Positive stays "down"; the adapter owns the sign flip to Windows.
+ */
+export function wheelSteps(delta, deltaMode = 0) {
+  if (!Number.isFinite(delta)) return 0;
+  const steps = deltaMode === 1 ? delta / 3
+    : deltaMode === 2 ? delta * MAX_WHEEL_STEPS
+      : delta / 100;
+  return Math.max(-MAX_WHEEL_STEPS, Math.min(MAX_WHEEL_STEPS, steps));
+}
+
 export class InputTransport {
   /**
    * @param {object} o
@@ -174,6 +194,9 @@ export class InputTransport {
   scroll(dx, dy, point) {
     if (!this.active) return null;
     if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
+    // Always decodable: the companion rejects anything beyond +/-10 steps.
+    dx = Math.max(-MAX_WHEEL_STEPS, Math.min(MAX_WHEEL_STEPS, dx));
+    dy = Math.max(-MAX_WHEEL_STEPS, Math.min(MAX_WHEEL_STEPS, dy));
     const at = this._pointer(point);
     if (!at) return null;
     return this._send('wheel', { dx, dy, ...at }, true);

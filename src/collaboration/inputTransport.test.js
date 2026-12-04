@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  InputTransport, TOPIC_INPUT, TOPIC_MOTION, companionIdentity,
+  InputTransport, wheelSteps, TOPIC_INPUT, TOPIC_MOTION, companionIdentity,
 } from './inputTransport.js';
 import { contentBox, toNormalised, quantise } from './coordinates.js';
 
@@ -273,5 +273,23 @@ describe('button and wheel wire shape (companion decodes strictly)', () => {
     assert.equal(t.button(3, true, { u: 0.5, v: 0.5 }), null);
     assert.equal(t.button(4, true, { u: 0.5, v: 0.5 }), null);
     assert.equal(sent.some((s) => s.json.kind === 'button'), false);
+  });
+});
+
+describe('wheel units', () => {
+  it('turns DOM deltas into notches, whatever the deltaMode', () => {
+    assert.equal(wheelSteps(100, 0), 1);
+    assert.equal(wheelSteps(-300, 0), -3);
+    assert.equal(wheelSteps(3, 1), 1);
+    assert.equal(wheelSteps(1, 2), 10);
+    assert.equal(wheelSteps(Infinity, 0), 0);
+  });
+
+  it('never exceeds what the companion decodes (+/-10)', () => {
+    assert.equal(wheelSteps(100000, 0), 10);
+    assert.equal(wheelSteps(-100000, 0), -10);
+    const { t, sent } = harness();
+    t.scroll(0, 5000, { u: 0.5, v: 0.5 });
+    assert.equal(sent.find((s) => s.json.kind === 'wheel').json.body.dy, 10);
   });
 });
