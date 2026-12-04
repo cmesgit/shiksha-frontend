@@ -34,12 +34,17 @@ import "./Verification.css";
 export default function MyLibraryPage() {
   const nav = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { lib } = useExplore();
+  // ⚠ `saved`, NOT `lib.saved`. ExploreStore's context value SPREADS lib
+  // (`{...lib, isSaved, …}`), so there is no `lib` key to destructure. Reading
+  // it gave `undefined`, `lib?.saved || []` swallowed that into `[]`, and
+  // `load()` below short-circuited to `setDocs([])` — so this page showed
+  // "Nothing saved yet" to everyone, however much they had saved, with no
+  // crash and no error to show for it.
+  const { saved: savedIds } = useExplore();
   const [docs, setDocs] = useState(null);
   const [failed, setFailed] = useState(false);
   const [verifyOn, setVerifyOn] = useState(false);
 
-  const savedIds = lib?.saved || [];
   const key = savedIds.join(",");
 
   const load = useCallback(() => {
