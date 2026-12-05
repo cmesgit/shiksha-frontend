@@ -168,8 +168,16 @@
 .exp-doc-cover {
   position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; color: #fff; text-align: center; padding: 18px;
 }
+/* ⚠ `pointer-events: none` is load-bearing, not tidiness. This scrim is
+   `inset: 0` over the whole cover, and both it and `.fsave` below sit at
+   `z-index: auto` in the same stacking context — and a ::after is LAST in tree
+   order, so it painted on top of the Save button and swallowed every click on
+   it. The card's own onClick then ran, so the one thing the bookmark did was
+   open the document. `.fsave`'s stopPropagation() is present and was never
+   reached. Hit-test it (`elementFromPoint` on the button's centre must return
+   the button, not `.exp-doc-cover`) rather than trusting a synthetic click. */
 .exp-doc-cover::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px);
   background-size: 100% 26px;
 }

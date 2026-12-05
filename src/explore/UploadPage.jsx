@@ -38,9 +38,21 @@ const uploadErrorText = (e) => {
   return detail || "The upload failed. Nothing has been lost; you can try again.";
 };
 
+/* ⚠ Returns the REAL extension. This used to know only the Office types and
+   `return "PDF"` for anything else, while ALLOWED_EXTS below lists ~45 — so a
+   .png/.mp4/.zip was labelled "PDF" in the review list and posted as
+   `filetype: "PDF"`. The server copies that onto the set's first
+   DocumentFile, which is what the Images / Audio-and-video / Data facet
+   matches on, so the first file of every set was mis-filed.
+   DOC→DOCX and PPTX→PPT are kept: those two pairs are one choice in the
+   browse dropdown (constants.FILETYPES), so splitting them would put half the
+   Word documents outside the "DOCX" filter. */
 const extType = (name = "") => {
-  const e = name.split(".").pop().toUpperCase();
-  return ["PDF", "DOCX", "DOC", "PPT", "PPTX"].includes(e) ? (e.startsWith("PPT") ? "PPT" : e.startsWith("DOC") ? "DOCX" : "PDF") : "PDF";
+  const e = (name.split(".").pop() || "").toUpperCase();
+  if (!e || e === name.toUpperCase()) return "FILE";   // no extension at all
+  if (e.startsWith("PPT")) return "PPT";
+  if (e.startsWith("DOC")) return "DOCX";
+  return e.slice(0, 10);
 };
 
 /* The design's §3 · TAGS. A tag is a full `field › subject › branch` path and

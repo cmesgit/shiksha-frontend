@@ -11,6 +11,7 @@ import { updatedBrowseParams } from "./browseFilters";
 import { getFacets, searchDocuments } from "./exploreApi";
 import { DocCard, Icon, Loading } from "./components/ui";
 import { useAuth } from "../contexts/AuthContext";
+import { useExplore } from "./ExploreStore";
 import { verificationEnabled } from "./verificationApi";
 import "./Explore.css";
 import "./Verification.css";
@@ -106,6 +107,7 @@ const FIELDS = [
 
 export default function ExploreBrowse() {
   const { isAuthenticated } = useAuth();
+  const { syncServerState } = useExplore();
   const [params, setParams] = useSearchParams();
   const [facets, setFacets] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -159,7 +161,14 @@ export default function ExploreBrowse() {
     setError("");
     let alive = true;
     searchDocuments(filters)
-      .then((r) => { if (alive) { setRes(r); setBusy(false); } })
+      .then((r) => {
+        if (!alive) return;
+        setRes(r); setBusy(false);
+        // Each card's bookmark reads the local store, which is per-browser.
+        // The list already carries the server's is_saved/is_liked, so fold it
+        // in rather than letting a second device show everything as unsaved.
+        syncServerState(r?.results);
+      })
       .catch(() => { if (alive) { setError("Couldn’t load these documents. Please try again."); setBusy(false); } });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196,6 +205,27 @@ export default function ExploreBrowse() {
     .filter(Boolean);
   if (filters.q) activeChips.unshift({ key: "q", label: `“${filters.q}”` });
 
+  /* ⚠ `activeChips` is the CHIP ROW, which is not the same question as "is
+     anything filtered". It only covers the seven FIELDS dropdowns plus q —
+     the field/subject/branch selection is rendered as the `.exp-fbheading`
+     breadcrumb instead, and status/filekind as their own highlighted rows, so
+     none of them belong in the chip row as a second copy.
+
+     But asking `activeChips.length` to stand in for "is anything filtered"
+     made two things lie whenever the ONLY filter was one of those:
+       * the empty state read "No documents yet — the library is still being
+         stocked", which is a statement about the library, not about the
+         filter. `?field=Humanities` said it while the chips directly above
+         reported Engineering 1 and Sciences 3.
+       * the Clear all / Clear filters buttons both vanished, so the dead end
+         had no exit.
+     Hence a separate predicate. Keep this in step with the filters that have
+     no chip. */
+  const hasActiveFilters = activeChips.length > 0
+    || !!filters.field || !!filters.tsubject || !!filters.branch
+    || (filters.status && filters.status !== "any")
+    || (filters.filekind && filters.filekind !== "all");
+
   const title = filters.q ? `Results for “${filters.q}”`
     : filters.category !== "All"
       ? (facets?.categories.find((c) => c.key === filters.category)?.name || "Browse")
@@ -219,7 +249,7 @@ export default function ExploreBrowse() {
         <aside id="browse-filters" className={`exp-filters exp-scroll${filtersOpen ? " is-open" : ""}`} data-tour="explore-browse.filters">
           <div className="exp-fgroup" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <strong style={{ font: "800 15px Montserrat, sans-serif", color: "var(--forest)" }}>Filters</strong>
-            {activeChips.length > 0 && <button className="exp-clear" onClick={clearAll}>Clear all</button>}
+            {hasActiveFilters && <button className="exp-clear" onClick={clearAll}>Clear all</button>}
           </div>
           <div className="exp-fgroup">
             <label htmlFor="browse-sort">Sort by</label>
@@ -258,8 +288,17 @@ export default function ExploreBrowse() {
                 right of the results header competed with the result count. */}
           </div>
 
+          {/* ⚠ The RESULTS tree first, the /facets/ one only as a fallback.
+              /explore/facets/ is fetched once on mount with no parameters and
+              never refetched, so its counts are the whole library's forever —
+              searching "physics" (1 hit) still advertised "Engineering 1", and
+              clicking that chip landed on "0 documents found". The counts on
+              res.fieldGroups are scoped to the active search and filters, so a
+              chip now reports what picking it will actually return. The
+              fallback keeps the panel populated on the first paint, before any
+              result has arrived. */}
           <FieldBrowser
-            tree={facets?.fieldGroups}
+            tree={res?.fieldGroups || facets?.fieldGroups}
             filters={filters}
             onPick={setField}
           />
@@ -323,7 +362,15 @@ export default function ExploreBrowse() {
                animated one. */
             <div className="exp-in">
               <div className={`exp-results-body${busy ? " is-busy" : ""}`} aria-busy={busy}>
-                {res.count > 0 ? (
+                {/* ⚠ Gate on `results.length`, NOT on `count`. `count` is the
+                    TOTAL across all pages, so a page past the end (a stale
+                    bookmark, a shared link, or documents deleted since) took
+                    this branch with an empty `results`: an empty grid, and no
+                    pager either, because `count > page_size` is false whenever
+                    the whole result set fits on one page. `?page=999` rendered
+                    "3 documents found" above a blank area with no pager, no
+                    empty state and no way back. */}
+                {res.results.length > 0 ? (
                   <>
                     <div className="exp-docgrid">
                       {res.results.map((d) => <DocCard key={d.id} doc={d} />)}
@@ -334,9 +381,24 @@ export default function ExploreBrowse() {
                       <button className="exp-btn exp-btn-ghost" disabled={busy || filters.page * filters.page_size >= res.count} onClick={() => setField("page", String(filters.page + 1))}>Next</button>
                     </nav>}
                   </>
+                ) : res.count > 0 ? (
+                  /* Matches exist, this page just isn't one of them. Saying
+                     "no documents match" here would contradict the count
+                     printed directly above, and clearing the filters would
+                     throw away a search that is working. Name the real
+                     problem and offer the one click that fixes it. */
+                  <div className="exp-empty">
+                    <h3>That page is past the end</h3>
+                    <p>
+                      {res.count === 1 ? "1 document matches" : `${res.count} documents match`}
+                      , so there {Math.ceil(res.count / filters.page_size) === 1 ? "is only 1 page" : `are only ${Math.ceil(res.count / filters.page_size)} pages`}.
+                    </p>
+                    <button className="exp-btn exp-btn-primary" style={{ marginTop: 16 }}
+                      onClick={() => setField("page", "1")}>Go to the first page</button>
+                  </div>
                 ) : (
                   <div className="exp-empty">
-                    {activeChips.length > 0 ? (
+                    {hasActiveFilters ? (
                       <>
                         <h3>No documents match those filters</h3>
                         <p>Try removing a filter or searching a broader term.</p>

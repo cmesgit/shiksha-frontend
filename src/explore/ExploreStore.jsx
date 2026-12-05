@@ -8,7 +8,7 @@
 // to the real server later is just flipping USE_MOCK in exploreApi.js.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { saveDocument, followAuthor, likeDocument } from "./exploreApi";
@@ -53,6 +53,14 @@ export function ExploreProvider({ children }) {
     try { localStorage.setItem(key, JSON.stringify(lib)); } catch { /* quota */ }
   }, [key, lib]);
 
+  // Lets applyToggle read the CURRENT lists without doing it inside a state
+  // updater (see the note there). Written in an effect, not during render —
+  // mutating a ref while rendering is the thing react-hooks/refs forbids, and
+  // an effect is early enough regardless: it commits long before any click
+  // can reach applyToggle.
+  const libRef = useRef(lib);
+  useEffect(() => { libRef.current = lib; }, [lib]);
+
   // ⚠ Save / Like / Follow all POST to IsAuthenticated endpoints
   // (documents/views.py ToggleSaveView, ToggleLikeView, FollowAuthorView), but
   // the controls render for anonymous visitors on /explore and /explore/browse,
@@ -72,32 +80,57 @@ export function ExploreProvider({ children }) {
     return false;
   }, [isAuthenticated, nav]);
 
-  const toggleSave = useCallback((id) => {
+  /* ⚠ The request fires OUTSIDE the updater. These three used to call
+     saveDocument / followAuthor / likeDocument *inside* `setLib(s => …)`,
+     and StrictMode (on, see main.jsx) deliberately double-invokes updaters —
+     so every click sent the write TWICE. Against the old blind-toggle
+     endpoints that was a net no-op: the UI moved and the server ended up
+     exactly where it started. A state updater has to be pure; the double
+     invocation is React telling you so, not a quirk to work around. */
+  // `listKey`, not `key` — `key` up there is the localStorage key.
+  const applyToggle = useCallback((listKey, id, call) => {
     if (!requireAuth()) return;
-    setLib((s) => {
-      const has = s.saved.includes(id);
-      saveDocument(id, !has).catch(() => {});
-      return { ...s, saved: has ? s.saved.filter((x) => x !== id) : [id, ...s.saved] };
-    });
+    const has = libRef.current[listKey].includes(id);
+    const next = !has;
+    // Send the state we want, not "flip it" — see _desired_state server-side.
+    call(id, next).catch(() => {});
+    setLib((s) => ({
+      ...s,
+      [listKey]: next ? [id, ...s[listKey].filter((x) => x !== id)] : s[listKey].filter((x) => x !== id),
+    }));
   }, [requireAuth]);
 
-  const toggleFollow = useCallback((authorId) => {
-    if (!requireAuth()) return;
-    setLib((s) => {
-      const has = s.following.includes(authorId);
-      followAuthor(authorId, !has).catch(() => {});
-      return { ...s, following: has ? s.following.filter((x) => x !== authorId) : [authorId, ...s.following] };
-    });
-  }, [requireAuth]);
+  const toggleSave = useCallback((id) => applyToggle("saved", id, saveDocument), [applyToggle]);
+  const toggleFollow = useCallback((authorId) => applyToggle("following", authorId, followAuthor), [applyToggle]);
+  const toggleLike = useCallback((id) => applyToggle("likes", id, likeDocument), [applyToggle]);
 
-  const toggleLike = useCallback((id) => {
-    if (!requireAuth()) return;
+  /* Reconcile local membership with what the server says about a document.
+     The serializers have always emitted is_saved / is_liked and nothing read
+     them, so this store's answer came purely from localStorage — which is
+     per-browser. Saving on a laptop then opening the same document on a phone
+     showed "Save", because the phone's localStorage had never heard of it.
+     Returns `s` unchanged when nothing differs, so calling this from an
+     effect on every load cannot loop. */
+  const syncServerState = useCallback((rows) => {
+    const list = (Array.isArray(rows) ? rows : [rows]).filter(Boolean);
+    if (!list.length) return;
     setLib((s) => {
-      const has = s.likes.includes(id);
-      likeDocument(id, !has).catch(() => {});
-      return { ...s, likes: has ? s.likes.filter((x) => x !== id) : [id, ...s.likes] };
+      let saved = s.saved, likes = s.likes, changed = false;
+      for (const r of list) {
+        if (r.id == null) continue;
+        for (const [flag, listKey] of [["is_saved", "saved"], ["is_liked", "likes"]]) {
+          if (typeof r[flag] !== "boolean") continue;   // field absent → no opinion
+          const arr = listKey === "saved" ? saved : likes;
+          const has = arr.includes(r.id);
+          if (r[flag] === has) continue;
+          const nextArr = r[flag] ? [r.id, ...arr] : arr.filter((x) => x !== r.id);
+          if (listKey === "saved") saved = nextArr; else likes = nextArr;
+          changed = true;
+        }
+      }
+      return changed ? { ...s, saved, likes } : s;
     });
-  }, [requireAuth]);
+  }, []);
 
   const recordView = useCallback((id) => {
     setLib((s) => (s.viewed[0] === id ? s : { ...s, viewed: [id, ...s.viewed.filter((x) => x !== id)].slice(0, 40) }));
@@ -126,8 +159,8 @@ export function ExploreProvider({ children }) {
     isSaved: (id) => lib.saved.includes(id),
     isFollowing: (id) => lib.following.includes(id),
     isLiked: (id) => lib.likes.includes(id),
-    toggleSave, toggleFollow, toggleLike, recordView, addMyDoc, forget,
-  }), [lib, toggleSave, toggleFollow, toggleLike, recordView, addMyDoc, forget]);
+    toggleSave, toggleFollow, toggleLike, recordView, addMyDoc, forget, syncServerState,
+  }), [lib, toggleSave, toggleFollow, toggleLike, recordView, addMyDoc, forget, syncServerState]);
 
   return <ExploreCtx.Provider value={value}>{children}</ExploreCtx.Provider>;
 }
