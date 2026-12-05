@@ -6,8 +6,8 @@
     "subhead": "ShikshaCom combines quality education, expert mentorship, collaborative learning, and trusted resources to help every student reach their academic goals.",
     "cta_primary_label": "Explore Courses",
     "cta_primary_href": "/courses",
-    "cta_secondary_label": "Book a Tutor",
-    "cta_secondary_href": "/skill/browse"
+    "cta_secondary_label": "See free courses",
+    "cta_secondary_href": "/courses"
   },
   "cta": {
     "eyebrow": "Start Your Journey",
@@ -31,8 +31,8 @@
   },
   "resources": {
     "eyebrow": "Resources & Support",
-    "heading": "Beyond the classroom",
-    "subhead": "Extra resources, guidance and opportunities to support students throughout their academic journey."
+    "heading": "More on ShikshaCom",
+    "subhead": "For teachers, partners and life after class"
   },
   "teachers_students": {
     "eyebrow": "Teachers & Students",

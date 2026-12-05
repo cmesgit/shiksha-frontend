@@ -13,7 +13,7 @@
  * generic names (nav, card, hero, step…) can't collide with global CSS, and
  * it renders WITHOUT the marketing <Page> chrome (it has its own nav).
  */
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { TEACHER_SKILL_URL } from "../config/urls";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
@@ -161,6 +161,19 @@ export default function FacultyIntro({ embedded = false, onApply, onBack } = {})
               </div>
             ))}
           </div>
+          {/* design_handoff_homepage_v5 §6.2: the site's single "Teach on
+              ShikshaCom" header link lands here regardless of which track a
+              visitor actually wants — this is the way out for the Skill Dev
+              half of them until a combined chooser page exists. A signed-in
+              account can already switch tracks from the dashboard (see the
+              FAQ below), so this is only needed for someone with no account
+              yet. */}
+          {!embedded && (
+            <p className="fi-switch-note">
+              Want to teach independently instead?{" "}
+              <Link to="/become-expert">Explore Skill Dev teaching →</Link>
+            </p>
+          )}
         </section>
 
         {/* How to apply */}
@@ -249,6 +262,9 @@ const FI_CSS = `
 .fi-faculty-col { color:var(--faculty); }
 .fi-cmp-row { display:grid; grid-template-columns:130px 1fr 1fr; gap:8px; padding:9px 0; border-bottom:1px solid #f0f3f6; align-items:center; font-size:13px; }
 .fi-cmp-row:last-child { border-bottom:none; }
+.fi-switch-note { font-size:12.5px; color:var(--sub); text-align:center; margin:14px 0 0; }
+.fi-switch-note a { color:var(--expert); font-weight:700; text-decoration:none; }
+.fi-switch-note a:hover { text-decoration:underline; }
 .fi-key { font-weight:700; color:var(--sub); font-size:12px; }
 .fi-expert-val { color:#b03a24; display:flex; align-items:center; gap:6px; }
 .fi-faculty-val { color:var(--faculty); display:flex; align-items:center; gap:6px; font-weight:600; }
