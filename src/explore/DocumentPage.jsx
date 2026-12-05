@@ -39,6 +39,7 @@ import { DocCard, Icon, Loading, VerificationBadge, fileGlyph, humanSize, tint }
 import { CategoryIcon } from "./components/categoryIcons";
 import { PiFlag, PiFolderSimplePlus } from "react-icons/pi";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
+import { countLabel } from "./format";
 import "./Explore.css";
 
 // Only these can be shown in a frame. Everything else (docx, ppt, xls) has no
@@ -52,6 +53,9 @@ export default function DocumentPage() {
   const { id } = useParams();
   const nav = useNavigate();
   const store = useExplore();
+  // Destructured because `store` is a fresh object every render (useMemo on
+  // lib), so depending on it would refetch the document on every like.
+  const { syncServerState } = store;
   const { isAuthenticated, user } = useAuth();
   const [data, setData] = useState(null);
   const [toast, setToast] = useState("");
@@ -63,26 +67,45 @@ export default function DocumentPage() {
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(0);
   const [likeBusy, setLikeBusy] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   // A view is recorded at most once per mounted document, however many times
   // the reader loads or the user re-clicks Download.
   const viewRecorded = useRef(false);
 
+  /* ⚠ The .catch is what makes the two states below reachable. The backend
+     answers an unknown or removed document with get_object_or_404, so axios
+     REJECTS; with a bare .then that rejection went nowhere, `data` stayed
+     null, and this rendered a spinner forever. "Document not found" — the
+     screen that explains a moderator removal — could never appear. A shared
+     link to a deleted set was an endless spinner. */
   useEffect(() => {
     let alive = true;
     setData(null);
+    setLoadError("");
     viewRecorded.current = false;
-    getDocument(id).then((d) => {
-      if (!alive) return;
-      setData(d);
-      if (d?.doc) {
-        setLiked(!!d.doc.is_liked);
-        setLikes(d.doc.likes_count ?? 0);
-      }
-    });
+    getDocument(id)
+      .then((d) => {
+        if (!alive) return;
+        setData(d);
+        if (d?.doc) {
+          setLiked(!!d.doc.is_liked);
+          setLikes(d.doc.likes_count ?? 0);
+          // The server is the authority on saved/liked; the local store is
+          // only a per-browser cache of it. Without this the bookmark read
+          // "Save" on any second device for a document already saved.
+          syncServerState(d.doc);
+        }
+      })
+      .catch((e) => {
+        if (!alive) return;
+        if (e.response?.status === 404) setData(false);
+        else setLoadError("Couldn’t load this document. Please try again.");
+      });
     window.scrollTo(0, 0);
     return () => { alive = false; };
-  }, [id]);
+  }, [id, attempt, syncServerState]);
 
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2200); };
 
@@ -96,6 +119,12 @@ export default function DocumentPage() {
     recordView(id).catch(() => {});  // the real server-side view count
   }, [id, store]);
 
+  if (loadError) return (
+    <div className="exp"><div className="exp-wrap exp-empty" role="alert">
+      <p>{loadError}</p>
+      <button className="exp-btn exp-btn-primary" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+    </div></div>
+  );
   if (data === null) return <div className="exp"><Loading /></div>;
   if (!data?.doc) return (
     <div className="exp"><div className="exp-wrap exp-empty">
@@ -230,10 +259,10 @@ export default function DocumentPage() {
           <div className="exp-docmeta">
             {doc.author?.name && <span>{doc.author.name}</span>}
             {totalSize > 0 && <span>{humanSize(totalSize)}</span>}
-            <span>{doc.downloads} downloads</span>
-            <span><ScribbleIcon name="eye" aria-hidden="true" /> {doc.views} views</span>
+            <span>{countLabel(doc.downloads, "download")}</span>
+            <span><ScribbleIcon name="eye" aria-hidden="true" /> {countLabel(doc.views, "view")}</span>
             <span className={liked ? "is-liked" : undefined}>
-              <ScribbleIcon name="heart" filled={liked} aria-hidden="true" /> {likes} likes
+              <ScribbleIcon name="heart" filled={liked} aria-hidden="true" /> {countLabel(likes, "like")}
             </span>
             {doc.dateLabel && <span>{doc.dateLabel}</span>}
           </div>

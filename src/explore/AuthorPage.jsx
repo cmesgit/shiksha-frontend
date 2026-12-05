@@ -16,16 +16,38 @@ export default function AuthorPage() {
   const nav = useNavigate();
   const store = useExplore();
   const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState("docs");
 
+  /* ⚠ The .catch is what makes the two states below reachable at all. The
+     backend answers an unknown contributor with get_object_or_404, so axios
+     REJECTS; with a bare .then the rejection went nowhere, `data` stayed null,
+     and the loading branch rendered forever. "Contributor not found" could
+     never appear — a wrong URL or a deleted account was an permanent spinner.
+     404 and "the request failed" need different answers, too: one is final,
+     the other is worth retrying. Same shape as CollectionPage. */
   useEffect(() => {
     let alive = true;
     setData(null);
-    getAuthor(id).then((d) => alive && setData(d));
+    setError("");
+    getAuthor(id)
+      .then((d) => alive && setData(d))
+      .catch((e) => {
+        if (!alive) return;
+        if (e.response?.status === 404) setData(false);
+        else setError("Couldn’t load this contributor. Please try again.");
+      });
     window.scrollTo(0, 0);
     return () => { alive = false; };
-  }, [id]);
+  }, [id, attempt]);
 
+  if (error) return (
+    <div className="exp"><div className="exp-wrap exp-empty" role="alert">
+      <p>{error}</p>
+      <button className="exp-btn exp-btn-primary" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+    </div></div>
+  );
   if (data === null) return <div className="exp"><Loading /></div>;
   if (!data?.author) return (
     <div className="exp"><div className="exp-wrap exp-empty">

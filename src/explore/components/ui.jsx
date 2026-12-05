@@ -11,6 +11,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { toggleLike as toggleLikeApi } from "../exploreApi";
 import { CategoryIcon } from "./categoryIcons";
 import ScribbleIcon from "../../components/icons/ScribbleIcon";
+import { countLabel } from "../format";
 import "../Verification.css";
 
 // ── icons (kept inline so there's no icon-lib dependency) ─────────────────────
@@ -181,7 +182,7 @@ export function DocCard({ doc }) {
         )}
         <div className="exp-doc-stats">
           <LikeButton doc={doc} className="mini" />
-          <span>{doc.views} views</span>
+          <span>{countLabel(doc.views, "view")}</span>
           <span>{doc.downloads} ↓</span>
         </div>
         <ReviewPrompt
@@ -220,7 +221,7 @@ export function AuthorCard({ author }) {
       <div>
         <h3>{author.name}</h3>
         <p>{author.title}</p>
-        <div className="flw">{author.followers} followers · {author.docsCount} docs</div>
+        <div className="flw">{countLabel(author.followers, "follower")} · {countLabel(author.docsCount, "doc")}</div>
       </div>
     </article>
   );
@@ -237,7 +238,7 @@ export function CollectionCard({ collection }) {
         <p>{collection.desc}</p>
       </div>
       <div className="foot">
-        <span>{collection.count} documents</span>
+        <span>{countLabel(collection.count, "document")}</span>
         <span>{collection.visibility}</span>
       </div>
     </article>

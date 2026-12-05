@@ -13,14 +13,40 @@ import "./Explore.css";
 
 export function CollectionsList() {
   const [cols, setCols] = useState(null);
-  useEffect(() => { listCollections().then(setCols); }, []);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  /* ⚠ A bare .then here meant any failed request left `cols` null and this
+     rendered <Loading/> forever — an outage was indistinguishable from a slow
+     connection, with nothing on screen ever saying so. Note the empty case is
+     deliberately NOT the same thing: an empty array is a real answer ("no
+     collections yet") and must not be reported as a failure. */
+  useEffect(() => {
+    let alive = true;
+    setCols(null);
+    setError("");
+    listCollections()
+      .then((rows) => alive && setCols(rows || []))
+      .catch(() => alive && setError("Couldn’t load collections. Please try again."));
+    return () => { alive = false; };
+  }, [attempt]);
 
   return (
     <div className="exp">
       <div className="exp-wrap exp-section exp-in">
         {/* "Back to Explore" removed — the toolbar's Home link covers it. */}
         <SectionHead eyebrow="Curated sets" title="All collections" />
-        {!cols ? <Loading /> : (
+        {error ? (
+          <div className="exp-empty" role="alert">
+            <p>{error}</p>
+            <button className="exp-btn exp-btn-primary" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+          </div>
+        ) : !cols ? <Loading /> : cols.length === 0 ? (
+          <div className="exp-empty">
+            <h3>No collections yet</h3>
+            <p>Curated sets will appear here once someone groups documents together.</p>
+          </div>
+        ) : (
           <div className="exp-colgrid">{cols.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
         )}
       </div>
