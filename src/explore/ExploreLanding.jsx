@@ -12,6 +12,7 @@ import { DocCard, MiniDocCard, SectionHead, Icon, Loading, tint } from "./compon
 import { CategoryIcon } from "./components/categoryIcons";
 import { HeroDeco, HeroVisual } from "../components/hero/HeroLook";
 import { ExploreArt } from "../components/hero/HeroArt";
+import { countLabel } from "./format";
 import "./Explore.css";
 import "./explore-refresh.css";
 
@@ -109,7 +110,7 @@ export default function ExploreLanding() {
                     <span className="ic" style={{ background: tint(c.color, 0.094), border: `1px solid ${tint(c.color, 0.19)}`, color: c.color }}><CategoryIcon meta={c} /></span>
                     <h3>{c.name}</h3>
                     <p>{c.blurb}</p>
-                    <span className="cnt" style={{ color: c.color }}>{c.count.toLocaleString()} docs</span>
+                    <span className="cnt" style={{ color: c.color }}>{countLabel(c.count, "doc")}</span>
                   </button>
                 ))}
               </div>

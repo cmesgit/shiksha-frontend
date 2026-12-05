@@ -11,6 +11,7 @@ import { updatedBrowseParams } from "./browseFilters";
 import { getFacets, searchDocuments } from "./exploreApi";
 import { DocCard, Icon, Loading } from "./components/ui";
 import { useAuth } from "../contexts/AuthContext";
+import { useExplore } from "./ExploreStore";
 import { verificationEnabled } from "./verificationApi";
 import "./Explore.css";
 import "./Verification.css";
@@ -106,6 +107,7 @@ const FIELDS = [
 
 export default function ExploreBrowse() {
   const { isAuthenticated } = useAuth();
+  const { syncServerState } = useExplore();
   const [params, setParams] = useSearchParams();
   const [facets, setFacets] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -159,7 +161,14 @@ export default function ExploreBrowse() {
     setError("");
     let alive = true;
     searchDocuments(filters)
-      .then((r) => { if (alive) { setRes(r); setBusy(false); } })
+      .then((r) => {
+        if (!alive) return;
+        setRes(r); setBusy(false);
+        // Each card's bookmark reads the local store, which is per-browser.
+        // The list already carries the server's is_saved/is_liked, so fold it
+        // in rather than letting a second device show everything as unsaved.
+        syncServerState(r?.results);
+      })
       .catch(() => { if (alive) { setError("Couldn’t load these documents. Please try again."); setBusy(false); } });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
