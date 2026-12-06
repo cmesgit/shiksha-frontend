@@ -343,14 +343,16 @@ export default function Hero() {
     return () => { alive = false; };
   }, []);
 
-  // course_slug is the only link target the backend can offer honestly: no
-  // anonymous page exists for an individual material, quiz, or live session
-  // (no "Guest Preview" despite the marketing copy — it was never built), so
-  // those three fall back to the parent course page rather than a fabricated
-  // per-item link. new_teacher has no course_slug at all — it isn't tied to
-  // one course, and there's no public teacher profile page to send it to
-  // regardless. Illustrative FALLBACK_FEED cards never get an href — they
-  // don't correspond to anything real to link to.
+  // course_slug is the link target for everything that IS tied to a course:
+  // no anonymous page exists for an individual material or a quizzes.Quiz
+  // row (no "Guest Preview" despite the marketing copy — it was never
+  // built), so those fall back to the parent course page rather than a
+  // fabricated per-item link. A Public Quiz Hub practice_set_slug is the one
+  // exception — it DOES have a real anonymous detail page (the Hub's own
+  // `/quiz?set=<slug>` deep link), so it's checked first. new_teacher has
+  // neither — it isn't tied to one course, and there's no public teacher
+  // profile page to send it to regardless. Illustrative FALLBACK_FEED cards
+  // never get an href — they don't correspond to anything real to link to.
   const realFeed = Array.isArray(highlights?.feed) ? highlights.feed : null;
   const feed = realFeed === null
     ? FALLBACK_FEED
@@ -358,7 +360,9 @@ export default function Hero() {
       ...FEED_TYPE_META[item.type],
       title: item.title,
       sub: item.subtitle,
-      href: item.course_slug ? `/courses/${item.course_slug}` : null,
+      href: item.practice_set_slug
+        ? `/quiz?set=${item.practice_set_slug}`
+        : item.course_slug ? `/courses/${item.course_slug}` : null,
     }));
 
   const overlayItem = feed[0] || null;
