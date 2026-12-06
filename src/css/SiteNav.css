@@ -280,7 +280,7 @@
 .skn-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   /* Was `flex: none`, which is what forced the nav to absorb every squeeze:
      this cluster is 486px and simply refused to give any of it back. It now
      shrinks, and `min-width: 0` is what actually lets that happen — without
@@ -382,12 +382,17 @@
   width: 100%;
 }
 
-/* On forum routes the navbar's course-search collapses to an icon-only
-   button (the forum page has its own primary search directly below), and
-   expands back to the normal input on click/focus. See Navbar.jsx. */
+/* design_handoff_homepage_v5 §3.0: icon-only round 46px search button,
+   collapsed by default everywhere (used to be forum-only — the full field no
+   longer fits beside the Skill Dev / Teach on ShikshaCom links). Expands to
+   the normal input on click/focus or Ctrl/⌘+K. See Navbar.jsx. */
 .skn-search.skn-search-collapsed {
-  width: auto;
-  padding: 9px;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  justify-content: center;
   cursor: pointer;
   font: inherit;
 }
@@ -396,6 +401,28 @@
 }
 .skn-search.skn-search-expanded:focus-within {
   width: 260px;
+}
+
+/* design_handoff_homepage_v5 §3.0: plain text links, not buttons —
+   "Skill Dev" and "Teach on ShikshaCom" in the header's right cluster. */
+.skn-toplink {
+  flex: none;
+  font-family: var(--sk-font);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sk-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 6px 2px;
+  border-radius: 6px;
+  transition: color 0.2s ease;
+}
+.skn-toplink:hover {
+  color: var(--sk-green-dark);
+}
+.skn-toplink:focus-visible {
+  outline: 3px solid var(--sk-green);
+  outline-offset: 2px;
 }
 
 /* buttons */
@@ -444,6 +471,25 @@
 }
 .skn-btn.skn-wide {
   width: 100%;
+}
+
+/* design_handoff_homepage_v5 §3.0: 46px pills, Log in with a 1.5px green
+   border. Scoped to the header's guest cluster only — the drawer's own
+   Log in/Sign up buttons (.skn-drawer-cta) use the same .skn-btn classes at
+   their existing full-width size and must not pick this up. */
+.skn-guest .skn-btn {
+  height: 46px;
+  padding: 0 16px;
+}
+.skn-guest .skn-btn-ghost {
+  border-width: 1.5px;
+  border-color: var(--sk-green);
+  color: var(--sk-green);
+}
+.skn-guest .skn-btn-ghost:hover {
+  background: var(--sk-mint);
+  border-color: var(--sk-green-dark);
+  color: var(--sk-green-dark);
 }
 
 .skn-guest,
@@ -1077,8 +1123,18 @@
   margin-top: 10px;
 }
 
-/* ── Responsive ── */
-@media (max-width: 1180px) {
+/* ── Responsive ──
+   design_handoff_homepage_v5 §3.0 says "must fit one row at ≥1200px", but
+   that was never actually measured against the two new header links: with
+   Courses/Resources/About/Collab (465px, deliberately rigid — see
+   .skn-pillnav's own comment above) + brand (213px) + Skill Dev + Teach on
+   ShikshaCom (240px) + Log in/Sign up (206px after the §3.0 padding trim)
+   there is nothing left to shrink once search is down to its 46px floor.
+   Measured directly in a live build: 1250px viewport still clips 14px off
+   Sign up free, 1270px is the first width with zero overflow. 1270px below,
+   not 1180px, is therefore the real "the drawer takes over" line — same
+   kind of correction as README §6.3's phone H1 measurement. */
+@media (max-width: 1270px) {
   .skn-pillnav {
     display: none;
   }
@@ -1091,7 +1147,9 @@
   .skn-search:focus-within {
     width: 220px;
   }
-  .skn-search kbd {
+  /* The drawer carries both below this width (§3.0: "Skill Dev"/Collab and
+     "Become a Faculty"/"Teach on Skill Dev" are already in it). */
+  .skn-toplink {
     display: none;
   }
 }

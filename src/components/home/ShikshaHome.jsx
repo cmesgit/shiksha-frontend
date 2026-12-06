@@ -3,6 +3,7 @@ import "../../css/ShikshaHome.css";
 import Hero from "./Hero";
 import WhyShiksha from "./WhyShiksha";
 import TeachersStudents from "./TeachersStudents";
+import SkillDevBand from "./SkillDevBand";
 import BrowseCategories from "./BrowseCategories";
 import FeaturedCourses from "./FeaturedCourses";
 import WhyChooseShiksha from "./WhyChooseShiksha";
@@ -19,6 +20,7 @@ const SECTION_COMPONENTS = {
   hero: Hero,
   why_shiksha: WhyShiksha,
   teachers_students: TeachersStudents,
+  skill_dev: SkillDevBand,
   browse_categories: BrowseCategories,
   featured_courses: FeaturedCourses,
   why_choose: WhyChooseShiksha,
@@ -44,7 +46,13 @@ const DEFAULT_ORDER = [
   // the same pitch twice. Adjacent, they read as one block — and either can be
   // hidden outright with its HomeSectionOrder.is_visible toggle in the admin
   // page editor without touching this list.
-  "hero", "teachers_students", "collaborate", "featured_courses",
+  // skill_dev (design_handoff_homepage_v5 §3.4) reads as a pair with
+  // teachers_students, so it's inserted right after it here. The full
+  // running-order rework (§2's new default — featured_courses before
+  // teachers_students, hiding collaborate/why_shiksha/browse_categories/
+  // download_app) is Phase 9's job, done on the live HomeSectionOrder CMS
+  // table, not this fallback array.
+  "hero", "teachers_students", "skill_dev", "collaborate", "featured_courses",
   "browse_categories", "resources", "why_choose", "why_shiksha", "faq", "cta",
   // Appended last for the same reason content/0039 appends its
   // HomeSectionOrder row: this fallback must not reshuffle a homepage an
@@ -56,6 +64,46 @@ const DEFAULT_ORDER = [
   // Content Studio page editor once it exists.
   "download_app",
 ];
+
+// design_handoff_homepage_v5 §3.7: "when why_choose is immediately followed
+// by faq in the resolved order, render both inside one .hm-pair two-column
+// wrapper and pass `compact` to each. In any other order (or with one
+// hidden), each renders full-width as it does today." Neither section
+// component may reach into the other — this is the one place that decides
+// it, by looking at the resolved `order` array itself.
+const PAIR_CSS = `.hm-pair-sec{padding:80px 0}
+.hm-pair{display:flex;flex-wrap:wrap;gap:56px;max-width:1240px;margin:0 auto;padding:0 24px}
+.hm-pair-col{flex:1 1 480px;min-width:0}
+@media (max-width:620px){.hm-pair-sec{padding:48px 0}}`;
+
+function renderSections(order) {
+  const nodes = [];
+  for (let i = 0; i < order.length; i++) {
+    const section = order[i];
+    if (section === "why_choose" && order[i + 1] === "faq") {
+      nodes.push(
+        <section className="hm-pair-sec" key="why_choose+faq">
+          <div className="hm-pair">
+            <div className="hm-pair-col">
+              <WhyChooseShiksha compact />
+            </div>
+            {/* Faq's own id="faq" anchor only exists on its full-width
+                return — carry the anchor here so Phase 5's learner-card
+                "How it works" link (#faq) still resolves when paired. */}
+            <div className="hm-pair-col" id="faq">
+              <Faq compact />
+            </div>
+          </div>
+        </section>
+      );
+      i += 1; // faq is consumed by the pair, skip it on the next iteration
+      continue;
+    }
+    const Section = SECTION_COMPONENTS[section];
+    if (Section) nodes.push(<Section key={section} />);
+  }
+  return nodes;
+}
 
 export default function ShikshaHome() {
   const [order, setOrder] = useState(DEFAULT_ORDER);
@@ -76,10 +124,8 @@ export default function ShikshaHome() {
 
   return (
     <main>
-      {order.map((section) => {
-        const Section = SECTION_COMPONENTS[section];
-        return Section ? <Section key={section} /> : null;
-      })}
+      <style dangerouslySetInnerHTML={{ __html: PAIR_CSS }} />
+      {renderSections(order)}
     </main>
   );
 }

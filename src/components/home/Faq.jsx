@@ -24,7 +24,28 @@ const css = `.faq{max-width:820px;margin:0 auto}
 .qa-a-in > :last-child{margin-bottom:0}
 .qa-a-in p{margin:0 0 10px}
 .qa-a-in ul,.qa-a-in ol{margin:0 0 10px;padding-left:20px}
-.qa-a-in a{color:var(--coral)}`;
+.qa-a-in a{color:var(--coral)}
+
+/* design_handoff_homepage_v5 §3.6 — the "compact" variant paired with
+   WhyChooseShiksha's own compact variant (§3.7's pairing wrapper, built in
+   ShikshaHome.jsx). New code, so --sk-* throughout, unlike the --coral
+   full-width accordion above, which this doesn't touch. */
+.faq-compact-kicker{font-family:var(--sk-font);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--sk-green-dark)}
+.faq-compact-head h2{margin:16px 0 0;font-family:var(--sk-font);font-size:26px;font-weight:700;color:var(--sk-green-deep)}
+.faq-compact{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.fqc-item{background:#fff;border:1px solid var(--sk-line-2);border-radius:12px}
+.fqc-item.open{background:var(--sk-mint);border-color:transparent}
+.fqc-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:transparent;border:none;cursor:pointer;font-family:var(--sk-font);font-size:15px;font-weight:600;color:var(--sk-ink);text-align:left}
+.fqc-item.open .fqc-q{padding-bottom:10px}
+.fqc-sym{font-size:18px;color:var(--sk-green);flex:none}
+.fqc-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.fqc-a-in{padding:0 20px 18px;font-family:var(--sk-font);font-size:14.5px;line-height:1.65;color:var(--sk-body)}
+.fqc-a-in>:first-child{margin-top:0}
+.fqc-a-in>:last-child{margin-bottom:0}
+.fqc-a-in p{margin:0 0 10px}
+.fqc-a-in ul,.fqc-a-in ol{margin:0 0 10px;padding-left:20px}
+.fqc-a-in a{color:var(--sk-green-dark)}
+.fqc-more{display:inline-block;margin-top:4px;font-family:var(--sk-font);font-size:13.5px;font-weight:600;color:var(--sk-green-dark);text-decoration:none}`;
 
 // Same static fallback as the original homepage — replaced wholesale by
 // CMS rows for page="home" the moment any are published (matching
@@ -47,10 +68,12 @@ const DEFAULTS = {
   heading_secondary: "We've got answers.",
 };
 
-export default function Faq() {
+export default function Faq({ compact = false }) {
   const rootRef = useRef(null);
   const { block } = useHomeContent("faq");
-  const [open, setOpen] = useState(-1);
+  // §3.6: the compact accordion opens its first item by default (pale-mint
+  // fill); the full-width one starts fully closed, as it always has.
+  const [open, setOpen] = useState(() => (compact ? 0 : -1));
   const bodies = useRef([]);
   const [items, setItems] = useState(() =>
     DEFAULT_FAQS.map((f, i) => ({ id: `d${i}`, q: f.q, a: f.a, html: false }))
@@ -83,13 +106,16 @@ export default function Faq() {
           a: r.answer_html,
           html: true,
         })));
-        setOpen(-1);
+        setOpen(compact ? 0 : -1);
         setRevealed(new Set());   // new nodes, new reveal pass
       }
     });
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `compact` is a
+    // static prop for a mounted instance (see the `open` init above); this
+    // effect fetches exactly once regardless.
   }, []);
 
   useEffect(() => {
@@ -129,10 +155,58 @@ export default function Faq() {
     // observed, and the entire FAQ list rendered invisible from first paint.
   }, [items]);
 
+  // §3.7: in a paired row the wrapper (ShikshaHome.jsx) owns the section,
+  // the grid and the `id="faq"` anchor — this renders its own column only,
+  // the first 4 questions, first one open by default.
+  if (compact) {
+    const compactItems = items.slice(0, 4);
+    return (
+      <>
+        <style dangerouslySetInnerHTML={{ __html: css }} />
+        <div ref={rootRef}>
+          {eyebrow && <span className="faq-compact-kicker">{eyebrow}</span>}
+          <div className="faq-compact-head">
+            <h2>{heading}{headingSecondary ? <> <span className="em">{headingSecondary}</span></> : null}</h2>
+          </div>
+          <div className="faq-compact">
+            {compactItems.map((item, i) => {
+              const isOpen = open === i;
+              return (
+                <div className={`fqc-item${isOpen ? " open" : ""}`} key={item.id}>
+                  <button
+                    type="button"
+                    className="fqc-q"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen(isOpen ? -1 : i)}
+                  >
+                    {item.q}
+                    <span className="fqc-sym" aria-hidden="true">{isOpen ? "−" : "+"}</span>
+                  </button>
+                  <div
+                    className="fqc-a"
+                    ref={(el) => (bodies.current[i] = el)}
+                    style={{ maxHeight: isOpen ? bodies.current[i]?.scrollHeight : 0 }}
+                  >
+                    {item.html ? (
+                      <div className="fqc-a-in" dangerouslySetInnerHTML={{ __html: item.a }} />
+                    ) : (
+                      <div className="fqc-a-in"><p>{item.a}</p></div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <a className="fqc-more" href="/faq">See all FAQs →</a>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <section className="sec" ref={rootRef}>
+      <section className="sec" id="faq" ref={rootRef}>
         <div className="wrap">
           <div className="sec-head rv">
             {eyebrow && (<span className="eyebrow"><u>{eyebrow}</u></span>)}

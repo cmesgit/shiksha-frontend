@@ -2,238 +2,121 @@ import { homeField, homeCollection } from "../../content/homeDisplay";
 import { useEffect, useRef } from "react";
 import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
-import ScribbleIcon from "../icons/ScribbleIcon";
-import { sanitizeInline } from "../../utils/sanitizeInline";
+import t1 from "../../assets/home/resource-educators.jpg";
+import t2 from "../../assets/home/resource-collab.jpg";
+import t3 from "../../assets/home/resource-app.jpg";
+import t4 from "../../assets/home/resource-beyond.jpg";
+import skillDevThumb from "../../assets/home/resource-skilldev.svg";
 
-/* Section-scoped styles, ported from the design handoff's Resources.jsx —
-   shared tokens (--coral, --line, --sh-sm, .sec/.wrap/.sec-head/.arrow, etc.)
-   come from ShikshaHome.css, imported once by the homepage composer. */
-const css = `.res-card{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--tint,#fff);border:1px solid var(--line);border-radius:20px;padding:28px 26px;box-shadow:var(--sh-sm);transition:transform .3s,box-shadow .3s,border-color .3s}
-.res-card:hover{transform:translateY(-6px);box-shadow:var(--sh-lg);border-color:transparent}
-.res-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:18px;background:var(--grad,linear-gradient(135deg,#12b47a 0%,#0B5B3E 100%));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
-.res-ic svg{width:26px;height:26px;color:#fff}
-.res-card:hover .res-ic{transform:scale(1.07) rotate(-5deg)}
-.res-card h3{font-size:18.5px;font-weight:600;line-height:1.3}
-.res-card p{margin-top:10px;font-size:14px;color:var(--body);margin-bottom:24px}
-.res-link{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font);font-weight:700;font-size:13.5px;color:#fff;background:var(--ink);padding:13px 18px;border-radius:12px;border:none;cursor:pointer;transition:background .25s,transform .2s;text-decoration:none}
-.res-link svg{width:14px;height:14px;transition:transform .2s}
-.res-link:hover{background:var(--coral);transform:translateY(-2px)}
-.res-link:hover svg{transform:translateX(3px)}
-.res-link:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.res-ic,.res-card h3,.res-card p,.res-link{position:relative;z-index:1}
-.res-ghost{position:absolute;right:-28px;bottom:-30px;width:196px;height:196px;color:var(--ghost,var(--coral));pointer-events:none;z-index:0}
-.res-ghost svg{width:100%;height:100%}
-@media(max-width:620px){
-  .res-ghost{width:158px;height:158px;right:-30px;bottom:-34px}
-}
-.res-rail{position:relative}
-.res-scroll{
-    display:flex;gap:22px;
-    overflow-x:auto;scroll-behavior:smooth;
-    scroll-snap-type:x mandatory;
-    /* room for the -6px hover lift and the card shadow */
-    padding:8px 2px 24px;
-    scrollbar-width:none;-ms-overflow-style:none;
-  }
-.res-scroll::-webkit-scrollbar{display:none}
-.res-scroll:focus-visible{outline:3px solid var(--coral);outline-offset:4px;border-radius:22px}
-.res-scroll>.res-card{
-    flex:0 0 calc((100% - 66px) / 4);
-    min-width:0;scroll-snap-align:start;
-  }
-.res-nav{display:flex;justify-content:center;gap:12px;margin-top:8px}
-.res-nav .arrow[disabled]{opacity:.35;cursor:default}
-.res-nav .arrow[disabled]:hover{
-    background:#fff;color:var(--ink);border-color:var(--line);transform:none;
-  }
-@media(max-width:980px){
-  .res-scroll>.res-card{flex-basis:calc((100% - 22px) / 2)}
-}
-@media(max-width:620px){
-  .res-scroll{gap:16px}
-  .res-scroll>.res-card{flex-basis:100%}
+/* design_handoff_homepage_v5 §3.8 — a straight restyle of the section's
+   layout (background wash, header row, five-card thumbnail row), new code
+   throughout, so --sk-* rather than this section's old --coral/--ink
+   tokens. The old horizontal scroll-rail (prev/next nav, gradient icon
+   tiles, decorative ghost circles) is gone with it — five items fit one
+   row at the 1240px content width this handoff uses, so there's nothing
+   left to scroll. */
+const css = `.res-sec{background:var(--sk-paper);padding:56px 0}
+.res-wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.res-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.res-head h2{margin:0;font-family:var(--sk-font);font-size:22px;font-weight:600;color:var(--sk-green-deep)}
+.res-head span{font-family:var(--sk-font);font-size:13.5px;color:var(--sk-body)}
+.res-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.res-item{flex:1 1 200px;min-width:0;display:flex;align-items:center;gap:14px;padding:16px 14px;
+  background:#fff;border:1px solid var(--sk-line-2);border-radius:14px;color:var(--sk-ink);
+  text-decoration:none;transition:transform .2s,box-shadow .2s}
+.res-item:hover{transform:translateY(-3px);box-shadow:var(--sk-sh)}
+.res-thumb{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--sk-mint)}
+.res-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.res-kicker{font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.res-kicker.gold{color:var(--sk-gold-deep)}
+.res-kicker.green{color:var(--sk-green-dark)}
+.res-title{font-family:var(--sk-font);font-size:15px;line-height:1.3;font-weight:600;color:var(--sk-ink)}
+.res-link{font-family:var(--sk-font);font-size:13px;font-weight:600;color:var(--sk-green-dark)}
+@media (max-width:620px){
+  .res-sec{padding:40px 0}
 }`;
 
-// Icon glyphs, extracted verbatim from the design handoff's `.res-ic` spans.
-// Keyed to match the icon strings seeded on HomeListItem rows, so a
-// CMS-authored card using the same key renders identically. `research` is no
-// longer used by any default card (the Research Hub was retired) but is kept
-// so a CMS row that still names it doesn't fall back to the generic circle.
-const ICONS = {
-  forum: (
-    <ScribbleIcon name="message" />
-  ),
-  counselling: (
-    <ScribbleIcon name="idea" />
-  ),
-  skills: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.94 15.5A2 2 0 008.5 14.06l-6.13-1.58a.5.5 0 010-.96L8.5 9.94A2 2 0 009.94 8.5l1.58-6.13a.5.5 0 01.96 0L14.06 8.5A2 2 0 0015.5 9.94l6.13 1.58a.5.5 0 010 .96L15.5 14.06a2 2 0 00-1.44 1.44l-1.58 6.13a.5.5 0 01-.96 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></svg>
-  ),
-  placement: (
-    <ScribbleIcon name="progress" />
-  ),
-  library: (
-    <ScribbleIcon name="book" />
-  ),
-  research: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" /></svg>
-  ),
-};
-const FALLBACK_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /></svg>
-);
+// Position-indexed thumbnails: the handoff's own assets (t1-t4.jpg,
+// skilldev-thumb.svg), used until a CMS row uploads its own `img` through
+// the media library — same "static default, CMS can replace" pattern as
+// every other home section's artwork.
+const THUMBS = [t1, t2, t3, t4, skillDevThumb];
 
-// Static, decorative glyphs shared by every card (not CMS-driven) — the
-// large background circle motif behind each card, and the arrow inside the
-// CTA link. Both are purely visual, ported verbatim from the handoff.
-const GHOST_ICON = (
-  <svg viewBox="0 0 200 200" fill="none"><circle cx="148" cy="152" r="66" fill="currentColor" opacity=".10" /><circle cx="148" cy="152" r="66" stroke="currentColor" strokeWidth="1.5" opacity=".16" /><circle cx="86" cy="128" r="30" stroke="currentColor" strokeWidth="1.5" opacity=".13" /><circle cx="172" cy="92" r="11" fill="currentColor" opacity=".14" /></svg>
-);
-const ARROW_ICON = (
-  <ScribbleIcon name="arrow-right" />
-);
-const PREV_ICON = (
-  <ScribbleIcon name="arrow-left" />
-);
-const NEXT_ICON = ARROW_ICON;
-
-// Per-position card tint/gradient, extracted verbatim from the design
-// handoff's inline `style="--grad:...;--tint:...;--ghost:..."` attributes.
-// Judgment call, same as BrowseCategories/WhyShiksha: this is decorative
-// styling cycled by card position, not driven by any CMS field — a 7th
-// CMS-authored card just wraps back to the first look.
-const CARD_STYLES = [
-  { grad: "linear-gradient(135deg,#12b47a 0%,#0B5B3E 100%)", tint: "#EAF6F0", ghost: "#0B5B3E" },
-  { grad: "linear-gradient(135deg,#F59E0B 0%,#E14D2A 100%)", tint: "#FDF0E6", ghost: "#E14D2A" },
-  { grad: "linear-gradient(135deg,#7C5CFC 0%,#12b3a6 100%)", tint: "#EFEBFD", ghost: "#7C5CFC" },
-  { grad: "linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%)", tint: "#EAF1FD", ghost: "#3b82f6" },
-  { grad: "linear-gradient(135deg,#EC4E86 0%,#9D174D 100%)", tint: "#FDECF3", ghost: "#EC4E86" },
-  { grad: "linear-gradient(135deg,#06B6D4 0%,#0E5F73 100%)", tint: "#E4F4FA", ghost: "#0891B2" },
-];
-
+// "If Resources items are CMS rows, add these as rows... rather than
+// hard-coding" — they already are (this section has always been
+// CMS-driven via HomeListItem), so this is the fallback shown until the
+// CMS has its own rows, kept in sync with _homepage_seed_data.py's
+// `resources` rows. `subtitle` carries the small kicker label the old
+// design had no equivalent for; `tint` picks its colour (gold-deep vs
+// green-dark, per the handoff's own table).
 const DEFAULT_ITEMS = [
-  { icon: "forum", title: "Community Forum", body: "Connect with fellow learners, ask questions and join discussions.", cta_label: "Visit forum", cta_href: "/forum" },
-  { icon: "counselling", title: "Counselling", body: "Get academic and career guidance to choose the right path.", cta_label: "Get guidance", cta_href: "/counselling" },
-  { icon: "skills", title: "Skill Development", body: "Practical courses to build skills beyond the syllabus.", cta_label: "Explore skills", cta_href: "/skill-development" },
-  // /upcoming, not /placements. The navbar and footer already send Placement
-  // there; this card was the last link to the orphan /placements page, which
-  // looked like an unrelated site.
-  { icon: "placement", title: "Placement & Opportunities", body: "Stay informed about placements and career opportunities.", cta_label: "View opportunities", cta_href: "/upcoming" },
-  { icon: "library", title: "Explore Library", body: "Access notes, study materials, eBooks, previous year papers, guides and curated learning resources in one place.", cta_label: "Explore Library", cta_href: "/explore" },
+  { subtitle: "For Educators", title: "Teach live or record your own courses", cta_label: "Become a teacher", cta_href: "/become-faculty", tint: "gold" },
+  { subtitle: "Live Collaboration", title: "Join or host a free session, no sign-up", cta_label: "Join Session", cta_href: "/live", tint: "green" },
+  // /download-app, not a raw store link — DownloadAppHome's own real
+  // cta_primary_href default (homeDefaults.json), so this points at the
+  // exact same working route rather than a second, parallel one.
+  { subtitle: "Mobile App", title: "Take ShikshaCom with you", cta_label: "Download for Android", cta_href: "/download-app", tint: "green" },
+  { subtitle: "Beyond the Classroom", title: "Forum, counselling and opportunities", cta_label: "Visit forum", cta_href: "/forum", tint: "gold" },
+  { subtitle: "Skill Dev", title: "Learn a skill from an expert near you", cta_label: "Find a teacher", cta_href: "/skill/browse", tint: "green" },
 ];
 
 export default function Resources() {
   const rootRef = useRef(null);
   const { block, items } = useHomeContent("resources");
 
-  const eyebrow = homeField("resources", block, "eyebrow");
   const heading = homeField("resources", block, "heading");
   const subhead = homeField("resources", block, "subhead");
   const cards = homeCollection(block, "items", items, DEFAULT_ITEMS);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
-    const cleanups = [];
-    const on = (el, type, fn, opts) => {
-      if (!el) return;
-      el.addEventListener(type, fn, opts);
-      cleanups.push(() => el.removeEventListener(type, fn, opts));
-    };
+    if (!root) return undefined;
 
-    // reveal on scroll
-    //
-    // `.res-card` carries both `rv` and key={c.id ?? i}, so when the CMS fetch
-    // resolves the key flips from the array index to a real row id and React
-    // mounts *new* nodes with no `.in`, discarding the ones this observer held.
-    //
-    // Keying the deps on `cards.length` was not enough: prod has exactly as
-    // many resources rows as DEFAULT_ITEMS has (6), so the length never changes,
-    // the effect never re-runs, and the replacement nodes end up observed by
-    // nobody — leaving six 305px cards at opacity:0.
-    //
-    // So: depend on the fetched values themselves, and don't unobserve.
-    // classList.add is idempotent, so re-observing costs nothing.
     if (typeof IntersectionObserver === "undefined") {
       root.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
-    } else {
-      const io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          if (e.isIntersecting) { e.target.classList.add("in"); }
-        });
-      }, { threshold: 0.12 });
-      root.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
-      cleanups.push(function () { io.disconnect(); });
+      return undefined;
     }
 
-    // resources rail — manual navigation only (no auto-scroll)
-    var rail = root.querySelector("#resScroll");
-    if (rail) {
-      var prev = root.querySelector("#resPrev"), next = root.querySelector("#resNext");
-      function railStep() {
-        var c = rail.querySelector(".res-card");
-        if (!c) return 320;
-        var gap = parseFloat(getComputedStyle(rail).columnGap) || 22;
-        return Math.round(c.getBoundingClientRect().width + gap);
-      }
-      function sync() {
-        var max = rail.scrollWidth - rail.clientWidth - 2;
-        if (prev) prev.disabled = rail.scrollLeft <= 2;
-        if (next) next.disabled = rail.scrollLeft >= max;
-      }
-      on(prev, "click", function () { rail.scrollBy({ left: -railStep(), behavior: "smooth" }); });
-      on(next, "click", function () { rail.scrollBy({ left: railStep(), behavior: "smooth" }); });
-      on(rail, "scroll", sync, { passive: true });
-      on(window, "resize", sync);
-      sync();
-    }
-
-    return () => cleanups.forEach((fn) => fn());
+    // Same "don't unobserve, re-run on real content" shape this section's
+    // reveal-on-scroll effect has needed every time before (see git history
+    // on this file) — the CMS fetch swaps array-index keys for row ids and
+    // mounts new nodes with no `.in`.
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add("in");
+      });
+    }, { threshold: 0.12 });
+    root.querySelectorAll(".rv").forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, [block, items]);
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div ref={rootRef}>
-        <section className="sec" id="resources">
-          <div className="wrap">
-            <div className="sec-head rv">
-              {eyebrow && (<span className="eyebrow"><u>{eyebrow}</u></span>)}
-              <h2>{heading}</h2>
-              {(subhead) && (<p>{subhead}</p>)}
-            </div>
-
-            <div className="res-rail">
-              <div className="res-scroll" id="resScroll" role="region" aria-label="Beyond the classroom resources" tabIndex={0}>
-                {cards.map((c, i) => {
-                  const style = CARD_STYLES[i % CARD_STYLES.length];
-                  return (
-                    <article
-                      className="res-card rv"
-                      key={c.id ?? i}
-                      style={{ "--grad": style.grad, "--tint": style.tint, "--ghost": style.ghost }}
-                    >
-                      <span className="res-ghost" aria-hidden="true">{GHOST_ICON}</span>
-                      <span className="res-ic">{ICONS[c.icon] || FALLBACK_ICON}</span>
-                      <h3>{c.title}</h3>
-                      <p dangerouslySetInnerHTML={{ __html: sanitizeInline(c.body) }} />
-                      <CtaLink className="res-link" to={c.cta_href || "#"}>
-                        {c.cta_label}
-                        {ARROW_ICON}
-                      </CtaLink>
-                    </article>
-                  );
-                })}
-              </div>
-
-              <div className="res-nav">
-                <button className="arrow" type="button" id="resPrev" aria-label="Previous resources">{PREV_ICON}</button>
-                <button className="arrow" type="button" id="resNext" aria-label="Next resources">{NEXT_ICON}</button>
-              </div>
-            </div>
+      <section className="res-sec" id="resources" ref={rootRef}>
+        <div className="res-wrap">
+          <div className="res-head rv">
+            <h2>{heading}</h2>
+            {subhead && <span>{subhead}</span>}
           </div>
-        </section>
-      </div>
+          <div className="res-row">
+            {cards.map((c, i) => {
+              const thumb = c.img || THUMBS[i % THUMBS.length];
+              const kickerClass = c.tint === "gold" ? "gold" : "green";
+              return (
+                <CtaLink className="res-item rv" to={c.cta_href || "#"} key={c.id ?? i}>
+                  <img className="res-thumb" src={thumb} alt="" />
+                  <span className="res-copy">
+                    {c.subtitle && <span className={`res-kicker ${kickerClass}`}>{c.subtitle}</span>}
+                    <span className="res-title">{c.title}</span>
+                    <span className="res-link">{c.cta_label} →</span>
+                  </span>
+                </CtaLink>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </>
   );
 }

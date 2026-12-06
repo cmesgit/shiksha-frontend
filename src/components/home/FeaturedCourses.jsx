@@ -24,7 +24,6 @@ import ScribbleIcon from "../icons/ScribbleIcon";
 // review table — the platform has no course-review model at all — so the card
 // was showing fabricated social proof. Removed along with the backend columns
 // (content migration 0017). Re-add only when real reviews exist to average.
-const ClockSVG = () => <ScribbleIcon name="clock" />;
 const ArrowSVG = () => <ScribbleIcon name="arrow-right" />;
 
 const CAT_ICON_PATHS = {
@@ -71,7 +70,8 @@ function toHomeCard(c) {
     gradient: `linear-gradient(135deg,${c.grad})`,
     icon: <CatIcon icon={c.icon} />,
     levelLabel: c.lvl,
-    factIcon: <ClockSVG />,
+    // No icon in the meta line per design_handoff_homepage_v5 §3.2 — the
+    // reference's "1 Year · Online · Full access" row is plain text.
     isFree: c.free,
     amount: c.price,
     isComingSoon: c.soon,
@@ -94,6 +94,10 @@ const DEFAULTS = {
   subhead:
     "Some of our most popular academic and competitive programs, built to help learners succeed with structured guidance.",
 };
+
+// Tinted header blocks cycle through these five, by position in the rail —
+// not per-course — per design_handoff_homepage_v5 §3.2.
+const TINT_CLASSES = ["fc-tint-mint", "fc-tint-cream", "fc-tint-lavender", "fc-tint-pink", "fc-tint-sky"];
 
 // Two full rows at the 3-column desktop grid. Overridable per-environment via
 // the featured_courses block's extra.max_cards — see the note where it's read.
@@ -221,13 +225,6 @@ export default function FeaturedCourses() {
     else navigate("/courses");
   };
 
-  // Same destination, but /courses/:slug lands on the chapter-wise "Course
-  // Contents" view (SubjectList), which IS the syllabus. Only offered when we
-  // can actually get there.
-  const goToSyllabus = (c) => {
-    if (c.courseSlug) navigate(`/courses/${c.courseSlug}`);
-    else if (c.courseId) navigate(`/courses?open=${c.courseId}`);
-  };
 
   // Reveal-on-scroll, scoped to this section and re-attached whenever the
   // card list changes (real CMS rows swap in, or a tab filter re-renders).
@@ -273,13 +270,12 @@ export default function FeaturedCourses() {
           </div>
 
           <div className="fc-grid" id="courseGrid">
-            {visible.map((c) => (
+            {visible.map((c, i) => (
               <CourseCard
                 key={c.title}
                 variant="home"
-                card={toHomeCard(c)}
+                card={{ ...toHomeCard(c), tintClass: TINT_CLASSES[i % TINT_CLASSES.length] }}
                 onAction={goToCourse}
-                onSyllabus={goToSyllabus}
                 // Only course-linked cards can be enrolled in; a board or
                 // "Explore Programs" card has no course id to look up.
                 enrollmentStatus={c.courseId ? statusByCourseId[c.courseId] : undefined}
@@ -289,7 +285,7 @@ export default function FeaturedCourses() {
 
           <div className="center rv">
             <Link className="btn btn-ghost" to="/courses">
-              All courses <ArrowSVG />
+              View all courses <ArrowSVG />
             </Link>
           </div>
         </div>

@@ -54,7 +54,32 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
   .why-copy>p{margin-left:auto;margin-right:auto}
   .checks{max-width:460px;margin-left:auto;margin-right:auto;text-align:left}
   .why-vis{order:-1;margin-bottom:8px}
-}`;
+}
+
+/* design_handoff_homepage_v5 §3.5 — the "compact" variant paired with Faq's
+   own compact variant in a two-column row (§3.7's pairing wrapper, built in
+   ShikshaHome.jsx). New code, so --sk-* throughout, unlike the --coral/
+   --violet/--green full-width variant above, which this doesn't touch. */
+.why-compact-kicker{font-family:var(--sk-font);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--sk-green-dark)}
+.why-compact h2{margin:28px 0 0;font-family:var(--sk-font);font-size:38px;font-weight:700;letter-spacing:-.01em;color:var(--sk-green-deep)}
+.why-compact>p{margin:28px 0 0;font-family:var(--sk-font);font-size:16px;line-height:1.7;color:var(--sk-body)}
+.why-compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px;margin-top:28px}
+.why-compact-item{padding-left:16px;border-left:2px solid var(--sk-line-2)}
+.why-compact-item b{display:block;font-family:var(--sk-font);font-size:15.5px;font-weight:600;color:var(--sk-ink)}
+.why-compact-item p{margin-top:4px;font-family:var(--sk-font);font-size:13.5px;line-height:1.55;color:var(--sk-body)}
+@media(max-width:620px){.why-compact-grid{grid-template-columns:1fr}}`;
+
+// §3.5's compact grid is static copy, not the CMS `items` collection the
+// full-width variant renders above (that's still 3 rows today, with
+// different body text) — the handoff's own spec gives these 4 titles and
+// says "copy in the reference" for the bodies, same static-copy treatment
+// as SkillDevBand.
+const COMPACT_POINTS = [
+  { title: "Structured, board-aligned learning", body: "Concept-clear courses for Classes 8–12, aligned to CBSE, NCERT and MBSE." },
+  { title: "Live classes with recorded revision", body: "Attend live, then revise with recordings at your own pace." },
+  { title: "Expert faculty", body: "Educators and subject mentors who know the syllabus inside out." },
+  { title: "Flexible learning", body: "Learn on the web or the Android app, wherever you are." },
+];
 
 // The panel illustration is one giant bespoke SVG from the design handoff
 // (~50KB, single line) — ported verbatim via shell extraction (never piped
@@ -125,7 +150,7 @@ const BADGE_SLOTS = {
   b_bl: { className: "b-bl", style: { background: "#dff5e9", color: "var(--green)" }, icon: "check", label: "Guest preview", sublabel: "Free · no sign-up" },
 };
 
-export default function WhyChooseShiksha() {
+export default function WhyChooseShiksha({ compact = false }) {
   const rootRef = useRef(null);
   const { block, items, floaters, cmsOwnsFloaters } = useHomeContent("why_choose");
 
@@ -138,8 +163,14 @@ export default function WhyChooseShiksha() {
   const checks = homeCollection(block, "items", items, DEFAULT_ITEMS);
 
   useEffect(() => {
+    // Hooks must run unconditionally, same order every render — `compact`
+    // is a static prop (ShikshaHome.jsx never flips it on a mounted
+    // instance), but this guard keeps that an implementation detail rather
+    // than a Rules-of-Hooks hazard: the compact variant below has no .rv
+    // nodes and nothing for this observer to do.
+    if (compact) return undefined;
     const root = rootRef.current;
-    if (!root) return;
+    if (!root) return undefined;
     // Dead since the homepage rebuild: this section has no listeners left to
     // attach (the "Play intro" button that needed them was removed), so the
     // `on` helper it used to carry has gone with it. `cleanups` stays because
@@ -167,7 +198,31 @@ export default function WhyChooseShiksha() {
     }
 
     return () => cleanups.forEach((fn) => fn());
-  }, [block, items, floaters]);
+  }, [block, items, floaters, compact]);
+
+  // §3.7: in a paired row the wrapper (ShikshaHome.jsx) owns the section,
+  // the grid and the background — this renders its copy column only, no
+  // illustration/badges ("No illustration in this variant").
+  if (compact) {
+    return (
+      <>
+        <style dangerouslySetInnerHTML={{ __html: css }} />
+        <div className="why-compact">
+          {eyebrow && <span className="why-compact-kicker">{eyebrow}</span>}
+          <h2>{heading}</h2>
+          {body && <p dangerouslySetInnerHTML={{ __html: sanitizeInline(body) }} />}
+          <div className="why-compact-grid">
+            {COMPACT_POINTS.map((p) => (
+              <div className="why-compact-item" key={p.title}>
+                <b>{p.title}</b>
+                <p>{p.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

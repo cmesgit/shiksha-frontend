@@ -28,6 +28,12 @@
   --sk-pink: #ec4e86;
   --sk-teal: #12b3a6;
 
+  /* course-card header tints (design_handoff_homepage_v5 §4) */
+  --sk-tint-cream: #fbf3e2;
+  --sk-tint-lavender: #efeafb;
+  --sk-tint-pink: #fcebf1;
+  --sk-tint-sky: #e9f3fb;
+
   /* type + shadows */
   --sk-font: "Poppins", system-ui, -apple-system, sans-serif;
   --sk-sh-sm: 0 6px 22px rgba(11, 46, 32, 0.06);
