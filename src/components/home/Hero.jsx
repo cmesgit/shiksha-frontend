@@ -45,161 +45,102 @@ const FEED_ICONS = {
   live: <svg {...ICON_ATTRS}><path d="M15 10.2 20.4 7.4a.8.8 0 0 1 1.2.7v7.8a.8.8 0 0 1-1.2.7L15 13.8" /><rect x="2.4" y="5.6" width="12.6" height="12.8" rx="2.6" /></svg>,
 };
 
-/* Section-scoped styles, ported from the design handoff's Hero.jsx —
-   shared tokens (--wash, --brand, etc.) come from ShikshaHome.css,
-   imported once by the homepage composer. Chip/tag colours resolve
-   through the sitewide --sk-* tokens (theme.css) instead, per
-   design_handoff_homepage_v5 §4's colour mapping. */
+/* Section-scoped styles. design_handoff_homepage_v5 §3.1/§4: resolve every
+   colour through the sitewide --sk-* tokens in src/css/theme.css (no local
+   hex duplicates), Poppins (--sk-font) throughout, and no orbit/dot/ring
+   decoration — that's the removed v3 hero, not this one. */
 const css = `.sh-hero{
-    font-family:var(--sans);
-    color:var(--ink);
+    font-family:var(--sk-font);
+    color:var(--sk-ink);
     line-height:1.7;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
-    /* brand green, carried over */
-    --brand:#0F9D6B;
-    --brand-2:#12B47A;
-    --brand-deep:#0B5B3E;
-    --brand-darker:#094B33;
-    --wash:#EAF7F0;          /* pale green section wash */
-    --wash-2:#D8F0E4;
-    --gold:#FFB21D;
-
-    --ink:#0C2620;           /* headings */
-    --body:#5A7268;          /* paragraphs */
-    --line:#E4EEE8;
-
-    --white:#fff;
-
-    --display:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --sans:'Inter', system-ui, -apple-system, sans-serif;
-
     --r-pill:999px;
     --r-card:18px;
-
-    --sh-card:0 10px 30px -8px rgba(12,38,32,.14);
-
-    --wrap:1200px;
+    --wrap:1240px;
   }
 .sh-hero{
     position:relative;isolation:isolate;
-    background:
-      radial-gradient(1100px 620px at 88% -8%, var(--wash) 0%, rgba(234,247,240,0) 62%),
-      linear-gradient(180deg,#F7FCF9 0%, var(--white) 58%);
-    overflow:hidden;
+    background:var(--sk-mint);
+    padding-bottom:40px;
   }
-.sh-deco{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.sh-dots{
-    position:absolute;width:190px;height:190px;
-    background-image:radial-gradient(var(--wash-2) 2px, transparent 2px);
-    background-size:18px 18px;
-  }
-.sh-dots.sh-a{left:-26px;bottom:64px}
-.sh-dots.sh-b{right:6%;top:38px;width:140px;height:140px;opacity:.8}
-.sh-ring{
-    position:absolute;border-radius:50%;
-    border:1.5px dashed #BFE3D0;
-  }
-.sh-ring.sh-a{width:118px;height:118px;left:46%;top:26px;opacity:.75}
-.sh-squiggle{position:absolute;left:38%;bottom:46px;width:104px;color:var(--gold);opacity:.75}
-.sh-squiggle svg{width:100%;height:auto;overflow:visible}
 .sh-wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
 .sh-hero-grid{
     display:grid;
     grid-template-columns:1.04fr 1fr;
-    gap:clamp(30px,4vw,60px);
+    gap:clamp(30px,4vw,48px);
     align-items:center;
-    padding-block:clamp(52px,7.5vh,96px);
+    padding-top:clamp(48px,7vh,64px);
   }
 .sh-hero-copy{min-width:0;position:relative}
 .sh-hero-copy-content{transition:opacity .2s ease}
 .sh-hero-copy[aria-busy="true"] .sh-hero-copy-content{opacity:0}
 .sh-hero-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;pointer-events:none}
-.sh-hero-placeholder span{height:32px;width:85%;border-radius:8px;background:var(--wash-2)}
+.sh-hero-placeholder span{height:32px;width:85%;border-radius:8px;background:var(--sk-line-2)}
 .sh-hero-placeholder span:first-child{height:20px;width:30%}
 .sh-hero-placeholder span:last-child{width:60%}
 .sh-hero-demo-slot{min-height:44px}
 @media(max-width:980px){.sh-hero-placeholder{align-items:center}}
 
 .sh-badge{
-    display:inline-flex;align-items:center;gap:9px;
-    background:var(--wash);color:var(--brand-deep);
-    border:1px solid #CFEADB;
-    font-size:13px;font-weight:600;letter-spacing:.01em;
-    padding:8px 16px 8px 12px;border-radius:var(--r-pill);
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;color:var(--sk-green-deep);
+    border:1px solid var(--sk-line-2);
+    font-size:12.5px;font-weight:600;letter-spacing:.01em;
+    padding:6px 14px;border-radius:var(--r-pill);
   }
-.sh-badge i{
-    width:7px;height:7px;border-radius:50%;background:var(--brand);
-    box-shadow:0 0 0 4px rgba(15,157,107,.18);
-  }
+.sh-badge i{width:7px;height:7px;border-radius:50%;background:var(--sk-green)}
 .sh-hero-title{
-    margin-top:20px;
-    font-family:var(--display);
+    margin-top:28px;
+    font-family:var(--sk-font);
     letter-spacing:-.02em;
   }
-.sh-lead{
+.sh-lead, .sh-punch{
     display:block;
-    font-size:clamp(28px,3.2vw,42px);
+    font-size:clamp(34px,5.6vw,60px);
     font-weight:800;
-    line-height:1.16;
-    letter-spacing:-.028em;
-    color:var(--ink);
+    line-height:1.08;
+    letter-spacing:-.02em;
   }
-.sh-punch{
-    display:block;
-    margin-top:.02em;
-    font-size:clamp(46px,4.4vw,60px);
-    font-weight:800;
-    line-height:1.14;
-    letter-spacing:-.035em;
-    padding-bottom:.09em;
-    white-space:nowrap;
-    color:var(--brand);            /* fallback if clip:text is unsupported */
-  }
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .sh-punch{
-      background-image:linear-gradient(118deg,var(--brand-2) 0%,var(--brand) 40%,var(--brand-deep) 100%);
-      -webkit-background-clip:text;background-clip:text;
-      -webkit-text-fill-color:transparent;
-    }
-}
+.sh-lead{color:var(--sk-green-deep);white-space:pre-line}
+.sh-punch{color:var(--sk-green)}
 .sh-hero-sub{
-    margin-top:22px;max-width:33em;
-    font-size:clamp(15.5px,1.1vw,17px);color:var(--body);
+    margin-top:28px;max-width:33em;
+    font-size:19px;color:var(--sk-ink-2);
   }
-.sh-cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.sh-cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 /* Secondary route to the demo, for visitors who never notice the floating
    button. A real <button>, not a link: it opens a player in place and goes
    nowhere, so an <a href="#"> would lie to the status bar and to assistive
    tech. Renders only when a demo actually exists. */
 .sh-hero-demo{
-    display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+    display:inline-flex;align-items:center;gap:10px;margin-top:22px;
     padding:0;border:0;background:none;cursor:pointer;
-    font-family:var(--display);font-size:14.5px;font-weight:700;
-    color:var(--brand-deep);
-    border-bottom:1.5px solid transparent;
+    font-family:var(--sk-font);font-size:15px;font-weight:600;
+    color:var(--sk-ink);
     position:relative;z-index:2;
   }
-.sh-hero-demo svg{width:17px;height:17px;flex:0 0 auto}
-.sh-hero-demo:hover{border-bottom-color:currentColor}
-.sh-hero-demo:focus-visible{outline:2px solid var(--brand-deep);outline-offset:3px;border-radius:3px}
+.sh-hero-demo-ic{
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:30px;height:30px;border-radius:50%;background:var(--sk-green-deep);
+  }
+.sh-hero-demo-ic svg{width:10px;height:10px;color:#fff}
+.sh-hero-demo:hover{color:var(--sk-green)}
+.sh-hero-demo:focus-visible{outline:2px solid var(--sk-green-deep);outline-offset:3px;border-radius:3px}
 .sh-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
-    font-family:var(--display);font-size:15px;font-weight:700;
-    padding:15px 28px;border-radius:var(--r-pill);
-    border:1.6px solid transparent;cursor:pointer;
-    transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+    height:52px;
+    font-family:var(--sk-font);font-size:16px;font-weight:600;
+    padding:0 26px;border-radius:var(--r-pill);
+    border:1px solid transparent;cursor:pointer;
+    transition:transform .18s ease, background .18s ease, border-color .18s ease;
   }
 .sh-btn svg{width:17px;height:17px;transition:transform .18s ease}
-.sh-btn-primary{
-    background:linear-gradient(135deg,var(--brand-2),var(--brand-deep));
-    color:#fff;
-  }
-.sh-btn-primary:hover{transform:translateY(-2px)}
+.sh-btn-primary{background:var(--sk-green);color:#fff}
+.sh-btn-primary:hover{background:var(--sk-green-dark);transform:translateY(-2px)}
 .sh-btn-primary:hover svg{transform:translateX(4px)}
-.sh-btn-ghost{background:var(--white);color:var(--brand-deep);border-color:#CFEADB}
-.sh-btn-ghost:hover{background:var(--gold);border-color:var(--gold);color:#fff;transform:translateY(-2px)}
-.sh-btn-ghost:hover svg{color:#fff}
+.sh-btn-ghost{background:#fff;color:var(--sk-ink);border-color:var(--sk-line-2)}
+.sh-btn-ghost:hover{background:var(--sk-mint);transform:translateY(-2px)}
 .sh-btn:focus-visible{outline:3px solid rgba(15,157,107,.45);outline-offset:3px}
 
 /* ============================================================
@@ -211,42 +152,42 @@ const css = `.sh-hero{
 .sh-photo-wrap{position:relative}
 .sh-photo{
     display:block;width:100%;height:382px;object-fit:cover;
-    border-radius:24px;box-shadow:var(--sh-card);
+    border-radius:24px;box-shadow:var(--sk-sh);
   }
 .sh-live-pill{
     position:absolute;top:16px;left:16px;
     display:inline-flex;align-items:center;gap:7px;
-    padding:7px 14px;background:var(--white);border-radius:var(--r-pill);
-    font-family:var(--display);font-size:13px;font-weight:700;color:var(--sk-red);
+    padding:7px 14px;background:#fff;border-radius:var(--r-pill);
+    font-family:var(--sk-font);font-size:13px;font-weight:700;color:var(--sk-red);
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
 .sh-overlay-card{
     position:absolute;bottom:0;left:-24px;
     display:flex;align-items:center;gap:12px;
     padding:12px 18px 12px 12px;max-width:calc(100% - 24px);
-    background:var(--white);border-radius:14px;box-shadow:var(--sh-card);
-    color:var(--ink);
+    background:#fff;border-radius:14px;box-shadow:var(--sk-sh);
+    color:var(--sk-ink);
   }
 a.sh-overlay-card{transition:transform .18s ease}
 a.sh-overlay-card:hover{transform:translateY(-2px)}
 .sh-overlay-ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
 .sh-overlay-ic svg{width:18px;height:18px}
 .sh-overlay-txt{min-width:0;display:flex;flex-direction:column}
-.sh-overlay-txt b{font-family:var(--display);font-size:14.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-overlay-txt span{font-size:12.5px;color:var(--body)}
+.sh-overlay-txt b{font-family:var(--sk-font);font-size:14.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-overlay-txt span{font-size:12.5px;color:var(--sk-body)}
 
 .sh-update-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:44px}
 .sh-update-card{
     flex:1 1 300px;min-width:0;display:flex;align-items:center;gap:14px;
-    padding:18px 20px;background:var(--white);border:1px solid var(--line);
-    border-radius:14px;color:var(--ink);transition:transform .18s ease, box-shadow .18s ease;
+    padding:18px 20px;background:#fff;border:1px solid var(--sk-line-2);
+    border-radius:14px;color:var(--sk-ink);transition:transform .18s ease, box-shadow .18s ease;
   }
-a.sh-update-card:hover{transform:translateY(-2px);box-shadow:var(--sh-card)}
+a.sh-update-card:hover{transform:translateY(-2px);box-shadow:var(--sk-sh)}
 .sh-update-tag{flex:none;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600}
 .sh-update-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sh-update-title{font-family:var(--display);font-size:15px;font-weight:600}
-.sh-update-desc{font-size:13px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-update-arrow{flex:none;width:16px;height:16px;color:var(--brand)}
+.sh-update-title{font-family:var(--sk-font);font-size:15px;font-weight:600}
+.sh-update-desc{font-size:13px;color:var(--sk-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-update-arrow{flex:none;width:16px;height:16px;color:var(--sk-green)}
 
 .sh-tag-g{background:var(--sk-mint);color:var(--sk-green)}
 .sh-tag-b{background:var(--sk-tint-sky);color:var(--sk-blue)}
@@ -264,30 +205,27 @@ a.sh-update-card:hover{transform:translateY(-2px);box-shadow:var(--sh-card)}
   .sh-hero-grid{
       grid-template-columns:1fr;
       gap:clamp(32px,4.6vh,50px);
-      padding-block:clamp(44px,6vh,72px);
+      padding-top:clamp(40px,6vh,56px);
       text-align:center;
     }
   .sh-hero-copy{max-width:660px;margin-inline:auto}
-  .sh-lead{font-size:clamp(24px,4.2vw,40px)}
-  .sh-punch{font-size:clamp(38px,6.6vw,60px);white-space:normal}
+  .sh-lead,.sh-punch{font-size:clamp(30px,5vw,48px);white-space:normal}
   .sh-hero-visual{margin-top:clamp(8px,2vh,20px);order:2;text-align:left}
   .sh-hero-sub{margin-inline:auto}
   .sh-cta-row{justify-content:center}
-  .sh-dots.sh-b,.sh-ring.sh-a,.sh-squiggle{display:none}
+  .sh-hero-demo{justify-content:center}
 }
 @media (max-width:760px){
   .sh-photo{height:300px}
 }
 @media (max-width:620px){
   .sh-wrap{width:min(var(--wrap),100% - 34px)}
-  .sh-lead{font-size:clamp(21px,6.4vw,30px);letter-spacing:-.022em}
   /* ⚠ CORRECTED per README §6.3: the reference's flat 60px H1 overflows a
      390px screen (measures 466px of page width). clamp(36px,9vw,60px)
      keeps the same max but shrinks with the viewport instead. */
-  .sh-punch{font-size:clamp(36px,9vw,48px);letter-spacing:-.03em}
+  .sh-lead,.sh-punch{font-size:clamp(32px,9vw,48px);letter-spacing:-.02em}
   .sh-hero-visual{margin-top:clamp(6px,1.6vh,14px)}
   .sh-cta-row .sh-btn{flex:1 1 auto;min-width:210px}
-  .sh-dots.sh-a{width:130px;height:130px;bottom:20px}
   .sh-photo{height:240px}
   /* .sh-wrap's own side margin shrinks to 17px here — -24px would hang the
      card 7px past the viewport edge, so the offset is reduced to match. */
@@ -384,17 +322,6 @@ export default function Hero() {
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="sh-hero" aria-labelledby="sh-hero-title">
-        <div className="sh-deco" aria-hidden="true">
-          <span className="sh-dots sh-a"></span>
-          <span className="sh-dots sh-b"></span>
-          <span className="sh-ring sh-a"></span>
-          <span className="sh-squiggle">
-            <svg viewBox="0 0 100 28" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-              <path d="M3 14 Q9 0 15.5 14 Q22 28 28.5 14 Q35 0 41.5 14 Q48 28 54.5 14 Q61 0 67.5 14 Q74 28 80.5 14 Q87 0 93.5 14" />
-            </svg>
-          </span>
-        </div>
-
         <div className="sh-wrap">
           <div className="sh-hero-grid">
             <div className="sh-hero-copy" aria-busy={copyLoading}>
@@ -432,7 +359,9 @@ export default function Hero() {
                         PLAY_DEMO_EVENT, { detail: { key: demo.key } },
                       ))}
                     >
-                      <ScribbleIcon name="play" />
+                      <span className="sh-hero-demo-ic" aria-hidden="true">
+                        <ScribbleIcon name="play" color="#FFFFFF" />
+                      </span>
                       {demoLabel}
                     </button>
                   )}
