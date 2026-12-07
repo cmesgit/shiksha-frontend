@@ -40,7 +40,15 @@
 .fc-tab[aria-selected="true"]{background:var(--sk-green);border-color:var(--sk-green);color:#fff}
 .fc-tab:focus-visible{outline:3px solid var(--sk-green);outline-offset:2px}
 
-.fc-grid{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x proximity}
+/* Swipeable, not scrollable-looking: the row still scrolls by touch, trackpad
+   or mouse wheel, but the native scrollbar (and its track/arrow buttons on
+   some platforms) is hidden, and mandatory snap + a right-edge fade read as
+   a deliberate card rail rather than an overflowed grid. */
+.fc-grid{display:flex;gap:16px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x mandatory;
+  scrollbar-width:none;-ms-overflow-style:none;
+  mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%)}
+.fc-grid::-webkit-scrollbar{display:none}
 .fc-card{flex:0 0 276px;scroll-snap-align:start;background:#fff;border:1px solid var(--sk-line-2);
   border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
   transition:transform .2s ease,box-shadow .2s ease}
