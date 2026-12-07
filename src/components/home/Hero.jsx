@@ -161,20 +161,6 @@ const css = `.sh-hero{
     font-family:var(--sk-font);font-size:13px;font-weight:700;color:var(--sk-red);
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
-.sh-overlay-card{
-    position:absolute;bottom:0;left:-24px;
-    display:flex;align-items:center;gap:12px;
-    padding:12px 18px 12px 12px;max-width:calc(100% - 24px);
-    background:#fff;border-radius:14px;box-shadow:var(--sk-sh);
-    color:var(--sk-ink);
-  }
-a.sh-overlay-card{transition:transform .18s ease}
-a.sh-overlay-card:hover{transform:translateY(-2px)}
-.sh-overlay-ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
-.sh-overlay-ic svg{width:18px;height:18px}
-.sh-overlay-txt{min-width:0;display:flex;flex-direction:column}
-.sh-overlay-txt b{font-family:var(--sk-font);font-size:14.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-overlay-txt span{font-size:12.5px;color:var(--sk-body)}
 
 .sh-update-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:44px}
 .sh-update-card{
@@ -227,11 +213,6 @@ a.sh-update-card:hover{transform:translateY(-2px);box-shadow:var(--sk-sh)}
   .sh-hero-visual{margin-top:clamp(6px,1.6vh,14px)}
   .sh-cta-row .sh-btn{flex:1 1 auto;min-width:210px}
   .sh-photo{height:240px}
-  /* .sh-wrap's own side margin shrinks to 17px here — -24px would hang the
-     card 7px past the viewport edge, so the offset is reduced to match. */
-  .sh-overlay-card{left:-16px;padding:10px 14px 10px 10px;gap:9px}
-  .sh-overlay-ic{width:32px;height:32px}
-  .sh-overlay-txt b{font-size:13.5px}
   .sh-update-card{padding:14px 16px}
 }
 @media (max-width:380px){
@@ -303,8 +284,10 @@ export default function Hero() {
         : item.course_slug ? `/courses/${item.course_slug}` : null,
     }));
 
-  const overlayItem = feed[0] || null;
-  const updateItems = feed.slice(1, 4);
+  // Was feed.slice(1,4) when feed[0] rendered separately as a floating
+  // overlay card on the photo; that overlay is gone now, so the row picks
+  // up at index 0 again instead of silently dropping the first item.
+  const updateItems = feed.slice(0, 3);
 
   /* "Watch the 53s sign up demo". The seconds come from Bunny via
      duration_seconds — the design mockup hardcoded "40s" for a clip that is
@@ -377,23 +360,6 @@ export default function Hero() {
                   alt="Teacher explaining a concept on a smart board during a live class"
                 />
                 <span className="sh-live-pill"><i aria-hidden="true"></i>LIVE</span>
-
-                {overlayItem && (() => {
-                  const content = (
-                    <>
-                      <span className={`sh-overlay-ic sh-tag-${overlayItem.tagClass}`}>{FEED_ICONS[overlayItem.icon]}</span>
-                      <span className="sh-overlay-txt">
-                        <b>{overlayItem.title}</b>
-                        <span>Just published · {overlayItem.tag}</span>
-                      </span>
-                    </>
-                  );
-                  return overlayItem.href ? (
-                    <CtaLink className="sh-overlay-card" to={overlayItem.href}>{content}</CtaLink>
-                  ) : (
-                    <div className="sh-overlay-card">{content}</div>
-                  );
-                })()}
               </div>
             </div>
           </div>
