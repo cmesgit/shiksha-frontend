@@ -30,8 +30,8 @@ const css = `.lc-sec{background:var(--sk-mint);padding:64px 0}
 .lc-btn-primary,.lc-btn-secondary{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:999px;font-family:var(--sk-font);font-size:15px;text-decoration:none;transition:background .2s,transform .2s}
 .lc-btn-primary{background:var(--sk-green-dark);color:#fff;font-weight:600;border:none;cursor:pointer}
 .lc-btn-primary:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
-.lc-btn-secondary{background:transparent;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
-.lc-btn-secondary:hover{background:#fff}
+.lc-btn-secondary{background:#fff;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
+.lc-btn-secondary:hover{background:var(--sk-paper)}
 .lc-photo{flex:1 1 460px;min-width:0;height:412px;object-fit:cover;display:block;border-radius:24px;box-shadow:var(--sk-sh)}
 @media (max-width:620px){
   .lc-sec{padding:48px 0}

@@ -30,8 +30,8 @@ const css = `.sdb-sec{background:var(--sk-mint);padding:0 0 64px}
 .sdb-btn-primary,.sdb-btn-secondary{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:999px;font-family:var(--sk-font);font-size:15px;text-decoration:none;transition:background .2s,transform .2s}
 .sdb-btn-primary{background:var(--sk-green-dark);color:#fff;font-weight:600;border:none;cursor:pointer}
 .sdb-btn-primary:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
-.sdb-btn-secondary{background:transparent;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
-.sdb-btn-secondary:hover{background:#fff}
+.sdb-btn-secondary{background:#fff;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
+.sdb-btn-secondary:hover{background:var(--sk-paper)}
 @media (max-width:620px){
   .sdb-sec{padding:0 0 48px}
   .sdb-photo{height:220px}
