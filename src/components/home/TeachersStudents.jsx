@@ -2,7 +2,6 @@ import { homeCollection } from "../../content/homeDisplay";
 import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
 import { sanitizeInline } from "../../utils/sanitizeInline";
-import learnerPhoto from "../../assets/home/learners.jpg";
 
 /* design_handoff_homepage_v5 §3.3: the old symmetric "teach vs learn" duo
    became a single wide learner card — teaching moved to the header nav
@@ -11,11 +10,15 @@ import learnerPhoto from "../../assets/home/learners.jpg";
    this component just stops rendering it. Selecting the learner item by its
    `icon` (the only stable field HomeListItem carries for this), not by
    array position, so a CMS reorder of the two rows can't swap which one
-   renders here. */
+   renders here.
+
+   The card dropped its photo (and the flex split that came with it) so the
+   whole rectangle reads as one solid green block, like the hero section
+   above it — not a green half next to a photo half. */
 const css = `.lc-sec{padding:80px 0 0}
 .lc-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
-.lc-card{display:flex;flex-wrap:wrap;background:var(--sk-mint);border:1px solid var(--sk-line-2);border-radius:22px;overflow:hidden}
-.lc-text{flex:1 1 460px;min-width:0;padding:44px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.lc-card{background:var(--sk-mint);border:1px solid var(--sk-line-2);border-radius:22px;overflow:hidden}
+.lc-text{padding:44px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .lc-pill{padding:5px 10px;background:#fff;border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-green-deep)}
 .lc-text h2{margin:0;font-family:var(--sk-font);font-size:31px;line-height:1.25;font-weight:700;color:var(--sk-green-deep)}
 .lc-text p{margin:0;font-size:15.5px;line-height:1.65;color:var(--sk-body)}
@@ -27,11 +30,9 @@ const css = `.lc-sec{padding:80px 0 0}
 .lc-btn-primary:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
 .lc-btn-secondary{background:transparent;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
 .lc-btn-secondary:hover{background:#fff}
-.lc-photo{flex:1 1 460px;min-width:0;min-height:300px;height:412px;object-fit:cover;display:block}
 @media (max-width:620px){
   .lc-sec{padding:48px 0 0}
   .lc-text{padding:32px 28px}
-  .lc-photo{height:240px;min-height:200px}
 }`;
 
 // Same "replace-if-present" convention as every other home section: this is
@@ -81,11 +82,6 @@ export default function TeachersStudents() {
                 <CtaLink className="lc-btn-secondary" to="#faq">How it works</CtaLink>
               </div>
             </div>
-            <img
-              className="lc-photo"
-              src={learnerPhoto}
-              alt="Teacher presenting a lesson on a smart board"
-            />
           </div>
         </div>
       </section>
