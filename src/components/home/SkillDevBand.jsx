@@ -10,27 +10,31 @@ import skillPhoto from "../../assets/it.jpeg";
 
    ⚠ The reference copy says "verified experts" — do not ship that. Skill Dev
    has no qualification check or admin review (SkillIntro.jsx's own FAQ says
-   so explicitly), so this uses "independent experts" instead. */
-const css = `.sdb-sec{padding:24px 0 0}
-.sdb-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
-.sdb-card{display:flex;flex-wrap:wrap-reverse;background:var(--sk-mint);border:1px solid var(--sk-line-2);border-radius:22px;overflow:hidden}
-.sdb-photo{flex:1 1 460px;min-width:0;min-height:300px;height:412px;object-fit:cover;display:block}
-.sdb-text{flex:1 1 460px;min-width:0;padding:44px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
-.sdb-pill{padding:5px 10px;background:var(--sk-tint-cream);border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-gold-deep)}
+   so explicitly), so this uses "independent experts" instead.
+
+   Same full-bleed treatment as TeachersStudents.jsx right above it, and for
+   the same reason: a bordered white-ish card here made it read as a second,
+   separate rectangle sitting on the white page, instead of one continuous
+   green band with the learners row — no section-level background of its
+   own, no card border/radius, so the two rows share one unbroken rectangle. */
+const css = `.sdb-sec{background:var(--sk-mint);padding:0 0 64px}
+.sdb-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap-reverse;gap:48px;align-items:center}
+.sdb-photo{flex:1 1 460px;min-width:0;height:412px;object-fit:cover;display:block;border-radius:24px;box-shadow:var(--sk-sh)}
+.sdb-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.sdb-pill{padding:5px 10px;background:#fff;border:1px solid var(--sk-line-2);border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-gold-deep)}
 .sdb-text h2{margin:0;font-family:var(--sk-font);font-size:31px;line-height:1.25;font-weight:700;color:var(--sk-green-deep)}
 .sdb-text p{margin:0;font-size:15.5px;line-height:1.65;color:var(--sk-body)}
 .sdb-chips{display:flex;flex-wrap:wrap;gap:8px}
-.sdb-chip{padding:6px 12px;background:var(--sk-paper);border:1px solid var(--sk-line-2);border-radius:8px;font-family:var(--sk-font);font-size:12px;font-weight:600;color:var(--sk-ink)}
+.sdb-chip{padding:6px 12px;background:#fff;border:1px solid var(--sk-line-2);border-radius:8px;font-family:var(--sk-font);font-size:12px;font-weight:600;color:var(--sk-ink)}
 .sdb-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .sdb-btn-primary,.sdb-btn-secondary{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:999px;font-family:var(--sk-font);font-size:15px;text-decoration:none;transition:background .2s,transform .2s}
 .sdb-btn-primary{background:var(--sk-green-dark);color:#fff;font-weight:600;border:none;cursor:pointer}
 .sdb-btn-primary:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
 .sdb-btn-secondary{background:transparent;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
-.sdb-btn-secondary:hover{background:var(--sk-paper)}
+.sdb-btn-secondary:hover{background:#fff}
 @media (max-width:620px){
-  .sdb-sec{padding:16px 0 0}
-  .sdb-text{padding:32px 28px}
-  .sdb-photo{height:220px;min-height:200px}
+  .sdb-sec{padding:0 0 48px}
+  .sdb-photo{height:220px}
 }`;
 
 export default function SkillDevBand() {
@@ -39,30 +43,28 @@ export default function SkillDevBand() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="sdb-sec">
         <div className="sdb-wrap">
-          <div className="sdb-card">
-            <img
-              className="sdb-photo"
-              src={skillPhoto}
-              alt="Learners practising a skill together at a ShikshaCom centre"
-            />
-            <div className="sdb-text">
-              <span className="sdb-pill">SKILL DEV · BEYOND THE SYLLABUS</span>
-              <h2>Learn a skill from someone who does it</h2>
-              <p>
-                Find independent experts from across India for languages, music,
-                coding, trades and more — online, at their place, or at yours.
-                Browsing is free; book a 60-minute session at the teacher&rsquo;s
-                own price.
-              </p>
-              <div className="sdb-chips">
-                <span className="sdb-chip">Languages · Music · Coding · Trades</span>
-                <span className="sdb-chip">Online or in person</span>
-                <span className="sdb-chip">Any age</span>
-              </div>
-              <div className="sdb-actions">
-                <CtaLink className="sdb-btn-primary" to="/skill/browse">Find a teacher</CtaLink>
-                <CtaLink className="sdb-btn-secondary" to="/become-expert">Teach a skill</CtaLink>
-              </div>
+          <img
+            className="sdb-photo"
+            src={skillPhoto}
+            alt="Learners practising a skill together at a ShikshaCom centre"
+          />
+          <div className="sdb-text">
+            <span className="sdb-pill">SKILL DEV · BEYOND THE SYLLABUS</span>
+            <h2>Learn a skill from someone who does it</h2>
+            <p>
+              Find independent experts from across India for languages, music,
+              coding, trades and more — online, at their place, or at yours.
+              Browsing is free; book a 60-minute session at the teacher&rsquo;s
+              own price.
+            </p>
+            <div className="sdb-chips">
+              <span className="sdb-chip">Languages · Music · Coding · Trades</span>
+              <span className="sdb-chip">Online or in person</span>
+              <span className="sdb-chip">Any age</span>
+            </div>
+            <div className="sdb-actions">
+              <CtaLink className="sdb-btn-primary" to="/skill/browse">Find a teacher</CtaLink>
+              <CtaLink className="sdb-btn-secondary" to="/become-expert">Teach a skill</CtaLink>
             </div>
           </div>
         </div>
