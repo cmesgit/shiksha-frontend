@@ -24,8 +24,8 @@ import { homeField, homeCollection } from "../../content/homeDisplay";
 // collides if ShikshaCourses.jsx is still mounted elsewhere in the app.
 
 import { useHomeContent } from '../../hooks/useHomeContent';
-import CoursesHeroArt from './CoursesHeroArt';
 import ScribbleIcon from '../icons/ScribbleIcon';
+import coursesHeroPhoto from '../../assets/teach4.jpeg';
 
 // Add entries only when the number is real. Empty array = row not rendered.
 // e.g. [{ value: '12', label: 'Structured courses' }]
@@ -191,7 +191,15 @@ export default function CoursesHero({ onBrowse, onBrowseCategories }) {
             {block?.display_settings?.image !== "hidden" && (<div className="ch-vis">
               <div className="ch-disc">
                 <div className="ch-art">
-                  {image ? <img src={image} alt="" /> : <CoursesHeroArt />}
+                  {image ? (
+                    <img src={image} alt="" />
+                  ) : (
+                    <img
+                      src={coursesHeroPhoto}
+                      alt="A teacher conducting a live online class on a smart board"
+                      style={{ objectPosition: '85% center' }}
+                    />
+                  )}
                 </div>
               </div>
 
