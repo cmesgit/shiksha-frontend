@@ -24,6 +24,12 @@ const css = `.res-sec{background:var(--sk-paper);padding:56px 0}
   background:#fff;border:1px solid var(--sk-line-2);border-radius:14px;color:var(--sk-ink);
   text-decoration:none;transition:transform .2s,box-shadow .2s}
 .res-item:hover{transform:translateY(-3px);box-shadow:var(--sk-sh)}
+/* Live Collaboration is a free, no-signup feature worth more weight than its
+   siblings here — wider card, bigger thumb/title, same family otherwise so
+   it still reads as one of the five, just the one that stands out. */
+.res-item--feature{flex:1.8 1 340px;padding:20px 18px}
+.res-item--feature .res-thumb{width:92px;height:92px;border-radius:14px}
+.res-item--feature .res-title{font-size:16.5px}
 .res-thumb{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--sk-mint)}
 .res-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
 .res-kicker{font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
@@ -102,8 +108,13 @@ export default function Resources() {
             {cards.map((c, i) => {
               const thumb = c.img || THUMBS[i % THUMBS.length];
               const kickerClass = c.tint === "gold" ? "gold" : "green";
+              const isFeature = c.subtitle === "Live Collaboration";
               return (
-                <CtaLink className="res-item rv" to={c.cta_href || "#"} key={c.id ?? i}>
+                <CtaLink
+                  className={`res-item rv${isFeature ? " res-item--feature" : ""}`}
+                  to={c.cta_href || "#"}
+                  key={c.id ?? i}
+                >
                   <img className="res-thumb" src={thumb} alt="" />
                   <span className="res-copy">
                     {c.subtitle && <span className={`res-kicker ${kickerClass}`}>{c.subtitle}</span>}
