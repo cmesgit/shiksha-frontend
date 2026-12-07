@@ -12,12 +12,12 @@ import skillPhoto from "../../assets/it.jpeg";
    has no qualification check or admin review (SkillIntro.jsx's own FAQ says
    so explicitly), so this uses "independent experts" instead.
 
-   Same full-bleed treatment as TeachersStudents.jsx right above it, and for
-   the same reason: a bordered white-ish card here made it read as a second,
-   separate rectangle sitting on the white page, instead of one continuous
-   green band with the learners row — no section-level background of its
-   own, no card border/radius, so the two rows share one unbroken rectangle. */
-const css = `.sdb-sec{background:var(--sk-mint);padding:0 0 64px}
+   Same plain-background treatment as TeachersStudents.jsx right above it:
+   no .sdb-card wrapper, no card border/radius — just the section's own
+   (white) background, flush against the learners row so the two share
+   one continuous rectangle instead of two separate boxes with a visible
+   seam between them. */
+const css = `.sdb-sec{padding:0 0 64px}
 .sdb-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap-reverse;gap:48px;align-items:center}
 .sdb-photo{flex:1 1 460px;min-width:0;height:412px;object-fit:cover;display:block;border-radius:24px;box-shadow:var(--sk-sh)}
 .sdb-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}

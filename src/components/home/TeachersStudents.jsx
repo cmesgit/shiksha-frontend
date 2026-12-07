@@ -13,12 +13,11 @@ import learnerPhoto from "../../assets/home/learners.jpg";
    array position, so a CMS reorder of the two rows can't swap which one
    renders here.
 
-   Restyled to match the Hero section's own treatment right above it
-   (Hero.jsx's .sh-hero/.sh-photo): a full-bleed mint section background,
-   not a bordered rounded "card" sitting on white — and the photo carries
-   its own rounded corners + shadow directly, rather than being clipped by
-   a shared card border. */
-const css = `.lc-sec{background:var(--sk-mint);padding:64px 0}
+   Dropped the bordered rounded "card" look in favour of a plain white
+   section background (no .lc-card wrapper) — the photo carries its own
+   rounded corners + shadow directly (Hero.jsx's .sh-photo pattern), rather
+   than being clipped by a shared card border. */
+const css = `.lc-sec{padding:64px 0}
 .lc-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:48px;align-items:center}
 .lc-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .lc-pill{padding:5px 10px;background:#fff;border:1px solid var(--sk-line-2);border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-green-deep)}
