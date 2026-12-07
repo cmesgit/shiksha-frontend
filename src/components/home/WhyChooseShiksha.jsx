@@ -63,7 +63,7 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
 .why-compact-kicker{font-family:var(--sk-font);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--sk-green-dark)}
 .why-compact h2{margin:28px 0 0;font-family:var(--sk-font);font-size:38px;font-weight:700;letter-spacing:-.01em;color:var(--sk-green-deep)}
 .why-compact>p{margin:28px 0 0;font-family:var(--sk-font);font-size:16px;line-height:1.7;color:var(--sk-body)}
-.why-compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px;margin-top:28px}
+.why-compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px;margin-top:32px}
 .why-compact-item{padding-left:16px;border-left:2px solid var(--sk-line-2)}
 .why-compact-item b{display:block;font-family:var(--sk-font);font-size:15.5px;font-weight:600;color:var(--sk-ink)}
 .why-compact-item p{margin-top:4px;font-family:var(--sk-font);font-size:13.5px;line-height:1.55;color:var(--sk-body)}
