@@ -67,7 +67,12 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
 .why-compact-item{padding-left:16px;border-left:2px solid var(--sk-line-2)}
 .why-compact-item b{display:block;font-family:var(--sk-font);font-size:15.5px;font-weight:600;color:var(--sk-ink)}
 .why-compact-item p{margin-top:4px;font-family:var(--sk-font);font-size:13.5px;line-height:1.55;color:var(--sk-body)}
-@media(max-width:620px){.why-compact-grid{grid-template-columns:1fr}}`;
+@media(max-width:620px){.why-compact-grid{grid-template-columns:1fr}}
+/* Full-width variant only: scoped to this section rather than reusing the
+   shared .wrap (ShikshaHome.css, 1180px/24px) that non-homepage pages also
+   render through — matches the 1440px/16px width every other v5 homepage
+   section uses. Widening .wrap itself would change those other pages too. */
+.why-wrap{max-width:1440px;margin:0 auto;padding:0 16px}`;
 
 // §3.5's compact grid is static copy, not the CMS `items` collection the
 // full-width variant renders above (that's still 3 rows today, with
@@ -229,7 +234,7 @@ export default function WhyChooseShiksha({ compact = false }) {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div ref={rootRef}>
         <section className="sec peach">
-          <div className="wrap">
+          <div className="why-wrap">
             <div className="why">
               {block?.display_settings?.image !== "hidden" && (<div className="why-vis rv">
                 <div className="why-panel">

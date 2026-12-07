@@ -45,18 +45,23 @@ const css = `.faq{max-width:820px;margin:0 auto}
 .fqc-a-in p{margin:0 0 10px}
 .fqc-a-in ul,.fqc-a-in ol{margin:0 0 10px;padding-left:20px}
 .fqc-a-in a{color:var(--sk-green-dark)}
-.fqc-more{display:inline-block;margin-top:4px;font-family:var(--sk-font);font-size:13.5px;font-weight:600;color:var(--sk-green-dark);text-decoration:none}`;
+.fqc-more{display:inline-block;margin-top:4px;font-family:var(--sk-font);font-size:13.5px;font-weight:600;color:var(--sk-green-dark);text-decoration:none}
+/* Full-width variant only: scoped to this section rather than reusing the
+   shared .wrap (ShikshaHome.css, 1180px/24px) that non-homepage pages also
+   render through — matches the 1440px/16px width every other v5 homepage
+   section uses. Widening .wrap itself would change those other pages too. */
+.faq-wrap{max-width:1440px;margin:0 auto;padding:0 16px}`;
 
 // Same static fallback as the original homepage — replaced wholesale by
 // CMS rows for page="home" the moment any are published (matching
 // FeaturedCourses' "replace-if-present" convention).
 const DEFAULT_FAQS = [
-  { q: "How do I enroll in a course?", a: "Create a free account, choose the program that matches your class or exam, and enroll in a few steps. You can preview lessons as a guest first if you'd like to explore before signing up." },
-  { q: "Can I preview courses before enrolling?", a: "Yes. Guest Preview lets you explore sample lessons and course structure without creating an account, so you can see the teaching style before you commit." },
-  { q: "Are live classes recorded?", a: "Every live class is recorded and added to your dashboard, so you can revisit lessons anytime and revise at your own pace." },
-  { q: "Which boards do you support?", a: "Courses are aligned with CBSE and NCERT, and we support the Mizoram Board (MBSE) for learners across Northeast India. More boards are on the way." },
-  { q: "What competitive exams do you prepare students for?", a: "Our competitive tracks cover IIT-JEE, NEET, UPSC and Civil Services, and government recruitment exams such as SSC and Banking, with more categories being added." },
-  { q: "Can I learn on my mobile phone?", a: "Yes. ShikshaCom works on any device — phone, tablet or computer — so you can attend live classes and watch recordings wherever you are." },
+  { q: "How do I enroll in a course?", a: "Just create a free account, pick the course that matches your class or exam, and you're in within minutes. Want to look around first? You can preview lessons as a guest before signing up." },
+  { q: "Can I preview courses before enrolling?", a: "Absolutely — Guest Preview lets you dive into sample lessons and see how a course is structured, no account needed. Get a feel for the teaching style before you commit." },
+  { q: "Are live classes recorded?", a: "Every single one. Missed a class, or want to rewatch a tricky topic? It's sitting in your dashboard, ready whenever you are." },
+  { q: "Which boards do you support?", a: "We're built around CBSE and NCERT, plus full support for the Mizoram Board (MBSE) for learners across the Northeast. More boards are on the way." },
+  { q: "What competitive exams do you prepare students for?", a: "From IIT-JEE and NEET to UPSC and Civil Services, plus exams like SSC and Banking — we've got your prep covered, with more categories joining soon." },
+  { q: "Can I learn on my mobile phone?", a: "Of course! ShikshaCom works wherever you are — phone, tablet or laptop — so live classes and recordings are always just a tap away." },
 ];
 
 // Same static fallback as the original homepage — replaced by the CMS
@@ -207,7 +212,7 @@ export default function Faq({ compact = false }) {
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="sec" id="faq" ref={rootRef}>
-        <div className="wrap">
+        <div className="faq-wrap">
           <div className="sec-head rv">
             {eyebrow && (<span className="eyebrow"><u>{eyebrow}</u></span>)}
             <h2>{heading}{headingSecondary ? <> <span className="em">{headingSecondary}</span></> : null}</h2>
