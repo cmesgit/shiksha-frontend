@@ -72,7 +72,7 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
    shared .wrap (ShikshaHome.css, 1180px/24px) that non-homepage pages also
    render through — matches the 1440px/16px width every other v5 homepage
    section uses. Widening .wrap itself would change those other pages too. */
-.why-wrap{max-width:1440px;margin:0 auto;padding:0 16px}`;
+.why-wrap{max-width:1440px;margin:0 auto;padding:0 24px}`;
 
 // §3.5's compact grid is static copy, not the CMS `items` collection the
 // full-width variant renders above (that's still 3 rows today, with

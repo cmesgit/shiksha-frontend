@@ -64,7 +64,7 @@ const css = `.sh-hero{
     background:var(--sk-mint);
     padding-bottom:40px;
   }
-.sh-wrap{width:min(var(--wrap),100% - 32px);margin-inline:auto}
+.sh-wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
 .sh-hero-grid{
     display:grid;
     grid-template-columns:1.04fr 1fr;

@@ -12,7 +12,7 @@ import skillPhoto from "../../assets/it.jpeg";
    has no qualification check or admin review (SkillIntro.jsx's own FAQ says
    so explicitly), so this uses "independent experts" instead. */
 const css = `.sdb-sec{padding:24px 0 0}
-.sdb-wrap{max-width:1440px;margin:0 auto;padding:0 16px}
+.sdb-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
 .sdb-card{display:flex;flex-wrap:wrap-reverse;background:#fff;border:1px solid var(--sk-line-2);border-radius:22px;overflow:hidden}
 .sdb-photo{flex:1 1 460px;min-width:0;min-height:300px;height:412px;object-fit:cover;display:block}
 .sdb-text{flex:1 1 460px;min-width:0;padding:44px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}

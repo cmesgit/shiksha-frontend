@@ -75,7 +75,7 @@ const DEFAULT_ORDER = [
 // into the other — this is the one place that decides it, by looking at the
 // resolved `order` array itself.
 const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
-.hm-stack-wrap{max-width:1440px;margin:0 auto;padding:0 16px}
+.hm-stack-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
 .hm-stack-wrap + .hm-stack-wrap{margin-top:64px}
 @media (max-width:620px){.hm-stack-sec{padding:48px 0}}`;
 

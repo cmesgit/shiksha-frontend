@@ -50,7 +50,7 @@ const css = `.faq{max-width:820px;margin:0 auto}
    shared .wrap (ShikshaHome.css, 1180px/24px) that non-homepage pages also
    render through — matches the 1440px/16px width every other v5 homepage
    section uses. Widening .wrap itself would change those other pages too. */
-.faq-wrap{max-width:1440px;margin:0 auto;padding:0 16px}`;
+.faq-wrap{max-width:1440px;margin:0 auto;padding:0 24px}`;
 
 // Same static fallback as the original homepage — replaced wholesale by
 // CMS rows for page="home" the moment any are published (matching
