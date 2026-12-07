@@ -6,8 +6,8 @@ import "../css/Contact.css";
 import { useHomeContent } from "../hooks/useHomeContent";
 import { sanitizeInline } from "../utils/sanitizeInline";
 import { submitContactMessage, subscribeNewsletter } from "../api/contentApi";
-import { ContactScene } from "./contact/contactArt";
 import ScribbleIcon from "./icons/ScribbleIcon";
+import aizawlPhoto from "../assets/aizawl.jpeg";
 import { REGISTERED_OFFICE_HTML } from "../config/org";
 
 /**
@@ -790,7 +790,13 @@ export default function Contact() {
               <span className="cp-spark cp-s3" aria-hidden="true"></span>
 
               <div className="cp-eco-disc">
-                <div className="cp-eco-art"><ContactScene /></div>
+                <div className="cp-eco-art">
+                  <img
+                    src={aizawlPhoto}
+                    alt="Sunset over the hillside city of Aizawl, Mizoram, home to ShikshaCom's regional office"
+                    style={{ objectPosition: "center 40%" }}
+                  />
+                </div>
               </div>
 
               <div className="cp-chip cp-fa">
