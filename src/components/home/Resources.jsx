@@ -13,10 +13,9 @@ import skillDevThumb from "../../assets/home/resource-skilldev.svg";
    throughout, so --sk-* rather than this section's old --coral/--ink
    tokens. The old horizontal scroll-rail (prev/next nav, gradient icon
    tiles, decorative ghost circles) is gone with it — five items fit one
-   row at the 1240px content width this handoff uses, so there's nothing
-   left to scroll. */
+   row at the page's content width, so there's nothing left to scroll. */
 const css = `.res-sec{background:var(--sk-paper);padding:56px 0}
-.res-wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.res-wrap{max-width:1440px;margin:0 auto;padding:0 16px}
 .res-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
 .res-head h2{margin:0;font-family:var(--sk-font);font-size:22px;font-weight:600;color:var(--sk-green-deep)}
 .res-head span{font-family:var(--sk-font);font-size:13.5px;color:var(--sk-body)}

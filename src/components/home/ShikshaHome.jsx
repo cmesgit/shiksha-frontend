@@ -72,7 +72,7 @@ const DEFAULT_ORDER = [
 // component may reach into the other — this is the one place that decides
 // it, by looking at the resolved `order` array itself.
 const PAIR_CSS = `.hm-pair-sec{padding:80px 0}
-.hm-pair{display:flex;flex-wrap:wrap;gap:56px;max-width:1240px;margin:0 auto;padding:0 24px}
+.hm-pair{display:flex;flex-wrap:wrap;gap:56px;max-width:1440px;margin:0 auto;padding:0 16px}
 .hm-pair-col{flex:1 1 480px;min-width:0}
 @media (max-width:620px){.hm-pair-sec{padding:48px 0}}`;
 

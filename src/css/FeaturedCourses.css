@@ -26,7 +26,13 @@
  * tinted-header cards, replacing the old 3-column photo/gradient grid.
  * Colours resolve through --sk-* (theme.css) per the handoff's §4 mapping,
  * not this file's neighbours' --coral/--ink ShikshaHome.css tokens — this
- * section's look is fully redone, not partially migrated. */
+ * section's look is fully redone, not partially migrated.
+ *
+ * .fc-wrap is scoped to this section on purpose, instead of reusing the
+ * shared .wrap (ShikshaHome.css, 1180px/24px) that Courses.jsx and other
+ * non-homepage pages also render through. Widening .wrap itself would
+ * change those unrelated pages too. */
+.fc-wrap{max-width:1440px;margin:0 auto;padding:0 16px}
 .fc-tabs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:28px}
 .fc-tab{font-family:var(--font);font-weight:600;font-size:12.5px;height:40px;padding:0 18px;
   display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--sk-line-2);

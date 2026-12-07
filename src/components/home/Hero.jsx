@@ -57,14 +57,14 @@ const css = `.sh-hero{
     text-rendering:optimizeLegibility;
     --r-pill:999px;
     --r-card:18px;
-    --wrap:1240px;
+    --wrap:1440px;
   }
 .sh-hero{
     position:relative;isolation:isolate;
     background:var(--sk-mint);
     padding-bottom:40px;
   }
-.sh-wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
+.sh-wrap{width:min(var(--wrap),100% - 32px);margin-inline:auto}
 .sh-hero-grid{
     display:grid;
     grid-template-columns:1.04fr 1fr;

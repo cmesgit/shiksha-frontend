@@ -246,7 +246,7 @@ export default function FeaturedCourses() {
   return (
     <>
       <section className="sec" id="courses" ref={rootRef}>
-        <div className="wrap">
+        <div className="fc-wrap">
           <div className="sec-head rv">
             {eyebrow && (<span className="eyebrow"><u>{eyebrow}</u></span>)}
             <h2>{heading}{headingSecondary ? <> <span className="em">{headingSecondary}</span></> : null}</h2>

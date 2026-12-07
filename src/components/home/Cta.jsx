@@ -12,7 +12,7 @@ import ctaBg from "../../assets/home/cta_bg.jpg";
    the old centered `.cta`/`.btn-out`/`.cwm` rules, which this replaces
    outright (no other page reuses this component's own injected styles). */
 const css = `.cta2-sec{padding:0 0 72px}
-.cta2-wrap{max-width:1240px;margin:0 auto;padding:0 36px}
+.cta2-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
 .cta2{position:relative;overflow:hidden;border-radius:26px;background:var(--sk-green-deep)}
 .cta2-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
 .cta2-in{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
