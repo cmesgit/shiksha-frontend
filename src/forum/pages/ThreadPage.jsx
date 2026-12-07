@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getThread, postComment, acceptAnswer, deleteThread } from "../../api/forum";
+import { getThread, postComment, acceptAnswer, deleteThread, updateComment, deleteComment } from "../../api/forum";
 import { useAuth } from "../../contexts/AuthContext";
 import { useForum } from "../ForumContext";
 import PostAttachments from "../components/PostAttachments";
@@ -69,6 +69,15 @@ export default function ThreadPage() {
   const onDelete = async () => {
     if (!window.confirm("Are you sure you want to permanently delete this question?")) return;
     try { await deleteThread(q.id); showToast("Deleted"); navigate("/forum"); } catch { showToast("Could not delete"); }
+  };
+  const onEditReply = async (replyId, content) => {
+    try { await updateComment(replyId, content); showToast("Changes saved"); load(); }
+    catch (e) { showToast("Couldn't save your edit. Try again."); throw e; }
+  };
+  const onDeleteReply = async (replyId) => {
+    if (!window.confirm("Delete this? This can't be undone.")) return;
+    try { await deleteComment(replyId); showToast("Deleted"); load(); }
+    catch { showToast("Could not delete"); }
   };
   const share = () => { try { navigator.clipboard?.writeText(window.location.href); } catch { /* */ } showToast("Link copied to clipboard"); };
 
@@ -148,7 +157,19 @@ export default function ThreadPage() {
       {answers.length === 0 ? (
         <div className="fm2-empty-card">No answers yet. Be the first to answer.</div>
       ) : (
-        answers.map((a) => <AnswerCard key={a.id} answer={a} canAccept={isOwner} onAccept={onAccept} onDelete={isOwner ? undefined : undefined} />)
+        answers.map((a) => {
+          const ownsAnswer = user?.username && user.username === a.author_username;
+          return (
+            <AnswerCard
+              key={a.id}
+              answer={a}
+              canAccept={isOwner}
+              onAccept={onAccept}
+              onEdit={ownsAnswer ? onEditReply : undefined}
+              onDelete={ownsAnswer ? onDeleteReply : undefined}
+            />
+          );
+        })
       )}
 
       {/* Comments */}
@@ -158,7 +179,7 @@ export default function ThreadPage() {
           <input className="fm2-input" placeholder="Add a comment…" value={commentDraft} onChange={(e) => setCommentDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submitComment(); } }} />
           <button className="fm2-btn-green" style={{ padding: "9px 16px" }} onClick={submitComment}>Comment</button>
         </div>
-        <CommentThread comments={q.comments || []} onReply={onReply} />
+        <CommentThread comments={q.comments || []} onReply={onReply} onEdit={onEditReply} onDelete={onDeleteReply} />
       </div>
 
       {editOpen && (
