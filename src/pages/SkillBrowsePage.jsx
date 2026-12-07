@@ -34,7 +34,7 @@ import {
 } from "../api/skillApi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import SkillHeroArt from "../components/skill/skillArt";
+import skillHeroPhoto from "../assets/skill-classroom.jpeg";
 import SkillFilters from "../components/skill/SkillFilters";
 import TeacherCard from "../components/skill/TeacherCard";
 import IntroVideoModal from "../components/skill/IntroVideoModal";
@@ -398,7 +398,9 @@ export default function SkillBrowsePage() {
 
             <div className="sk-vis sk-rv sk-d2">
               <div className="sk-disc">
-                <figure className="sk-art"><SkillHeroArt /></figure>
+                <figure className="sk-art">
+                  <img src={skillHeroPhoto} alt="An empty classroom, ready for the next lesson" />
+                </figure>
               </div>
 
               <span className="sk-fchip sk-a">
