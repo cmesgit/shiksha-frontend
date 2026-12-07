@@ -65,16 +65,19 @@ const DEFAULT_ORDER = [
   "download_app",
 ];
 
-// design_handoff_homepage_v5 §3.7: "when why_choose is immediately followed
-// by faq in the resolved order, render both inside one .hm-pair two-column
-// wrapper and pass `compact` to each. In any other order (or with one
-// hidden), each renders full-width as it does today." Neither section
-// component may reach into the other — this is the one place that decides
-// it, by looking at the resolved `order` array itself.
-const PAIR_CSS = `.hm-pair-sec{padding:80px 0}
-.hm-pair{display:flex;flex-wrap:wrap;gap:84px;max-width:1440px;margin:0 auto;padding:0 16px}
-.hm-pair-col{flex:1 1 480px;min-width:0}
-@media (max-width:620px){.hm-pair-sec{padding:48px 0}}`;
+// Revised from design_handoff_homepage_v5 §3.7's original two-column
+// wrapper: when why_choose is immediately followed by faq in the resolved
+// order, both still render with their `compact` content/styling (the clean
+// kicker+heading+2x2-grid look, no illustration panel — never the plain
+// `compact={false}` fallback, which is the OLD pre-v5 layout, kept only for
+// when one of the two is hidden/reordered away from the other), but STACKED
+// full-width rather than side by side. Neither section component may reach
+// into the other — this is the one place that decides it, by looking at the
+// resolved `order` array itself.
+const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
+.hm-stack-wrap{max-width:1440px;margin:0 auto;padding:0 16px}
+.hm-stack-wrap + .hm-stack-wrap{margin-top:64px}
+@media (max-width:620px){.hm-stack-sec{padding:48px 0}}`;
 
 function renderSections(order) {
   const nodes = [];
@@ -82,21 +85,19 @@ function renderSections(order) {
     const section = order[i];
     if (section === "why_choose" && order[i + 1] === "faq") {
       nodes.push(
-        <section className="hm-pair-sec" key="why_choose+faq">
-          <div className="hm-pair">
-            <div className="hm-pair-col">
-              <WhyChooseShiksha compact />
-            </div>
-            {/* Faq's own id="faq" anchor only exists on its full-width
-                return — carry the anchor here so Phase 5's learner-card
-                "How it works" link (#faq) still resolves when paired. */}
-            <div className="hm-pair-col" id="faq">
-              <Faq compact />
-            </div>
+        <section className="hm-stack-sec" key="why_choose+faq">
+          <div className="hm-stack-wrap">
+            <WhyChooseShiksha compact />
+          </div>
+          {/* Faq's own id="faq" anchor only exists on its full-width
+              return — carry the anchor here so Phase 5's learner-card
+              "How it works" link (#faq) still resolves when stacked. */}
+          <div className="hm-stack-wrap" id="faq">
+            <Faq compact />
           </div>
         </section>
       );
-      i += 1; // faq is consumed by the pair, skip it on the next iteration
+      i += 1; // faq is consumed by the stack, skip it on the next iteration
       continue;
     }
     const Section = SECTION_COMPONENTS[section];

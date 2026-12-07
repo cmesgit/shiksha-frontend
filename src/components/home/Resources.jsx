@@ -63,6 +63,12 @@ const DEFAULT_ITEMS = [
   { subtitle: "Mobile App", title: "Take ShikshaCom with you", cta_label: "Download for Android", cta_href: "/download-app", tint: "green" },
   { subtitle: "Beyond the Classroom", title: "Forum, counselling and opportunities", cta_label: "Visit forum", cta_href: "/forum", tint: "gold" },
   { subtitle: "Skill Dev", title: "Learn a skill from an expert near you", cta_label: "Find a teacher", cta_href: "/skill/browse", tint: "green" },
+  // Was on the old pre-v5 homepage's resources row and got dropped when this
+  // row was rebuilt (§3.8) — it's a real, populated feature, not stale copy,
+  // so it belongs back here. cta_label deliberately isn't "Explore Library"
+  // again (the title already says that) — every other card here uses a
+  // distinct action verb, which the old version didn't for this one card.
+  { subtitle: "Explore Library", title: "Access notes, study materials, eBooks and papers", cta_label: "Browse library", cta_href: "/explore", tint: "gold" },
 ];
 
 export default function Resources() {
