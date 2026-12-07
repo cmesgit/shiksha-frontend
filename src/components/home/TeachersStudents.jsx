@@ -11,12 +11,17 @@ import learnerPhoto from "../../assets/home/learners.jpg";
    this component just stops rendering it. Selecting the learner item by its
    `icon` (the only stable field HomeListItem carries for this), not by
    array position, so a CMS reorder of the two rows can't swap which one
-   renders here. */
-const css = `.lc-sec{padding:80px 0 0}
-.lc-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
-.lc-card{display:flex;flex-wrap:wrap;background:var(--sk-mint);border:1px solid var(--sk-line-2);border-radius:22px;overflow:hidden}
-.lc-text{flex:1 1 460px;min-width:0;padding:44px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
-.lc-pill{padding:5px 10px;background:#fff;border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-green-deep)}
+   renders here.
+
+   Restyled to match the Hero section's own treatment right above it
+   (Hero.jsx's .sh-hero/.sh-photo): a full-bleed mint section background,
+   not a bordered rounded "card" sitting on white — and the photo carries
+   its own rounded corners + shadow directly, rather than being clipped by
+   a shared card border. */
+const css = `.lc-sec{background:var(--sk-mint);padding:64px 0}
+.lc-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.lc-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.lc-pill{padding:5px 10px;background:#fff;border:1px solid var(--sk-line-2);border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-green-deep)}
 .lc-text h2{margin:0;font-family:var(--sk-font);font-size:31px;line-height:1.25;font-weight:700;color:var(--sk-green-deep)}
 .lc-text p{margin:0;font-size:15.5px;line-height:1.65;color:var(--sk-body)}
 .lc-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -27,11 +32,10 @@ const css = `.lc-sec{padding:80px 0 0}
 .lc-btn-primary:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
 .lc-btn-secondary{background:transparent;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
 .lc-btn-secondary:hover{background:#fff}
-.lc-photo{flex:1 1 460px;min-width:0;min-height:300px;height:412px;object-fit:cover;display:block}
+.lc-photo{flex:1 1 460px;min-width:0;height:412px;object-fit:cover;display:block;border-radius:24px;box-shadow:var(--sk-sh)}
 @media (max-width:620px){
-  .lc-sec{padding:48px 0 0}
-  .lc-text{padding:32px 28px}
-  .lc-photo{height:240px;min-height:200px}
+  .lc-sec{padding:48px 0}
+  .lc-photo{height:240px}
 }`;
 
 // Same "replace-if-present" convention as every other home section: this is
@@ -61,32 +65,30 @@ export default function TeachersStudents() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="lc-sec">
         <div className="lc-wrap">
-          <div className="lc-card">
-            <div className="lc-text">
-              <span className="lc-pill">FOR LEARNERS</span>
-              <h2>{learner.title}</h2>
-              <p dangerouslySetInnerHTML={{ __html: sanitizeInline(learner.body) }} />
-              <div className="lc-chips">
-                {pills.map((p) => (
-                  <span className="lc-chip" key={p}>{p}</span>
-                ))}
-              </div>
-              <div className="lc-actions">
-                <CtaLink className="lc-btn-primary" to={learner.cta_href || "/courses"}>
-                  {learner.cta_label || "Start learning"}
-                </CtaLink>
-                {/* No CMS field exists for a second CTA — this links to a real,
-                    working in-page anchor (home/Faq.jsx's section now carries
-                    id="faq"), not a fabricated destination. */}
-                <CtaLink className="lc-btn-secondary" to="#faq">How it works</CtaLink>
-              </div>
+          <div className="lc-text">
+            <span className="lc-pill">FOR LEARNERS</span>
+            <h2>{learner.title}</h2>
+            <p dangerouslySetInnerHTML={{ __html: sanitizeInline(learner.body) }} />
+            <div className="lc-chips">
+              {pills.map((p) => (
+                <span className="lc-chip" key={p}>{p}</span>
+              ))}
             </div>
-            <img
-              className="lc-photo"
-              src={learnerPhoto}
-              alt="Teacher presenting a lesson on a smart board"
-            />
+            <div className="lc-actions">
+              <CtaLink className="lc-btn-primary" to={learner.cta_href || "/courses"}>
+                {learner.cta_label || "Start learning"}
+              </CtaLink>
+              {/* No CMS field exists for a second CTA — this links to a real,
+                  working in-page anchor (home/Faq.jsx's section now carries
+                  id="faq"), not a fabricated destination. */}
+              <CtaLink className="lc-btn-secondary" to="#faq">How it works</CtaLink>
+            </div>
           </div>
+          <img
+            className="lc-photo"
+            src={learnerPhoto}
+            alt="Teacher presenting a lesson on a smart board"
+          />
         </div>
       </section>
     </>
