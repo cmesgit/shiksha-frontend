@@ -404,13 +404,17 @@
 }
 
 /* design_handoff_homepage_v5 §3.0: plain text links, not buttons —
-   "Skill Dev" and "Teach on ShikshaCom" in the header's right cluster. */
+   "Skill Dev" and "Teach on ShikshaCom" in the header's right cluster.
+   Deliberately smaller/muted than .skn-navbtn (15px/500/--sk-ink-2):
+   these were sized identically to Courses/Resources/About and read as
+   equally important, when they're a secondary utility pair next to the
+   primary pill nav. */
 .skn-toplink {
   flex: none;
   font-family: var(--sk-font);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
-  color: var(--sk-ink-2);
+  color: var(--sk-body);
   text-decoration: none;
   white-space: nowrap;
   padding: 6px 2px;
