@@ -50,9 +50,9 @@ export default function SearchPage() {
       {show("users") && data.users?.length ? (
         <div className="fm2-card" style={{ padding: "8px 16px" }}>
           {data.users.map((u) => { const a = normAuthor(u, u.username); return (
-            <div key={a.username} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #e4edd8", cursor: "pointer" }} onClick={() => navigate(`/forum/u/${a.username}`)}>
+            <div key={a.username} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid var(--sk-line-2)", cursor: "pointer" }} onClick={() => navigate(`/forum/u/${a.username}`)}>
               <div className="fm2-avatar-sm" style={{ width: 40, height: 40, background: a.color }}>{a.initials}</div>
-              <div><div className="fm2-asker-name" style={{ fontSize: 13.5 }}>{a.name}</div><div style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82" }}>{a.credential}</div></div>
+              <div><div className="fm2-asker-name" style={{ fontSize: 13.5 }}>{a.name}</div><div style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)" }}>{a.credential}</div></div>
             </div>
           ); })}
         </div>
@@ -70,7 +70,7 @@ export default function SearchPage() {
         <div className="fm2-grid">
           {data.categories.map((c) => (
             <div key={c.id} className="fm2-tile" onClick={() => navigate(`/forum/category/${c.id}`)} style={{ cursor: "pointer" }}>
-              <div className="fm2-tile-head"><div className="fm2-avatar-sm" style={{ width: 40, height: 40, background: c.color || "#125027" }}>{c.initials}</div><div className="fm2-tile-name">{c.name}</div></div>
+              <div className="fm2-tile-head"><div className="fm2-avatar-sm" style={{ width: 40, height: 40, background: c.color || "var(--sk-green-dark)" }}>{c.initials}</div><div className="fm2-tile-name">{c.name}</div></div>
               <div className="fm2-tile-desc">{c.desc}</div>
             </div>
           ))}

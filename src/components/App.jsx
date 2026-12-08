@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState} from "react";
 import AlreadySignedIn from "../auth/AlreadySignedIn";
 import { resolveReturnPath } from "../auth/returnTo";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
 
 import ProtectedRoute from "../routes/ProtectedRoute";
 import RequireRole from "../routes/RequireRole";
@@ -16,6 +16,8 @@ const Profile = lazy(() => import("../pages/Profile"));
 import { ExploreProvider } from "../explore/ExploreStore";
 import ExploreToolbar from "../explore/ExploreToolbar";
 import RouteErrorBoundary from "./RouteErrorBoundary";
+import useLinkPrefetch from "../routePrefetch";
+import NavProgress from "./NavProgress";
 
 import "../css/App.css";
 
@@ -106,7 +108,6 @@ const LiveSummary      = lazy(() => import("../pages/LiveSummary"));
 const GroupSessionLive = lazy(() => import("../pages/GroupSessionLive"));
 const ExpertProfilePage= lazy(() => import("../pages/ExpertProfilePage"));
 const FacultyIntro     = lazy(() => import("../pages/FacultyIntro"));
-const SkillIntro       = lazy(() => import("../pages/SkillIntro"));
 const CounsellorIntro  = lazy(() => import("../pages/CounsellorIntro"));
 const ModeratorPanel   = lazy(() => import("../moderator/ModeratorPanel"));
 const ExploreModeratorPanel = lazy(() => import("../exploreModerator/ExploreModeratorPanel"));
@@ -152,45 +153,181 @@ const ForumDashboardPage = lazy(() => import("../forum/pages/DashboardPage"));
    then reset the position to 0.
    Now a hash wins when its target exists, and lazy routes mean the target
    often isn't in the DOM on the first frame — so we retry briefly before
-   giving up and going to the top. */
+   giving up and going to the top.
+
+   Three things make the jump itself feel smooth rather than abrupt:
+
+   1. Every programmatic scroll here passes `behavior: "instant"`. ShikshaHome.css
+      sets `html { scroll-behavior: smooth }` globally, and once the home page's
+      stylesheet has loaded it stays loaded — so a bare `window.scrollTo(0, 0)`
+      ANIMATED a long glide back to the top on every single navigation after a
+      visit to the home page. That slow glide was the most visible part of a
+      page swap. `instant` overrides the stylesheet for our own scrolls and
+      leaves genuine anchor links (which ask for `smooth` explicitly) alone.
+
+   2. Going BACK restores where you were. The browser's own restoration can't
+      help here — the previous page's markup no longer exists when it fires —
+      so we remember each history entry's offset as we leave it and put it back
+      on a POP, retrying while the lazy chunk and its images grow the document
+      to the height that offset needs.
+
+   3. `history.scrollRestoration = "manual"` stops the browser attempting its
+      own restore on top of ours, which otherwise lands twice in two places. */
+
+/* Keyed by `location.key`, which is per history ENTRY — so the same path
+   visited twice keeps two independent offsets, as the back button implies.
+
+   `liveKey`/`liveY` are the entry we are on and where it is scrolled right
+   now. Persisting happens when the key CHANGES, not in an effect cleanup: a
+   cleanup is re-run by StrictMode immediately after mount, which overwrote the
+   offset we had just come back to read with the new page's 0 — the restore
+   then had nothing to restore to. Guarding on the key makes the write happen
+   exactly once per entry, however many times React re-invokes the effect. */
+const scrollOffsets = new Map();
+let liveKey = null;
+let liveY = 0;
+let livePath = null;
+
 function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => {
-    if (!hash) {
-      window.scrollTo(0, 0);
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
+
+  /* Track where the current entry is scrolled, so there is something to store
+     when we leave it. */
+  useEffect(() => {
+    const onScroll = () => { liveY = window.scrollY; };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* A hash wins when its target exists. Lazy routes mean the target often
+     isn't in the DOM on the first frame, so retry briefly before giving up. */
+  useEffect(() => {
+    if (!hash) return undefined;
+    let frame = 0;
+    let raf;
+    const tryHash = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      // ~1s of frames: enough for a lazy route chunk to land, short enough
+      // that a genuinely missing anchor doesn't leave the page stuck.
+      if (frame++ < 60) raf = requestAnimationFrame(tryHash);
+      else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    };
+    raf = requestAnimationFrame(tryHash);
+    return () => cancelAnimationFrame(raf);
+  }, [pathname, hash]);
+
+  /* Top on a forward navigation; back where you were on a POP.
+
+     Restoring has to be sustained rather than one-shot. A page arrives in
+     pieces — the chunk, then its data, then its images — and each piece makes
+     the document taller. Setting the offset once lands on whatever height
+     existed at that instant and the browser clamps it; measured here, a
+     restore of 3000px landed at 425px because the home page was still short.
+     So re-assert the offset on a short interval until it sticks, and stop the
+     moment the visitor scrolls themselves — their scroll outranks ours. */
+  useEffect(() => {
+    if (hash) return undefined;
+
+    /* A filter, sort or search box that mirrors itself into the query string
+       (`setSearchParams(..., { replace: true })` on /skill/browse, /courses,
+       the forum…) REPLACES the entry, which still mints a new key. Treating
+       that as a page change snapped the visitor to the top on every filter
+       click. Same path + REPLACE is the same page being edited in place:
+       carry the offset over to the new key and leave the scroll alone. */
+    if (navigationType === "REPLACE" && livePath === pathname && liveKey !== null) {
+      liveKey = key;
+      return undefined;
+    }
+    livePath = pathname;
+
+    // Leaving an entry: bank its offset before we move the marker.
+    if (liveKey !== null && liveKey !== key) scrollOffsets.set(liveKey, liveY);
+    const target = navigationType === "POP" ? scrollOffsets.get(key) : 0;
+    liveKey = key;
+    liveY = window.scrollY;
+
+    if (!target) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       return undefined;
     }
 
-    const id = decodeURIComponent(hash.slice(1));
-    let frame = 0;
-    let raf;
+    let timer;
+    let quiet = 0;
+    let total = 0;
+    let settled = 0;
+    let lastHeight = -1;
+    let cancelled = false;
 
-    const tryScroll = () => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
+    const abort = () => { cancelled = true; clearTimeout(timer); };
+    const step = () => {
+      if (cancelled) return;
+      const height = document.documentElement.scrollHeight;
+      // The page is still growing, so the restore is not late — it hasn't had
+      // its chance yet. Only the quiet time counts towards giving up.
+      if (height !== lastHeight) { lastHeight = height; quiet = 0; } else quiet += 50;
+      total += 50;
+
+      if (height - window.innerHeight >= target) {
+        if (Math.abs(window.scrollY - target) > 1) {
+          window.scrollTo({ top: target, left: 0, behavior: "instant" });
+          liveY = target;
+          settled = 0;
+        } else settled += 1;
       }
-      // ~1s of frames: enough for a lazy route chunk to land, short enough
-      // that a genuinely missing anchor doesn't leave the page stuck.
-      if (frame++ < 60) raf = requestAnimationFrame(tryScroll);
-      else window.scrollTo(0, 0);
+      // Stop once the offset has held through three quiet checks, or after a
+      // second of a page that has stopped changing and still can't reach it
+      // (it genuinely got shorter). The 5s ceiling bounds a page that never
+      // settles at all, such as one with an animated-height section.
+      if (settled < 3 && quiet < 1000 && total < 5000) timer = setTimeout(step, 50);
     };
 
-    raf = requestAnimationFrame(tryScroll);
-    return () => cancelAnimationFrame(raf);
-  }, [pathname, hash]);
+    timer = setTimeout(step, 0);
+    const opts = { passive: true };
+    window.addEventListener("wheel", abort, opts);
+    window.addEventListener("touchmove", abort, opts);
+    window.addEventListener("keydown", abort, opts);
+
+    return () => {
+      abort();
+      window.removeEventListener("wheel", abort, opts);
+      window.removeEventListener("touchmove", abort, opts);
+      window.removeEventListener("keydown", abort, opts);
+    };
+  }, [pathname, hash, key, navigationType]);
 
   return null;
 }
 
+/* The site chrome for a route.
+
+   The Suspense boundary lives HERE, inside the chrome, and not around <Routes>
+   where it used to. With one boundary above the whole route tree, loading the
+   next page's chunk replaced the navbar, the content and the footer with a
+   centred spinner: the entire window went blank mid-navigation and then
+   rebuilt itself. Navbar and Footer are eagerly imported, so they render on
+   the first frame of the new route; only the page body — the part that is
+   actually still downloading — falls back. The header stays put and the swap
+   reads as one page becoming another instead of a flash of nothing.
+
+   `key={pathname}` remounts the body so the fade replays per page, and it sits
+   INSIDE the boundary so the fade starts when the real content arrives rather
+   than running once against the spinner. */
 function Page({ children }) {
   const { pathname } = useLocation();
   return (
     <div className="page-content">
       <Navbar />
-      <div key={pathname} className="page-fade">{children}</div>
+      <Suspense fallback={<RouteFallback />}>
+        <div key={pathname} className="page-fade">{children}</div>
+      </Suspense>
       <Footer />
     </div>
   );
@@ -211,8 +348,8 @@ function RouteFallback() {
     <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{
         width: 40, height: 40,
-        border: "3px solid rgba(0,92,58,0.2)",
-        borderTopColor: "#005c3a",
+        border: "3px solid color-mix(in srgb, var(--sk-green, #0f9d6b) 22%, transparent)",
+        borderTopColor: "var(--sk-green, #0f9d6b)",
         borderRadius: "50%",
         animation: "appSpin 0.8s linear infinite",
       }} />
@@ -298,10 +435,30 @@ function BlogSlugRedirect() {
   return <Navigate to={`/blogs${rest}${location.search}${location.hash}`} replace />;
 }
 
+/* The tab title.
+
+   Six pages set `document.title` in a mount effect and nothing ever clears it,
+   so leaving one of them for a page that sets no title left the old page's
+   title in the tab — /faq → /courses still read "FAQs · ShikshaCom". Reset to
+   the site default as a new path begins rendering; a page that owns its title
+   sets it from its own effect, which runs after this and wins. Pages that set
+   it only once their data arrives (BlogDetail, the counselling guides) show
+   the default in the meantime, which is what they should show. */
+const DEFAULT_TITLE =
+  "ShikshaCom – Live online classes for Class 8–12, CBSE & MBSE";
+let titledPath = null;
+function resetTitle(pathname) {
+  if (titledPath === pathname) return;
+  titledPath = pathname;
+  document.title = DEFAULT_TITLE;
+}
+
 function App() {
   const { isAuthenticated, loading, activeProfile } = useAuth();
   const location = useLocation();
   useAnalytics();
+  useLinkPrefetch();
+  resetTitle(location.pathname);
 
   // Counselling is PROFILE-level: intake, matches, bookings and assessments
   // belong to the active learner profile. Key its data routes by the active
@@ -319,6 +476,7 @@ function App() {
     <ProfileModalProvider>
     <div className="app">
       <ScrollToTop />
+      <NavProgress />
 
       <RouteErrorBoundary pathname={location.pathname}>
       <Suspense fallback={<RouteFallback />}>
@@ -589,27 +747,29 @@ function App() {
           `${HOME_URL}/expert-apply`). Those routes lived nowhere on this app,
           so the redirect landed on "No routes matched location".
 
-          • /become-faculty → the FacultyIntro landing page. It explains the
-            Faculty track and routes into the add-a-track signup
-            (?add_track=academy). It renders WITHOUT the marketing <Page>
-            chrome — it ships its own nav (see FacultyIntro.jsx).
-          • /become-expert → the SkillIntro landing page, the mirror of the
-            above. Added 2026-09-09; until then Skill Dev had NO landing page
-            and no public entry point at all, while Academy had both plus a
-            standalone wizard. Same self-contained shape as FacultyIntro.
+          • /become-faculty → "Teach on ShikshaCom", the combined track
+            chooser (FacultyIntro.jsx): Skill Dev and Academy faculty, with
+            counsellor shown as coming soon. ?track=skill|faculty picks the
+            track, faculty by default. Since 2026-12-08 it renders INSIDE the
+            marketing <Page> chrome (site Navbar + Footer).
+          • /become-expert → redirects to the chooser with the Skill track
+            preselected. It was a separate SkillIntro page (2026-09-09); folded
+            into the chooser 2026-12-08 so the two tracks are described in one
+            place. Kept as a redirect because old links and the Skill browse
+            page's CMS teach banner may still point at it.
           • /expert-apply → kept as a permanent alias, because the teacher
             app's TrackSwitcher has been sending Faculty teachers here for a
             long time and those builds are already in the wild. It used to
             <Navigate> straight into /become-a-teacher, which is a
             ProtectedRoute — so a signed-out visitor was bounced to /login
             with nothing explaining what they were signing in FOR. It now
-            lands on the intro page, which routes correctly for both.
+            lands on the chooser's Skill track, which routes correctly for both.
             (The Faculty→Skill policy block referred to in the old comment
             here was removed on 2026-09-06 — both directions work now.)
         */}
-        <Route path="/become-faculty" element={<FacultyIntro />} />
-        <Route path="/become-expert"  element={<SkillIntro />} />
-        <Route path="/expert-apply"   element={<Navigate to="/become-expert" replace />} />
+        <Route path="/become-faculty" element={<Page><FacultyIntro /></Page>} />
+        <Route path="/become-expert"  element={<Navigate to="/become-faculty?track=skill" replace />} />
+        <Route path="/expert-apply"   element={<Navigate to="/become-faculty?track=skill" replace />} />
         {/* The third provider track's door, added for the same reason the two
             above exist: the counsellor console had NO public entry point, so
             the only way in was already knowing the teacher-app URL. It is an

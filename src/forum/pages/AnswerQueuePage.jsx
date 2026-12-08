@@ -25,7 +25,7 @@ function QueueItem({ q, onDone }) {
         </div>
       ) : null}
       <h3 className="fm2-thread-title" style={{ cursor: "pointer" }} onClick={() => navigate(`/forum/thread/${q.id}`)}>{q.title}</h3>
-      <div style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82", margin: "4px 0 0" }}>asked {timeAgo(q.created_at)}</div>
+      <div style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)", margin: "4px 0 0" }}>asked {timeAgo(q.created_at)}</div>
       {open ? (
         <textarea rows={3} placeholder="Write your answer…" value={draft} onChange={(e) => setDraft(e.target.value)} className="fm2-textarea" style={{ marginTop: 10 }} />
       ) : null}

@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { useExplore } from "./ExploreStore";
 import {
   getDocumentsByIds, listCollections, parseCount, getMe, getAuthor,
@@ -27,12 +28,12 @@ const TABS = ["Overview", "Reading History", "My Uploads", "Saved", "Following",
 
 // File-type badge colour, matching the design's per-document accents.
 const FT_COLOR = { PDF: "#c0392b", DOCX: "#1b4cc0", PPT: "#e07900" };
-const ftColor = (d) => d?.typeMeta?.color || FT_COLOR[d?.filetype] || "#125027";
+const ftColor = (d) => d?.typeMeta?.color || FT_COLOR[d?.filetype] || "var(--sk-green-dark)";
 
 function FileBadge({ doc, size = "row" }) {
   const st = size === "coll"
-    ? { width: 40, height: 40, borderRadius: 10, font: "800 14px Montserrat,sans-serif" }
-    : { width: 36, height: 44, borderRadius: 6, font: "800 10px Montserrat,sans-serif" };
+    ? { width: 40, height: 40, borderRadius: 10, font: "800 14px var(--sk-font)" }
+    : { width: 36, height: 44, borderRadius: 6, font: "800 10px var(--sk-font)" };
   return (
     <div className={size === "coll" ? "exp-coll-ic" : "exp-ft"} style={{ background: ftColor(doc), ...st }}>
       {size === "coll" ? "▤" : fileGlyph(doc?.filetype)}
@@ -67,6 +68,7 @@ function PreviewCard({ title, onSeeAll, empty, children }) {
 }
 
 export default function ExploreDashboardPage() {
+  const { openAuth } = useAuthModal();
   const nav = useNavigate();
   const { isAuthenticated } = useAuth();
   const store = useExplore();
@@ -75,7 +77,7 @@ export default function ExploreDashboardPage() {
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [authors, setAuthors] = useState(null);
-  const [collForm, setCollForm] = useState({ title: "", description: "", color: "#125027", visibility: "public" });
+  const [collForm, setCollForm] = useState({ title: "", description: "", color: "var(--sk-green-dark)", visibility: "public" });
   const [collBusy, setCollBusy] = useState(false);
   const [collError, setCollError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
@@ -156,7 +158,7 @@ export default function ExploreDashboardPage() {
         visibility: collForm.visibility,
       });
       setData((d) => ({ ...d, collections: [created, ...(d.collections || [])] }));
-      setCollForm({ title: "", description: "", color: "#125027", visibility: "public" });
+      setCollForm({ title: "", description: "", color: "var(--sk-green-dark)", visibility: "public" });
     } catch {
       setCollError("Couldn't create the collection. Try again.");
     } finally {
@@ -215,11 +217,11 @@ export default function ExploreDashboardPage() {
     return (
       <div className="exp">
         <div className="exp-in exp-wrap" style={{ padding: "64px 24px", textAlign: "center" }}>
-          <h1 style={{ font: "900 22px Montserrat,sans-serif", color: "#125027", margin: "0 0 8px" }}>Your library dashboard</h1>
+          <h1 style={{ font: "900 22px var(--sk-font)", color: "var(--sk-green-dark)", margin: "0 0 8px" }}>Your library dashboard</h1>
           <p style={{ font: "400 14px Poppins,sans-serif", color: "rgba(14,28,15,.55)", margin: "0 0 20px" }}>
             Sign in to see your reading history, uploads, saved documents and collections.
           </p>
-          <button className="exp-btn exp-btn-primary" onClick={() => nav(`/login?next=${encodeURIComponent("/explore/dashboard")}`)}>Sign in</button>
+          <button className="exp-btn exp-btn-primary" onClick={() => openAuth({ mode: "login", next: "/explore/dashboard" })}>Sign in</button>
         </div>
       </div>
     );
@@ -237,11 +239,11 @@ export default function ExploreDashboardPage() {
   const { reads, uploads, saved } = data;
 
   const stats = [
-    { l: "Documents Read", n: reads.length, s: `${reads.length} in library`, c: "#125027" },
+    { l: "Documents Read", n: reads.length, s: `${reads.length} in library`, c: "var(--sk-green-dark)" },
     // Counts the documents the server actually returned, not the length of a
     // client-side id list — those two diverged whenever a stored id no longer
     // resolved to a live document.
-    { l: "My Uploads", n: uploads.length, s: uploadViews ? `${uploadViews.toLocaleString()} total views` : "Published by you", c: "#1b9c85" },
+    { l: "My Uploads", n: uploads.length, s: uploadViews ? `${uploadViews.toLocaleString()} total views` : "Published by you", c: "var(--sk-green)" },
     { l: "Saved Documents", n: savedIds.length, s: "Bookmarked", c: "#e07900" },
     // MY collections. This card used to count every collection in the whole
     // library while sitting in a row of otherwise personal numbers, so it read
@@ -332,9 +334,9 @@ export default function ExploreDashboardPage() {
                 empty={myCollections.length ? null : "Create a collection to group documents."}>
                 {myCollections.slice(0, 4).map((c) => (
                   <div key={c.id} className="exp-doc-row" style={{ alignItems: "center" }} onClick={() => nav(`/explore/collections/${c.id}`)}>
-                    <div className="exp-coll-ic" style={{ background: c.color || "#125027" }}>{(c.title || "?").slice(0, 1)}</div>
+                    <div className="exp-coll-ic" style={{ background: c.color || "var(--sk-green-dark)" }}>{(c.title || "?").slice(0, 1)}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ font: "700 13px Poppins,sans-serif", color: "#18261a", marginBottom: 2 }}>{c.title}</div>
+                      <div style={{ font: "700 13px Poppins,sans-serif", color: "var(--sk-ink)", marginBottom: 2 }}>{c.title}</div>
                       <div className="exp-doc-rsub">{c.count} document{c.count === 1 ? "" : "s"}</div>
                     </div>
                   </div>

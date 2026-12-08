@@ -41,9 +41,14 @@
    as the Home and Courses pages.
    ============================================================================ */
 .skills-page{
-  --sk-emerald:#0F9D6B; --sk-emerald-dark:#0B5B3E; --sk-emerald-soft:#E7F6EE;
-  --sk-ink:#0B2E20; --sk-ink-2:#2B4237; --sk-body:#5E7469;
-  --sk-peach:#F6FAF7; --sk-line:#EDF3EE; --sk-line-2:#DFEAE3;
+  /* Slate + orange, replacing the original green (design_handoff_dashboards_v2 /
+     Skill Public.dc.html's own colour choice, never adopted into the P1-P3
+     build). --sk-verify is new: the "Verified" checkmark stays green on
+     purpose (see .sk-verify below) and must not follow this page's accent. */
+  --sk-emerald:#FF8F01; --sk-emerald-dark:#C96A00; --sk-emerald-soft:#FFF1DC;
+  --sk-verify:#0F9D6B;
+  --sk-ink:#1E293B; --sk-ink-2:#334155; --sk-body:#64748B;
+  --sk-peach:#F6F7F9; --sk-line:#E7EAEE; --sk-line-2:#DDE1E7;
   --sk-gold:#FFB21D; --sk-gold-deep:#B4750A; --sk-violet:#7C5CFC; --sk-blue:#3b82f6;
   --sk-teal:#12b3a6; --sk-red:#E14D2A;
   --sk-font:'Poppins', system-ui, -apple-system, sans-serif;
@@ -160,13 +165,15 @@
 
 /* hero visual — disc + illustration + floating chips */
 .skills-page .sk-vis{position:relative;display:grid;place-items:center;min-height:440px;min-width:0}
-.skills-page .sk-disc{position:relative;width:min(452px,100%);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 50% 44%,var(--sk-emerald-soft),var(--sk-peach) 72%);
+/* Was a circular disc (soft gradient + dashed ring) around a circle-cropped
+   photo. Rebuilt as a plain rounded-rect photo card to match the site's
+   other real-photo sections (home/TeachersStudents.jsx, SkillDevBand.jsx). */
+.skills-page .sk-disc{position:relative;width:min(480px,100%);aspect-ratio:4/3;
   display:grid;place-items:center}
-.skills-page .sk-disc::before{content:"";position:absolute;inset:5%;border-radius:50%;
-  border:2px dashed rgba(15,157,107,.26)}
-.skills-page .sk-art{position:relative;z-index:2;width:86%;margin:0}
+.skills-page .sk-art{position:relative;z-index:2;width:100%;height:100%;margin:0}
 .skills-page .sk-art svg{width:100%;height:auto;filter:drop-shadow(0 16px 26px rgba(11,46,32,.10))}
+.skills-page .sk-art img{width:100%;height:100%;display:block;border-radius:24px;
+  object-fit:cover;box-shadow:var(--sk-sh-lg)}
 .skills-page .sk-fchip{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;background:#fff;
   border-radius:14px;padding:10px 14px;box-shadow:var(--sk-sh-lg);animation:sk-bob 5.4s ease-in-out infinite}
 .skills-page .sk-fchip b{display:block;font-weight:600;font-size:12.5px;line-height:1.2;color:var(--sk-ink)}
@@ -361,7 +368,7 @@
 .skills-page .sk-ava__ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .skills-page .sk-verify{position:absolute;right:-6px;bottom:-6px;z-index:2;width:28px;height:28px;
-  border-radius:50%;background:var(--sk-emerald);display:grid;place-items:center;
+  border-radius:50%;background:var(--sk-verify);display:grid;place-items:center;
   box-shadow:0 6px 14px rgba(11,46,32,.22),0 0 0 3px #fff}
 .skills-page .sk-verify svg{width:15px;height:15px;color:#fff}
 /* Bottom-left so it never collides with .sk-verify at bottom-right. Always
@@ -460,7 +467,7 @@
    6 · TEACH PROMO
    ============================================================================ */
 .skills-page .sk-promo{position:relative;overflow:hidden;border-radius:30px;color:#fff;
-  padding:clamp(34px,4.4vw,58px);background:var(--sk-emerald-dark);
+  padding:clamp(34px,4.4vw,58px);background:var(--sk-ink);
   background-image:radial-gradient(760px 420px at 88% 6%,rgba(255,255,255,.14),transparent 60%);
   box-shadow:0 26px 60px rgba(11,91,62,.26)}
 .skills-page .sk-promo::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -468,17 +475,17 @@
   background-size:26px 26px;opacity:.6}
 .skills-page .sk-promo__grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;
   gap:clamp(24px,3.4vw,48px);align-items:center}
-.skills-page .sk-promo .sk-eyebrow{color:#8FE3C0;align-items:flex-start}
-.skills-page .sk-promo .sk-eyebrow u{border-bottom-color:#8FE3C0}
+.skills-page .sk-promo .sk-eyebrow{color:#FFC477;align-items:flex-start}
+.skills-page .sk-promo .sk-eyebrow u{border-bottom-color:#FFC477}
 .skills-page .sk-promo h2{color:#fff;font-size:clamp(25px,3.2vw,36px);font-weight:800;letter-spacing:-.022em}
 .skills-page .sk-promo p{margin-top:14px;max-width:40em;color:rgba(255,255,255,.84);font-size:15px}
 .skills-page .sk-promo__acts{display:flex;flex-wrap:wrap;gap:13px;margin-top:26px}
 .skills-page .sk-promo__list{display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,.06);
   border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:22px}
 .skills-page .sk-pl{display:flex;align-items:flex-start;gap:12px}
-.skills-page .sk-pl__k{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(143,227,192,.16);
+.skills-page .sk-pl__k{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,196,119,.16);
   display:grid;place-items:center;margin-top:1px}
-.skills-page .sk-pl__k svg{width:14px;height:14px;color:#8FE3C0}
+.skills-page .sk-pl__k svg{width:14px;height:14px;color:#FFC477}
 .skills-page .sk-pl b{display:block;font-size:14px;font-weight:600;color:#fff}
 .skills-page .sk-pl span{display:block;font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.5}
 
@@ -775,3 +782,98 @@
 /* The hover lift makes .sk-tcard a containing block for position:fixed, which
    is why the Intro modal is portalled. Keep that true — do NOT add transform
    to a descendant here. */
+
+/* ============================================================================
+   2026-12-08 polish
+   ============================================================================ */
+
+/* Hero: one column over a low-opacity photo (was copy + illustration disc +
+   three floating chips that repeated the feature strip). Same treatment as the
+   /courses and Resources heroes. */
+.skills-page .sk-hero.has-photo{isolation:isolate;padding:clamp(52px,7vw,100px) 0 clamp(44px,5.5vw,72px)}
+.skills-page .sk-hphoto{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.skills-page .sk-hphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center 45%;opacity:.5;transform:scale(1.03)}
+.skills-page .sk-hphoto::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.06) 40%,rgba(255,255,255,.18) 70%,#fff 100%),
+  linear-gradient(90deg,#F6FCF9 0%,rgba(246,252,249,.95) 34%,rgba(234,247,240,.64) 62%,rgba(234,247,240,.32) 100%)}
+.skills-page .sk-hero.has-photo .sk-hero__grid{grid-template-columns:minmax(0,1fr)}
+.skills-page .sk-hero.has-photo .sk-hero__copy{max-width:660px}
+.skills-page .sk-hero.has-photo .sk-search{max-width:600px;background:rgba(255,255,255,.96)}
+.skills-page .sk-hero.has-photo .sk-chip{background:rgba(255,255,255,.9)}
+@media (max-width:980px){
+  .skills-page .sk-hphoto img{opacity:.4}
+  .skills-page .sk-hero.has-photo .sk-hero__copy{text-align:left;margin:0}
+  .skills-page .sk-hero.has-photo .sk-popular{justify-content:flex-start}
+  .skills-page .sk-hero.has-photo .sk-search{margin-left:0}
+}
+@media (max-width:760px){
+  .skills-page .sk-hphoto img{opacity:.3;object-position:65% center}
+  .skills-page .sk-hphoto::after{background:linear-gradient(180deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,.6) 45%,#fff 100%)}
+}
+
+/* Buttons and chips: a softer curve, a lit hover, and a press you can feel. */
+.skills-page .sk-btn,.skills-page .sk-chip,.skills-page .sk-tog,.skills-page .sk-opt,
+.skills-page .sk-cat,.skills-page .sk-achip{
+  transition-timing-function:cubic-bezier(.2,.7,.2,1);transition-duration:.25s;
+  -webkit-tap-highlight-color:transparent}
+/* Derived from the page's own accent (which this page rebinds), never a
+   literal — a hardcoded green start turned the orange buttons muddy. */
+.skills-page .sk-btn--solid{background:linear-gradient(180deg,color-mix(in srgb,var(--sk-emerald) 82%,#fff) 0%,var(--sk-emerald) 100%)}
+.skills-page .sk-btn--solid:hover{background:linear-gradient(180deg,var(--sk-emerald) 0%,var(--sk-emerald-dark) 100%)}
+.skills-page .sk-btn--solid{box-shadow:0 12px 26px color-mix(in srgb,var(--sk-emerald) 30%,transparent)}
+.skills-page .sk-btn--solid:hover{box-shadow:0 16px 32px color-mix(in srgb,var(--sk-emerald) 38%,transparent)}
+.skills-page .sk-chip:hover{box-shadow:0 8px 18px color-mix(in srgb,var(--sk-emerald) 24%,transparent)}
+.skills-page .sk-btn:active,.skills-page .sk-chip:active,.skills-page .sk-tog:active,
+.skills-page .sk-opt:active,.skills-page .sk-cat:active,.skills-page .sk-achip:active{
+  transform:translateY(0) scale(.97);transition-duration:.08s}
+.skills-page .sk-achip{animation:skChipIn .28s cubic-bezier(.2,.7,.2,1) both}
+@keyframes skChipIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+
+/* Results: a filter change keeps the current cards (dimmed) until the new set
+   arrives — no swap to skeletons, so the page below does not collapse and
+   spring back. Only cards with a new React key animate in. */
+.skills-page .sk-list{transition:opacity .25s ease}
+.skills-page .sk-list--stale{opacity:.45;pointer-events:none}
+.skills-page .sk-list > .sk-tcard:not(.sk-skel){animation:skCardIn .42s cubic-bezier(.2,.7,.2,1) both}
+.skills-page .sk-list > .sk-tcard:nth-child(2){animation-delay:.05s}
+.skills-page .sk-list > .sk-tcard:nth-child(3){animation-delay:.1s}
+.skills-page .sk-list > .sk-tcard:nth-child(n+4){animation-delay:.14s}
+@keyframes skCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.skills-page .sk-empty{animation:skCardIn .35s cubic-bezier(.2,.7,.2,1) both}
+.skills-page .sk-empty__chips{justify-content:center;margin-top:16px}
+.skills-page .sk-empty .sk-btn--solid{margin-top:22px}
+
+@media (prefers-reduced-motion: reduce){
+  .skills-page .sk-list > .sk-tcard,.skills-page .sk-empty,.skills-page .sk-achip{animation:none}
+  .skills-page .sk-btn:active,.skills-page .sk-chip:active{transform:none}
+}
+
+/* Teacher cards: one height per row, actions pinned to the bottom. */
+.skills-page .sk-list{align-items:stretch}
+.skills-page .sk-list .sk-tcard{height:100%;align-content:space-between}
+.skills-page .sk-list .sk-tcard > .sk-rail{align-self:flex-end}
+.skills-page .sk-tbio{display:none}
+.skills-page .sk-peek{display:none}
+
+@media (hover:hover){
+  /* The peek floats below the card over whatever is next, so showing it
+     never changes any card's size. */
+  .skills-page .sk-tcard--peek .sk-peek{display:block;position:absolute;left:12px;right:12px;top:calc(100% - 10px);
+    z-index:5;background:#fff;border:1px solid var(--sk-line);border-radius:16px;padding:14px 16px;
+    box-shadow:0 24px 48px rgba(11,46,32,.16);opacity:0;transform:translateY(-6px);pointer-events:none;
+    transition:opacity .22s ease,transform .22s cubic-bezier(.2,.7,.2,1)}
+  .skills-page .sk-tcard--peek:hover,.skills-page .sk-tcard--peek:focus-within{z-index:6}
+  .skills-page .sk-tcard--peek:hover .sk-peek,.skills-page .sk-tcard--peek:focus-within .sk-peek{
+    opacity:1;transform:none;transition-delay:.15s}
+}
+@media (hover:none){
+  .skills-page .sk-tbio{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    flex:1 1 100%;margin:0;font-size:13px;line-height:1.55;color:var(--sk-body)}
+}
+.skills-page .sk-peek__bio{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--sk-ink-2);
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.skills-page .sk-peek ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.skills-page .sk-peek li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sk-body)}
+.skills-page .sk-peek li svg{width:14px;height:14px;color:var(--sk-emerald);flex:none}
+.skills-page .sk-peek__dot{width:7px;height:7px;border-radius:50%;background:var(--sk-emerald);flex:none;margin:0 3px}

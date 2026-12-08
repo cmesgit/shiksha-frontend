@@ -11,6 +11,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import groupSessionService, { extractApiError } from "../api/groupSessionService";
 import instantGuestService, { guestPassKey } from "../api/instantGuestService";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import {
@@ -26,6 +27,7 @@ const DURATION_OPTIONS = [30, 45, 60, 90, 120, 150, 180];
 
 export default function LiveLanding() {
   const { isAuthenticated, loading } = useAuth();
+  const { openAuth } = useAuthModal();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [code, setCode] = useState(() => params.get("join") || "");
@@ -42,8 +44,8 @@ export default function LiveLanding() {
   // `next` is read by LoginRedirect in App.jsx, which already validates it
   // as a safe same-site path.
   const requireLogin = useCallback(
-    (next) => navigate(`/login?next=${encodeURIComponent(next)}`),
-    [navigate],
+    (next) => openAuth({ mode: "login", reason: "live", next }),
+    [openAuth],
   );
 
   // Host a session — creates the instant room, then hands off to the lobby

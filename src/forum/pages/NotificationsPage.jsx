@@ -29,12 +29,12 @@ export default function NotificationsPage() {
           {notifications.map((n) => {
             const who = n.sender_username || n.actor_username || "Someone";
             return (
-              <div key={n.id} onClick={() => open(n)} className="fm2-notif-item" style={{ background: n.is_read ? "#fff" : "#f6faf2" }}>
+              <div key={n.id} onClick={() => open(n)} className="fm2-notif-item" style={{ background: n.is_read ? "#fff" : "var(--sk-paper)" }}>
                 {!n.is_read && <span className="fm2-notif-dot" style={{ marginTop: 6 }} />}
-                <div className="fm2-avatar-sm" style={{ width: 34, height: 34, background: "#125027" }}>{initialsOf(who)}</div>
+                <div className="fm2-avatar-sm" style={{ width: 34, height: 34, background: "var(--sk-green-dark)" }}>{initialsOf(who)}</div>
                 <div>
-                  <div style={{ font: "500 13px Poppins,sans-serif", color: "#18261a" }}>{n.message || n.title}</div>
-                  <div style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82" }}>{timeAgo(n.created_at)}</div>
+                  <div style={{ font: "500 13px Poppins,sans-serif", color: "var(--sk-ink)" }}>{n.message || n.title}</div>
+                  <div style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)" }}>{timeAgo(n.created_at)}</div>
                 </div>
               </div>
             );

@@ -248,7 +248,7 @@ export default function ExploreBrowse() {
         {/* sidebar */}
         <aside id="browse-filters" className={`exp-filters exp-scroll${filtersOpen ? " is-open" : ""}`} data-tour="explore-browse.filters">
           <div className="exp-fgroup" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <strong style={{ font: "800 15px Montserrat, sans-serif", color: "var(--forest)" }}>Filters</strong>
+            <strong style={{ font: "800 15px var(--sk-font)", color: "var(--forest)" }}>Filters</strong>
             {hasActiveFilters && <button className="exp-clear" onClick={clearAll}>Clear all</button>}
           </div>
           <div className="exp-fgroup">

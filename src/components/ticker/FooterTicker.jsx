@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import useTickerSlot from "./useTickerSlot";
 import TickerCards from "./TickerCards";
+import TickerImg from "./TickerImg";
 import { KIND_LABEL } from "./tickerKinds";
 import ScribbleIcon from "../icons/ScribbleIcon";
 import "../../css/Ticker.css";
@@ -34,9 +35,10 @@ const KIND_ICON = {
 function FooterCard({ item }) {
   const inner = (
     <>
-      {item.img
-        ? <img className="tk-fcard__thumb" src={item.img} alt="" />
-        : <span className="tk-fcard__ic"><ScribbleIcon name={KIND_ICON[item.kind] || "bell"} size={20} /></span>}
+      <TickerImg
+        className="tk-fcard__thumb" src={item.img} width="48" height="48"
+        fallback={<span className="tk-fcard__ic"><ScribbleIcon name={KIND_ICON[item.kind] || "bell"} size={20} /></span>}
+      />
       <span className="tk-fcard__text">
         <span className="tk-fcard__meta">
           {item.kind && <span className="tk-fcard__kind">{KIND_LABEL[item.kind] || ""}</span>}
@@ -56,7 +58,10 @@ function FooterCard({ item }) {
 
 export default function FooterTicker() {
   const { items } = useTickerSlot("footer");
-  if (!items.length) return null;
+  // The homepage already has the full noticeboard; a second board in its
+  // footer repeats the same news one scroll later. Every other page keeps it.
+  const { pathname } = useLocation();
+  if (!items.length || pathname === "/") return null;
 
   return (
     <section className={`tk-foot tk-foot__nav tk-foot--n${Math.min(items.length, 3)}`} aria-labelledby="tk-foot-h">

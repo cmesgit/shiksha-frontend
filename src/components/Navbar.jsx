@@ -59,6 +59,11 @@ function fetchAnnouncementsOnce() {
 }
 import "../css/theme.css";
 import "../css/SiteNav.css";
+
+/* Where "back" goes when the visitor landed directly on a page (no in-site
+   history). Keyed on the first path segment; anything not listed goes up one
+   segment. `/skill` is not a page, so its section goes home. */
+const BACK_PARENT = { experts: "/skill/browse", skill: "/" };
 import {
   IcSearch,
   IcMenu,
@@ -537,8 +542,33 @@ const readDismissedAnnouncements = () => {
   }
 };
 
+const SIGNED_IN_HINT_KEY = "sk-was-signed-in";
+
 const Navbar = () => {
   const { isAuthenticated, user, loading, isTeacherContext } = useAuth();
+  // Auth bootstrap for a logged-out visitor is two round trips (/me/ 401,
+  // then a refresh 401), and the account area used to render nothing until
+  // both landed — Log in/Sign up popped in late on every page load. Most
+  // visitors are logged out, so show the guest pair straight away unless this
+  // browser was signed in last time (a non-sensitive hint, only ever used to
+  // pick which placeholder to show; the real state still comes from /me/).
+  const [wasSignedIn] = useState(() => {
+    try {
+      return window.localStorage.getItem(SIGNED_IN_HINT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (loading) return;
+    try {
+      if (isAuthenticated && user) window.localStorage.setItem(SIGNED_IN_HINT_KEY, "1");
+      else window.localStorage.removeItem(SIGNED_IN_HINT_KEY);
+    } catch {
+      /* blocked storage: fall back to the guest pair while loading */
+    }
+  }, [loading, isAuthenticated, user]);
+  const showAccountArea = !loading || !wasSignedIn;
   // Forum & Explore moderation entries now live inside their own surfaces
   // (forum left sidebar / Explore toolbar), each gated there with its own RBAC
   // permission — no longer in the global top navbar.
@@ -561,11 +591,11 @@ const Navbar = () => {
   const [isMac, setIsMac] = useState(false);
   // The forum (/forum/*) renders its own primary "Search discussions,
   // topics, people…" input directly under this navbar (see
-  // ForumLayout.jsx's PageHeader), so having this global course-search box
-  // fully expanded right above it reads as two competing search boxes and
-  // learners have typed forum questions into the wrong one. On forum routes
-  // it collapses to an icon-only button that expands on click/focus,
-  // keeping the global search reachable without visually doubling up.
+  // ForumLayout.jsx's PageHeader), so a global course-search box fully
+  // expanded right above it would read as two competing search boxes.
+  // Everywhere else the full field is the normal, always-visible control —
+  // now that "Skill Dev" is gone from this cluster it fits beside "Teach on
+  // ShikshaCom" without needing to collapse to an icon first.
   const isForumRoute = location.pathname.startsWith("/forum");
   const [forumSearchOpen, setForumSearchOpen] = useState(false);
   useEffect(() => {
@@ -686,7 +716,7 @@ const Navbar = () => {
     setDrawerOpen(false);
   }, [location.pathname, location.hash]);
 
-  /* Esc closes · Ctrl/⌘+K focuses search */
+  /* Esc closes · Ctrl/⌘+K opens (if collapsed on forum) and focuses search */
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -695,12 +725,20 @@ const Navbar = () => {
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        searchRef.current?.focus();
+        if (isForumRoute && !forumSearchOpen) {
+          setForumSearchOpen(true);
+          // The input doesn't exist yet on the keystroke that opens it (the
+          // collapsed state renders a bare button, not a form) — focus once
+          // the expanded form has mounted instead.
+          requestAnimationFrame(() => searchRef.current?.focus());
+        } else {
+          searchRef.current?.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [isForumRoute, forumSearchOpen]);
 
   /* click outside the header closes the mega menu */
   useEffect(() => {
@@ -741,6 +779,24 @@ const Navbar = () => {
     setOpenMenu(null);
     setDrawerOpen(false);
   }, []);
+
+  /* Site-wide back button (left of the logo, on every page but home).
+     Goes back in history only when the previous entry is inside this site:
+     react-router keeps an `idx` in history.state, and idx 0 is the entry the
+     visitor landed on. Checking `location.key !== "default"` instead would be
+     fooled by any page that REPLACEs its URL (filters synced to ?query on
+     /skill/browse) and send a direct visitor off the site. With nothing to go
+     back to, it goes up a level. */
+  const goBack = useCallback(() => {
+    closeAll();
+    const idx = window.history.state?.idx;
+    if (typeof idx === "number" && idx > 0) { navigate(-1); return; }
+    const parts = location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+    const mapped = BACK_PARENT[parts[0]];
+    if (mapped && mapped !== location.pathname) { navigate(mapped); return; }
+    parts.pop();
+    navigate(parts.length ? `/${parts.join("/")}` : "/");
+  }, [closeAll, navigate, location.pathname]);
 
   const goSearch = () => {
     const q = query.trim();
@@ -836,6 +892,11 @@ const Navbar = () => {
         className={`skn-header${scrolled ? " skn-scrolled" : ""}${openMenu ? " skn-mega-open" : ""}${announcementVisible ? " skn-has-announce" : ""}`}
       >
         <div className="skn-bar">
+          {location.pathname !== "/" && (
+            <button type="button" className="skn-back" onClick={goBack} aria-label="Go back" title="Back">
+              <ScribbleIcon name="arrow-left" size={18} />
+            </button>
+          )}
           {/* Brand */}
           <Link to="/" className="skn-brand" onClick={closeAll}>
             <span className="skn-logo">
@@ -928,7 +989,16 @@ const Navbar = () => {
               </form>
             )}
 
-            {!loading &&
+            {/* Visible in both signed-in and signed-out state — only Log
+                in/Sign up (below) get replaced by Dashboard/ProfileSwitcher.
+                Teach on ShikshaCom points at the Faculty landing page
+                (FacultyIntro.jsx links onward to Skill Dev teaching) until a
+                combined chooser page exists. */}
+            <Link to="/become-faculty" className="skn-toplink" onClick={closeAll}>
+              Teach on ShikshaCom
+            </Link>
+
+            {showAccountArea &&
               (isAuthenticated && user ? (
                 <div className="skn-authed">
                   <button
@@ -1120,19 +1190,19 @@ const Navbar = () => {
             </div>
           </DrawerAccordion>
 
-          <Link to="/become-faculty" className="skn-mlink skn-strong" onClick={closeAll}>
+          <Link to="/become-faculty?track=faculty" className="skn-mlink skn-strong" onClick={closeAll}>
             <span>Become a Faculty</span>
           </Link>
           {/* Skill Dev's equivalent door. Both tracks are offered here now —
               previously only Academy was, so the drawer quietly implied
               teaching on ShikshaCom meant school faculty work. */}
-          <Link to="/become-expert" className="skn-mlink skn-strong" onClick={closeAll}>
+          <Link to="/become-faculty?track=skill" className="skn-mlink skn-strong" onClick={closeAll}>
             <span>Teach on Skill Dev</span>
           </Link>
         </div>
 
         <div className="skn-drawer-cta">
-          {!loading &&
+          {showAccountArea &&
             (isAuthenticated && user ? (
               <>
                 {/* Forum & Explore Moderation moved into their own sections. */}

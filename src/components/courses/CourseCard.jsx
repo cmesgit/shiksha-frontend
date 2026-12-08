@@ -26,6 +26,7 @@
 //     never produced either.
 
 import { enrollLabelFor } from "../../hooks/useEnrollmentStatus";
+import useTiltCard from "../../hooks/useTiltCard";
 
 /* Per-variant class names. Everything else about the card is shared. */
 const V = {
@@ -49,6 +50,13 @@ const V = {
     cta: "fc-enroll",
     explore: "fc-explore",
     img: null,             // background-image, not an <img>
+    // design_handoff_homepage_v5 §3.2: tinted header blocks, not photos —
+    // `allowPhoto: false` keeps the photo branch (and its CSS) in place but
+    // unreachable, so turning photos back on later is the one-prop flip the
+    // spec asks for, not a rebuild. `titleInThumb` moves the title + level
+    // chip into the tinted block instead of the body, per the same spec.
+    allowPhoto: false,
+    titleInThumb: true,
   },
   catalog: {
     card: "uc-gridcard",
@@ -128,29 +136,48 @@ export default function CourseCard({
   const { label: enrollLabel, isEnrolled, isPending } =
     enrollLabelFor(enrollmentStatus);
 
+  // The homepage rail only — design_handoff_homepage_v5's catalog grid (`uc-*`)
+  // keeps its existing flat hover. Scoped to `home` so this is additive, not a
+  // behaviour change for /courses.
+  const tilt = useTiltCard(7);
+  const tiltHandlers = variant === "home"
+    ? { onMouseMove: tilt.handleMouseMove, onMouseLeave: tilt.handleMouseLeave }
+    : {};
+
   // The thumbnail. A real picture wins; the gradient + icon are the fallback
   // for a card with no artwork. Never both: layering the brand gradient over a
   // photo at its own 0.72/0.88 alphas left ~27% of the artwork visible and made
   // every card render as a flat colour block.
   // A generated banner (CourseBanner, set by the catalog for academic
   // classes) takes the place of both the photo and the gradient + icon.
-  const hasPhoto = !!c.image && !c.banner;
-  const thumbClass = hasPhoto && cls.thumbPhoto
-    ? `${cls.thumb} ${cls.thumbPhoto}`
-    : cls.thumb;
+  // `allowPhoto: false` (home variant, §3.2) forces the tinted-header look
+  // even when a real photo exists — see V.home's own comment.
+  const hasPhoto = cls.allowPhoto !== false && !!c.image && !c.banner;
+  const thumbClass = [cls.thumb, hasPhoto && cls.thumbPhoto, c.tintClass]
+    .filter(Boolean).join(" ");
 
   // The homepage paints its photo as a background (its scrim is a ::before on
   // the same element); the catalog uses a real <img>. Kept per-variant because
-  // each stylesheet is built around its own approach.
-  const thumbStyle = cls.img
+  // each stylesheet is built around its own approach. A tinted card (home,
+  // §3.2) paints nothing inline — the cycling tint is a plain CSS class.
+  const thumbStyle = c.tintClass ? undefined : (cls.img
     ? (hasPhoto ? undefined : { background: c.gradient })
-    : { background: hasPhoto ? `url('${c.image}') center/cover` : c.gradient };
+    : { background: hasPhoto ? `url('${c.image}') center/cover` : c.gradient });
+
+  const titleEl = (
+    <>
+      {c.title}
+      {c.subtitle && <span className="uc-gridcard__sub"> ({c.subtitle})</span>}
+    </>
+  );
 
   return (
     <article
       className={`${cls.card}${c.revealOnScroll ? " rv" : ""}`}
       data-cat={c.categories?.join(" ")}
       onClick={onOpen ? () => onOpen(c) : undefined}
+      ref={variant === "home" ? tilt.ref : undefined}
+      {...tiltHandlers}
     >
       <div className={thumbClass} style={thumbStyle}>
         {c.banner}
@@ -160,18 +187,16 @@ export default function CourseCard({
         {hasPhoto && cls.img && (
           <img src={c.image} alt="" className={cls.img} />
         )}
-        {!hasPhoto && !c.banner && c.icon && <span className={cls.icon}>{c.icon}</span>}
+        {!hasPhoto && !c.banner && !c.tintClass && c.icon && <span className={cls.icon}>{c.icon}</span>}
         {c.levelLabel && <span className={cls.pill}>{c.levelLabel}</span>}
+        {cls.titleInThumb && <h3 className="fc-thumb-title">{titleEl}</h3>}
       </div>
 
       <div className={cls.body}>
         {cls.board && c.boardLabel !== undefined && (
           <span className={cls.board}>{c.boardLabel}</span>
         )}
-        <h3>
-          {c.title}
-          {c.subtitle && <span className="uc-gridcard__sub"> ({c.subtitle})</span>}
-        </h3>
+        {!cls.titleInThumb && <h3>{titleEl}</h3>}
 
         {c.fact && (
           <div className={cls.fact}>{c.factIcon}{c.fact}</div>

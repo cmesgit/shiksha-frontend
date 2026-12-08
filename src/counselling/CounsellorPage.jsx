@@ -10,6 +10,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { bookAppointment, getCounsellor, getSlots } from "../api/counselling";
 import CounsellingShell, { initialsOf, gradOf, EXPERIENCE_LABELS } from "./CounsellingShell";
 
@@ -25,6 +26,7 @@ export default function CounsellorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
 
   const [c, setC] = useState(null);
   const [slots, setSlots] = useState(null);
@@ -59,7 +61,7 @@ export default function CounsellorPage() {
   const confirm = async () => {
     if (!slot) return;
     if (!isAuthenticated) {
-      navigate("/login", { state: { from: `/counselling/counsellors/${id}` } });
+      openAuth({ reason: "counselling", next: `/counselling/counsellors/${id}` });
       return;
     }
     setBusy(true);

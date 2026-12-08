@@ -63,7 +63,7 @@ import { Field } from "./AuthKit";
 const MODES = [
   { value: "online", label: "Online only",        hint: "Video sessions. No address needed." },
   { value: "home",   label: "At my place",        hint: "Learners come to you." },
-  { value: "travel", label: "I travel to them",   hint: "You go to the learner." },
+  { value: "travel", label: "Home tutoring",      hint: "You teach at the learner’s home." },
 ];
 const OFFLINE_MODES = ["home", "travel"];
 

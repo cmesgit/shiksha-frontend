@@ -6,11 +6,10 @@ import SubjectList from './SubjectList';
 import EnrollModal from './EnrollModal';
 import UnifiedCatalog from './courses/UnifiedCatalog';
 import CoursesHero from './courses/CoursesHero';
-import CoursesStrip from './courses/CoursesStrip';
-import CoursesTicker from './courses/CoursesTicker';
 import CoursesPromo, { CoursesFinalCta } from './courses/CoursesPromo';
 import Faq from './home/Faq';
 import { useAuth } from '../contexts/AuthContext';
+import { useAuthModal } from '../contexts/AuthModalContext';
 import { useProfileModal } from '../contexts/ProfileModalContext';
 import { useToast } from '../contexts/ToastContext';
 import { getPublicCourseDetail, getPublicCourseBySlug } from '../api/coursesApi';
@@ -64,11 +63,50 @@ function resolveGroupSlug(boards, group) {
   );
 }
 
+// Course details by id, shared by every path that opens the detail view. A
+// stream switch (Science/Commerce/Arts) reads from here, and SubjectList
+// prefetches the siblings as soon as it knows them — so the switch swaps in
+// place instead of blanking the page to "Loading course…". Failed fetches are
+// evicted so a retry can succeed.
+const detailCache = new Map();
+function fetchCourseDetail(courseId) {
+  if (!courseId) return Promise.resolve(null);
+  const key = String(courseId);
+  if (!detailCache.has(key)) {
+    detailCache.set(key, getPublicCourseDetail(courseId).then((d) => {
+      if (!d) detailCache.delete(key);
+      return d;
+    }));
+  }
+  return detailCache.get(key);
+}
+
+function toActiveCourse(detail) {
+  return {
+    title: detail.title,
+    desc: detail.description,
+    price: `₹${Math.round(detail.price / 100).toLocaleString('en-IN')}`,
+    thumbnail: detail.thumbnail,
+    promoVideoUrl: detail.promo_video_url,
+    highlights: detail.details?.highlights,
+    includes: detail.details?.includes,
+    boardId: detail.board?.id || null,
+    classLevel: detail.class_level ?? null,
+    streamName: detail.stream_name || null,
+    topics: (detail.subjects || []).map((s) => ({
+      title: s.name,
+      textbook: s.textbook,
+      chapters: (s.chapters || []).map((c) => c.title),
+    })),
+  };
+}
+
 const Courses = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { slug: slugParam } = useParams();
   const { isAuthenticated, user } = useAuth();
+  const { openAuth } = useAuthModal();
   const { openWithMessage } = useProfileModal();
   const { showToast } = useToast();
 
@@ -120,6 +158,9 @@ const Courses = () => {
   // into that class's expanded row — captured once on mount.
   const [pendingOpenCourseId] = useState(deepLink.openCourseId);
   const catalogRef = useRef(null);
+  // Stream-switch state (see switchToCourse below).
+  const [switchingToId, setSwitchingToId] = useState(null);
+  const skipScrollRef = useRef(false);
 
   // Real backend data: which boards currently have published courses (drives
   // "Coming Soon" locking) and the real course catalog for whichever board is
@@ -194,6 +235,9 @@ const Courses = () => {
         promoVideoUrl: detail.promo_video_url,
         highlights: detail.details?.highlights,
         includes: detail.details?.includes,
+        boardId: detail.board?.id || null,
+        classLevel: detail.class_level ?? null,
+        streamName: detail.stream_name || null,
         topics: (detail.subjects || []).map((s) => ({
           title: s.name,
           textbook: s.textbook,
@@ -224,7 +268,14 @@ const Courses = () => {
   }, [activeCourse]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // A stream switch keeps its place — the tabs live in the hero, and
+    // jumping (or, with the global smooth scroll, gliding) to the top made the
+    // swap read as a whole new page load.
+    if (skipScrollRef.current) {
+      skipScrollRef.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeCourse]);
 
   // Applies a given `location.state` payload at most once. Without this,
@@ -315,6 +366,22 @@ const Courses = () => {
     saveLastBoard(slug);
   };
 
+  // "Browse Categories" in the hero used to do exactly what "Explore Courses"
+  // does (scroll to the catalog). It now opens these: every board that really
+  // has published courses, plus the competitive-exam axis — each one filters
+  // the catalog to that category and scrolls to it. Built from live data so a
+  // board appears the day its first course is published.
+  const heroCategories = useMemo(() => {
+    if (!boards) return [];
+    return [
+      { key: ALL_BOARDS_KEY, label: 'All courses' },
+      ...boards
+        .filter((b) => b.has_published_courses)
+        .map((b) => ({ key: b.slug, label: b.name.split(' · ')[0], hint: b.board_type === 'STATE' ? 'State board' : 'National board' })),
+      { key: COMPETITIVE_KEY, label: 'Competitive exams', hint: 'NEET, JEE, UPSC & more' },
+    ];
+  }, [boards]);
+
   const handleToggleExpand = (id, forceOpen = false) => {
     setExpandedClassId((prev) => (forceOpen ? id : prev === id ? null : id));
   };
@@ -324,7 +391,7 @@ const Courses = () => {
     setActiveCourseLoading(true);
 
     const courseId = cls.courseIds?.[selectedBoard];
-    const detail = await getPublicCourseDetail(courseId);
+    const detail = await fetchCourseDetail(courseId);
     setActiveCourseLoading(false);
 
     if (!detail) return; // unpublished/not found — stay on the catalog
@@ -338,6 +405,9 @@ const Courses = () => {
       promoVideoUrl: detail.promo_video_url,
       highlights: detail.details?.highlights,
       includes: detail.details?.includes,
+      boardId: detail.board?.id || null,
+      classLevel: detail.class_level ?? null,
+      streamName: detail.stream_name || null,
       topics: (detail.subjects || []).map((s) => ({
         title: s.name,
         textbook: s.textbook,
@@ -346,6 +416,42 @@ const Courses = () => {
     });
 
     // Give this course a real, shareable URL.
+    if (detail.slug) {
+      window.history.pushState({ activeCourse: true }, '', `/courses/${detail.slug}`);
+    }
+  };
+
+  // Jumping to a stream sibling (Science/Commerce/Arts) from inside the
+  // detail view. Deliberately NOT a plain <Link> navigation: the slug-route
+  // effect above only fetches on a *direct* /courses/:slug visit (it bails
+  // out whenever `activeCourse` is already set, precisely so it doesn't
+  // double-fetch behind this kind of in-place switch) — so switching course
+  // has to go through the same imperative fetch+pushState path as
+  // `handleSyllabus`, just keyed by course id instead of a catalog card.
+  //
+  // It used to blank the whole page to "Loading course…" for the fetch, jump
+  // to the top, and — worst — keep showing the OLD heading: the detail view
+  // titles itself from `selectedClass` (the catalog card that was clicked)
+  // before the course's own title, and nothing cleared it here, so arriving
+  // from the catalog and switching Commerce -> Science loaded Science's
+  // curriculum under "Class 11 (Commerce)". Now: the clicked tab shows a
+  // pending state, the detail comes from the prefetch cache, and the view
+  // swaps in place at the same scroll position.
+  const switchToCourse = async (courseId) => {
+    if (!courseId || courseId === activeCourseId || switchingToId) return;
+    setSwitchingToId(courseId);
+    const detail = await fetchCourseDetail(courseId);
+    setSwitchingToId(null);
+    if (!detail) {
+      showToast({ type: 'error', message: 'Could not open that stream right now. Please try again.' });
+      return;
+    }
+
+    skipScrollRef.current = true;
+    setSelectedClass(null);
+    setActiveCourseId(courseId);
+    setActiveCourse(toActiveCourse(detail));
+
     if (detail.slug) {
       window.history.pushState({ activeCourse: true }, '', `/courses/${detail.slug}`);
     }
@@ -377,7 +483,11 @@ const Courses = () => {
       if (selectedBoard) back.set('board', selectedBoard);
       const wantedId = cls.courseIds?.[selectedBoard];
       if (wantedId) back.set('open', String(wantedId));
-      navigate(`/login?next=${encodeURIComponent(`/courses?${back}`)}`);
+      openAuth({
+        mode: 'signup', reason: 'enroll',
+        subject: [cls.title, cls.subtitle, cls.boardName].filter(Boolean).join(' · '),
+        next: `/courses?${back}`,
+      });
       return;
     }
 
@@ -421,6 +531,9 @@ const Courses = () => {
           enrollmentStatus={enrollmentStatusByCourseId[activeCourseId]}
           boardGroup={currentBoardGroupLabel}
           board={currentBoard?.name}
+          onSwitchCourse={switchToCourse}
+          onPrefetchCourse={fetchCourseDetail}
+          switchingToId={switchingToId}
           selectedClass={
             selectedClass?.subtitle
               ? `${selectedClass.title} (${selectedClass.subtitle})`
@@ -437,7 +550,10 @@ const Courses = () => {
             navigate('/courses', { replace: true });
           }}
           onEnroll={() => {
-            if (!isAuthenticated) { navigate('/login'); return; }
+            if (!isAuthenticated) {
+              openAuth({ mode: 'signup', reason: 'enroll', subject: activeCourse?.title || '' });
+              return;
+            }
             setEnrollModalCourseId(activeCourseId);
           }}
         />
@@ -456,20 +572,19 @@ const Courses = () => {
     <section className="courses-page">
       <CoursesHero
         onBrowse={() => catalogRef.current?.scrollIntoView({ behavior: 'smooth' })}
-        onBrowseCategories={() => catalogRef.current?.scrollIntoView({ behavior: 'smooth' })}
+        categories={heroCategories}
+        activeCategory={selectedBoard}
+        onPickCategory={(slug) => {
+          handleSelectBoard(slug);
+          catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }}
       />
-      <CoursesStrip />
       {/* Not .courses-container (legacy wrapper, own 28/18/14px responsive
           padding scheme) — .wrap is the real site-wide gutter (ShikshaHome.css)
           the hero/programs tiles above and the reused Faq section below
           all share, so the catalog's edges line up with them at every
           viewport width instead of drifting. */}
-      <div className="wrap" ref={catalogRef}>
-        {/* Live ticker, courses slot. Renders nothing unless the flag is on
-            and something is queued here, so /courses is unchanged until
-            then. Sits above the catalog rather than beside it — /courses has
-            no sidebar; see CoursesTicker.jsx. */}
-        <CoursesTicker />
+      <div className="wrap" ref={catalogRef} style={{ scrollMarginTop: 96 }}>
         <UnifiedCatalog
           boards={boards}
           selectedBoard={selectedBoard}

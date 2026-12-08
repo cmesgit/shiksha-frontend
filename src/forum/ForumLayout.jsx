@@ -8,8 +8,8 @@ import { getTopics } from "../api/forum";
 import Navbar from "../components/Navbar";
 import TourHeaderButton from "../tour/TourHeaderButton";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
-import { HeroDeco, HeroVisual } from "../components/hero/HeroLook";
-import { ForumArt } from "../components/hero/HeroArt";
+import { HeroDeco, HeroPhoto } from "../components/hero/HeroLook";
+import heroPhoto from "../assets/hero/hero-forum.webp";
 import "./forum.css";
 import "./forum-refresh.css";
 
@@ -49,7 +49,8 @@ function PageHeader() {
   const openAsk = (mode) => { if (!requireAuth()) navigate(`/forum/ask${mode ? `?mode=${mode}` : ""}`); };
 
   return (
-    <header className={`fh-hero${isHome ? "" : " compact"}`}>
+    <header className={`fh-hero has-photo${isHome ? "" : " compact"}`}>
+      <HeroPhoto src={heroPhoto} />
       {/* Decorative shapes borrowed from the homepage hero (dots, dashed ring,
           gold squiggle). Purely visual. */}
       <HeroDeco />
@@ -87,7 +88,7 @@ function PageHeader() {
                 aria-label="My dashboard"
                 title="My dashboard"
                 className="fm2-hd-dash"
-                style={{ background: isDash ? "#0B5B3E" : (me?.color || "#0B5B3E") }}
+                style={{ background: isDash ? "var(--sk-green-dark)" : (me?.color || "var(--sk-green-dark)") }}
               >
                 {me?.initials || "YO"}
               </button>
@@ -138,12 +139,6 @@ function PageHeader() {
             </div>
           )}
         </div>
-
-        {/* Right-hand visual, same blob + floating cards idea as the homepage
-            hero, kept abstract (skeleton lines, no fake questions). */}
-        {isHome && (
-          <HeroVisual art={<ForumArt />} />
-        )}
       </div>
     </header>
   );
@@ -174,11 +169,36 @@ function LeftSidebar() {
     getTopics().then((d) => setTopics(d?.topics || d || [])).catch(() => {});
   }, []);
 
-  const navItems = [
-    { label: "Forum Home", to: "/forum", active: pathname === "/forum" },
-    { label: "Categories", to: "/forum/categories", active: pathname.startsWith("/forum/categ") },
-    { label: "Spaces", to: "/forum/spaces", active: pathname.startsWith("/forum/space") },
+  // Every row carries an icon, the way the site's own Resources menu does —
+  // a column of bare words read as a list of links rather than as navigation.
+  const browse = [
+    { label: "Forum Home", icon: "home", to: "/forum", active: pathname === "/forum", tour: "home" },
+    { label: "Categories", icon: "books", to: "/forum/categories", active: pathname.startsWith("/forum/categ"), tour: "categories" },
+    { label: "Spaces", icon: "users", to: "/forum/spaces", active: pathname.startsWith("/forum/space"), tour: "spaces" },
   ];
+  const mine = [
+    { label: "Saved", icon: "bookmark", to: "/forum/saved", active: pathname.startsWith("/forum/saved"), guard: true },
+    { label: "Following", icon: "heart", to: "/forum/profile?tab=following", active: pathname.startsWith("/forum/profile") && params.get("tab") === "following", guard: true },
+    { label: "Answer Queue", icon: "edit", to: "/forum/answer-queue", active: pathname.startsWith("/forum/answer-queue"), guard: true },
+    { label: "Dashboard", icon: "dashboard", to: "/forum/dashboard", active: pathname.startsWith("/forum/dashboard") },
+  ];
+
+  const go = (item) => {
+    if (item.guard && requireAuth()) return;
+    navigate(item.to);
+  };
+  const row = (item) => (
+    <button
+      key={item.to}
+      onClick={() => go(item)}
+      className={`fm2-navitem${item.active ? " active" : ""}`}
+      aria-current={item.active ? "page" : undefined}
+      {...(item.tour ? { "data-tour": `forum-nav.${item.tour}` } : {})}
+    >
+      <ScribbleIcon name={item.icon} size={15} aria-hidden="true" />
+      {item.label}
+    </button>
+  );
 
   const selectTopic = (t) => {
     const next = new URLSearchParams(params);
@@ -189,41 +209,37 @@ function LeftSidebar() {
   };
 
   return (
-    <div className="fm2-sidebar">
-      <div className="fm2-card" style={{ padding: "13px 11px" }}>
-        <div className="fm2-section-hd">Navigation</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-          {navItems.map((n) => (
-            <button key={n.to} onClick={() => navigate(n.to)} className={`fm2-navitem${n.active ? " active" : ""}`} data-tour={`forum-nav.${n.to.replace(/^\/forum\/?/, "") || "home"}`}>{n.label}</button>
-          ))}
-          {isAuthenticated && (
-            <div style={{ marginTop: 6, paddingTop: 6, borderTop: "1px solid #e4edd8", display: "flex", flexDirection: "column", gap: 1 }}>
-              <button onClick={() => { if (!requireAuth()) navigate("/forum/saved"); }} className={`fm2-navitem${pathname.startsWith("/forum/saved") ? " active" : ""}`}>Saved</button>
-              <button onClick={() => { if (!requireAuth()) navigate("/forum/profile?tab=following"); }} className={`fm2-navitem${pathname.startsWith("/forum/profile") && params.get("tab") === "following" ? " active" : ""}`}>Following</button>
-              <button onClick={() => { if (!requireAuth()) navigate("/forum/answer-queue"); }} className={`fm2-navitem${pathname.startsWith("/forum/answer-queue") ? " active" : ""}`}>Answer Queue</button>
-              <button onClick={() => navigate("/forum/dashboard")} className={`fm2-navitem${pathname.startsWith("/forum/dashboard") ? " active" : ""}`}>Dashboard</button>
-            </div>
-          )}
-          {canModForum && (
-            <div style={{ marginTop: 6, paddingTop: 6, borderTop: "1px solid #e4edd8" }}>
-              <button onClick={() => navigate("/moderator")} className="fm2-navitem fm2-navitem-mod" title="Forum Moderation">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-                Moderator Panel
-              </button>
-            </div>
-          )}
-        </div>
+    <nav className="fm2-sidebar" aria-label="Forum">
+      <div className="fm2-card fm2-navcard fm2-navcard--nav">
+        <div className="fm2-section-hd">Browse</div>
+        <div className="fm2-navgroup">{browse.map(row)}</div>
+
+        {isAuthenticated && (
+          <>
+            <div className="fm2-section-hd fm2-section-hd--next">Your activity</div>
+            <div className="fm2-navgroup">{mine.map(row)}</div>
+          </>
+        )}
+
+        {canModForum && (
+          <div className="fm2-navgroup fm2-navgroup--top">
+            <button onClick={() => navigate("/moderator")} className="fm2-navitem fm2-navitem-mod" title="Forum Moderation">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+              Moderator Panel
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="fm2-card" style={{ padding: "13px 11px" }}>
-        <button onClick={() => setTopicOpen((o) => !o)} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: "0 2px" }}>
-          <span className="fm2-section-hd" style={{ marginBottom: 0 }}>Filter by Topic</span>
-          <span style={{ transform: topicOpen ? "rotate(180deg)" : "none", transition: "transform .18s" }}>
-            <ScribbleIcon name="chevron-down" size={13} color="#8a9e82" />
+      <div className="fm2-card fm2-navcard fm2-navcard--topics">
+        <button className="fm2-topic-toggle" onClick={() => setTopicOpen((o) => !o)} aria-expanded={topicOpen}>
+          <span className="fm2-section-hd fm2-section-hd--inline">Filter by Topic</span>
+          <span className={`fm2-topic-caret${topicOpen ? " open" : ""}`}>
+            <ScribbleIcon name="chevron-down" size={13} />
           </span>
         </button>
         {topicOpen && (
-          <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 1, maxHeight: 240, overflowY: "auto" }}>
+          <div className="fm2-topic-list">
             {topics.map((t) => {
               const label = typeof t === "string" ? t : (t.label || t.name || t.topic);
               return <button key={label} onClick={() => selectTopic(label)} className={`fm2-navitem${activeTopic === label ? " active" : ""}`}>{label}</button>;
@@ -231,23 +247,20 @@ function LeftSidebar() {
           </div>
         )}
         {activeTopic && (
-          <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 7, background: "#fff8e8", border: "1px solid #ecd080", borderRadius: 8, padding: "7px 10px" }}>
-            <span style={{ font: "600 11px Poppins,sans-serif", color: "#7a4c00", flex: 1 }}>Filtering: <strong>#{activeTopic}</strong></span>
-            <button onClick={() => selectTopic("")} style={{ background: "none", border: "none", color: "#e07900", font: "800 12px Poppins,sans-serif", cursor: "pointer", flexShrink: 0, lineHeight: 1 }}>✕</button>
+          <div className="fm2-topic-active">
+            <span>Filtering: <strong>#{activeTopic}</strong></span>
+            <button onClick={() => selectTopic("")} aria-label={`Stop filtering by ${activeTopic}`}>✕</button>
           </div>
         )}
       </div>
 
-      <div className="fm2-card" style={{ padding: "13px 11px" }}>
+      <div className="fm2-card fm2-navcard fm2-navcard--rules">
         <div className="fm2-section-hd">Community Guidelines</div>
-        {RULES.map((r, i) => (
-          <div key={i} style={{ display: "flex", gap: 8, padding: "6px 0", borderBottom: i < RULES.length - 1 ? "1px solid #e4edd8" : "none" }}>
-            <span style={{ font: "800 10px Poppins,sans-serif", color: "#1b9c85", flexShrink: 0, marginTop: 2, width: 14 }}>{i + 1}.</span>
-            <span style={{ font: "400 12px/1.5 Poppins,sans-serif", color: "#4a5e3a" }}>{r}</span>
-          </div>
-        ))}
+        <ol className="fm2-rules">
+          {RULES.map((r, i) => <li key={i}>{r}</li>)}
+        </ol>
       </div>
-    </div>
+    </nav>
   );
 }
 

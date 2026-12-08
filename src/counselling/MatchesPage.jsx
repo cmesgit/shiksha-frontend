@@ -8,6 +8,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { getCounsellors, getMatches } from "../api/counselling";
 import { submitContactMessage } from "../api/contentApi";
 import CounsellingShell, { initialsOf, gradOf, matchPercent, EXPERIENCE_LABELS } from "./CounsellingShell";
@@ -107,6 +108,7 @@ function CounsellorAlertForm() {
 export default function MatchesPage() {
   const navigate = useNavigate();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { openAuth } = useAuthModal();
   const [rows, setRows] = useState(null);      // [{counselor, match_score?, reasons?}]
   const [mode, setMode] = useState("loading"); // matched | directory
   const [error, setError] = useState("");
@@ -155,7 +157,7 @@ export default function MatchesPage() {
           <button className="sc-btn" onClick={() =>
             isAuthenticated
               ? navigate("/counselling/profile")
-              : navigate("/login", { state: { from: "/counselling/profile" } })
+              : openAuth({ reason: "counselling", next: "/counselling/profile" })
           }>
             Get my matches →
           </button>

@@ -22,6 +22,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { getCounsellors } from "../api/counselling";
 import { getPublicConfig } from "../api/publicConfig";
 import { AUDIENCES } from "./wizardSteps";
@@ -56,6 +57,7 @@ const HOW_STEPS = [
 export default function LandingPage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
   // Only `live` is read now: the hero stats row the other three fed
   // (count / avgRating / totalSessions) is not on the board and is gone.
   const { live: counsellorsLive } = useCounsellorsLive();
@@ -93,7 +95,7 @@ export default function LandingPage() {
   const start = (audience) => {
     const to = "/counselling/profile" + (audience ? `?audience=${audience}` : "");
     if (isAuthenticated) navigate(to);
-    else navigate("/login", { state: { from: to } });
+    else openAuth({ reason: "counselling", next: to });
   };
 
   const howSteps = HOW_STEPS;

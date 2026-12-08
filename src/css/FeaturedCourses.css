@@ -21,72 +21,138 @@
  * ShikshaHome.css, per the convention Resources.jsx documents.
  */
 
-/* ===================== FEATURED COURSES (fc-*) ===================== */
-.fc-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:40px}
-.fc-tab{font-family:var(--font);font-weight:700;font-size:13px;letter-spacing:.03em;text-transform:uppercase;padding:9px 18px;border-radius:999px;border:none;background:var(--coral-soft);color:var(--coral);cursor:pointer;transition:background .2s,color .2s}
-.fc-tab[aria-selected="true"]{background:var(--coral);color:#fff;box-shadow:0 8px 18px rgba(15,157,107,.3)}
-.fc-tab:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.fc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.fc-card{background:#fff;border-radius:24px;overflow:hidden;border:1.5px solid var(--line);transition:transform .25s,box-shadow .25s;display:flex;flex-direction:column}
-.fc-card:hover{transform:translateY(-7px);box-shadow:0 26px 50px rgba(11,46,32,.13)}
-.fc-thumb{position:relative;height:170px;padding:16px;background-size:cover !important;background-position:center !important}
-/* Legibility scrim for cards that have a real CMS photo. Dark at the very top
-   and bottom so the white ribbon / heart / level chips stay readable, and
-   near-clear through the middle third where the subject of the photo is.
-   Deliberately NOT the card's own --grad: that is a full-strength brand tint
-   and re-applying it here is exactly what hid the artwork. Only z-index is
-   set on the children — several are position:absolute (.fc-lvl even hangs
-   below the thumb) and forcing position:relative would break their placement. */
+/* ===================== FEATURED COURSES (fc-*) =====================
+ * design_handoff_homepage_v5 §3.2 restyle: a horizontal rail of 276px
+ * tinted-header cards, replacing the old 3-column photo/gradient grid.
+ * Colours resolve through --sk-* (theme.css) per the handoff's §4 mapping,
+ * not this file's neighbours' --coral/--ink ShikshaHome.css tokens — this
+ * section's look is fully redone, not partially migrated.
+ *
+ * .fc-wrap is scoped to this section on purpose, instead of reusing the
+ * shared .wrap (ShikshaHome.css, 1180px/24px) that Courses.jsx and other
+ * non-homepage pages also render through. Widening .wrap itself would
+ * change those unrelated pages too. */
+.fc-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+/* Centred under the centred section heading (2026-12-08 review): flush right
+   they read as detached from the title they filter. */
+.fc-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:28px}
+.fc-tab{font-family:var(--font);font-weight:600;font-size:12.5px;height:40px;padding:0 18px;
+  display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--sk-line-2);
+  background:#fff;color:var(--sk-ink);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.fc-tab[aria-selected="true"]{background:var(--sk-green);border-color:var(--sk-green);color:#fff}
+.fc-tab:focus-visible{outline:3px solid var(--sk-green);outline-offset:2px}
+
+/* Swipeable, not scrollable-looking: the row still scrolls by touch, trackpad
+   or mouse wheel, but the native scrollbar (and its track/arrow buttons on
+   some platforms) is hidden, and mandatory snap + a right-edge fade read as
+   a deliberate card rail rather than an overflowed grid. */
+.fc-grid{display:flex;gap:16px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x mandatory;
+  scrollbar-width:none;-ms-overflow-style:none;perspective:1200px;
+  mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%)}
+.fc-grid::-webkit-scrollbar{display:none}
+/* Auto-scrolling marquee (FeaturedCourses.jsx): the card set is rendered
+   twice and the rail scrolls continuously, wrapping seamlessly. Snap is off
+   while it moves — mandatory snap would yank every sub-pixel step back to a
+   card edge — and both edges fade, since cards now enter from the right and
+   leave on the left. */
+.fc-grid.is-marquee{scroll-snap-type:none;
+  mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%)}
+.fc-clones{display:contents}
+/* Reveal-on-scroll never fires for a card clipped sideways by the rail, so
+   in a moving rail every card is shown outright — otherwise the cloned set
+   would scroll past as blank space. */
+.fc-grid.is-marquee .fc-card.rv{opacity:1}
+/* Ported from "Parallax Depth Cards" (codepen.io/andymerskin/pen/XNMWvQ):
+   JS (useTiltCard) only ever writes the --tilt-* custom properties on
+   mousemove/mouseleave; the rotation itself, its lag and its return-to-flat
+   are plain CSS, same as the pen split the math (JS) from the motion (CSS). */
+.fc-card{--tilt-x:0deg;--tilt-y:0deg;--tilt-px:0%;--tilt-py:0%;
+  flex:0 0 276px;scroll-snap-align:start;background:#fff;border:1px solid var(--sk-line-2);
+  border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+  transform-style:preserve-3d;will-change:transform;
+  transform:translateY(0) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:transform 1s cubic-bezier(.445,.05,.55,.95),box-shadow .3s ease}
+.fc-card:hover{box-shadow:var(--sk-sh)}
+.fc-card.is-tilting{transform:translateY(-4px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:transform .6s cubic-bezier(.23,1,.32,1),box-shadow .3s ease;
+  box-shadow:0 30px 50px -12px rgba(11,46,32,.28),0 0 0 1px var(--sk-line-2)}
+/* The ribbon/pill/title "pop" forward in the card's own 3D space as it
+   tilts — the flat-tint equivalent of the pen's parallaxed card-bg image. */
+.fc-card.is-tilting .fc-ribbon,
+.fc-card.is-tilting .fc-lvl{transform:translateZ(22px)}
+.fc-card.is-tilting .fc-thumb-title{transform:translateZ(14px)}
+.fc-ribbon,.fc-lvl{transition:transform .6s cubic-bezier(.23,1,.32,1)}
+.fc-thumb-title{transition:transform .6s cubic-bezier(.23,1,.32,1)}
+
+.fc-thumb{position:relative;height:120px;padding:16px 18px;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+  background-size:cover !important;background-position:center !important}
+/* Dormant on purpose (README §3.2 "Note"): home cards ship allowPhoto:false,
+   so this scrim/icon pair never renders today, but stays ready for a one-prop
+   flip back to photos later instead of a rebuild. */
 .fc-thumb--photo::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(11,46,32,.46) 0%,rgba(11,46,32,.10) 34%,rgba(11,46,32,.06) 62%,rgba(11,46,32,.44) 100%)}
 .fc-thumb--photo>*{z-index:1}
 .fc-thumb-ic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;backdrop-filter:blur(2px)}
 .fc-thumb-ic svg{width:30px;height:30px}
-.fc-ribbon{position:absolute;top:14px;left:14px;background:var(--gold);color:var(--ink);font-family:var(--font);font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
-.fc-lvl{position:absolute;bottom:-13px;left:18px;background:#fff;border:1.5px solid var(--line);color:var(--coral-dark);font-family:var(--font);font-size:10.5px;font-weight:700;padding:5px 13px;border-radius:999px;box-shadow:0 6px 14px rgba(11,46,32,.08)}
-.fc-body{padding:26px 20px 20px;display:flex;flex-direction:column;flex:1}
-.fc-body h3{font-family:var(--display);font-size:16.3px;font-weight:700;margin:0 0 10px;line-height:1.35}
-.fc-fact{display:flex;align-items:center;gap:7px;font-size:11.8px;color:var(--body)}
-.fc-fact svg{width:14px;height:14px;color:#8AA396}
-.fc-fact i{font-style:normal;color:#D4E2D8}
-/* Quiet text-button. Deliberately not a second filled CTA — "Enroll now"
-   below stays the card's only one. */
-.fc-syllabus{align-self:flex-start;margin-top:9px;padding:0;border:none;background:none;
-  font-family:var(--font);font-weight:700;font-size:11.5px;cursor:pointer;color:var(--coral);
-  display:inline-flex;align-items:center;gap:4px;transition:gap .2s,opacity .2s}
-.fc-syllabus:hover{gap:7px;opacity:.78;text-decoration:underline}
-.fc-syllabus svg{width:11px;height:11px}
-.fc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px}
-.fc-foot:has(.fc-explore:only-child){justify-content:center;padding-top:16px}
-.fc-tutor{display:flex;align-items:center;gap:9px;font-family:var(--font);font-size:12.2px;font-weight:600;color:var(--ink-2)}
-.fc-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--coral-dark);color:#fff;font-family:var(--display);font-weight:700;font-size:11.5px;border:2.5px solid #fff;flex-shrink:0}
-/* Mirrors .uc-price__mrp / .uc-price__discount in UnifiedCatalog.css so the
-   same course reads identically on both surfaces. The amber pair is already
-   this file's discount colouring — see .fc-price.soon just above. */
-.fc-priceblock{display:flex;flex-direction:column;gap:1px;align-items:flex-start}
-.fc-mrp{font-size:10.5px;color:var(--body);text-decoration:line-through}
-.fc-discount{font-size:9.5px;font-weight:700;color:#B45309;background:#FFF3DC;border-radius:999px;padding:1px 7px;margin-top:2px}
-.fc-price{font-family:var(--display);font-size:16.8px;font-weight:800;color:var(--coral)}
-.fc-price small{font-style:normal;font-size:10.5px;color:var(--body);font-weight:600}
-.fc-price.soon{font-family:var(--font);font-size:11.5px;font-weight:700;color:#B45309;background:#FFF3DC;padding:6px 12px;border-radius:999px}
-.fc-enroll{font-family:var(--font);font-weight:700;font-size:12.5px;padding:9px 16px;border-radius:999px;border:none;background:var(--coral);color:#fff;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .2s,transform .2s}
+/* The five cycling tints (README §3.2 / §4 — mint plus the four tokens added
+   in Phase 0), by position in the rail, not by course. */
+.fc-tint-mint{background:var(--sk-mint)}
+.fc-tint-cream{background:var(--sk-tint-cream)}
+.fc-tint-lavender{background:var(--sk-tint-lavender)}
+.fc-tint-pink{background:var(--sk-tint-pink)}
+.fc-tint-sky{background:var(--sk-tint-sky)}
+.fc-ribbon{position:relative;align-self:flex-start;background:var(--sk-gold);color:var(--sk-ink);
+  font-family:var(--font);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 11px;border-radius:999px}
+.fc-lvl{padding:4px 8px;background:#fff;border-radius:6px;font-family:var(--font);
+  font-size:11px;font-weight:600;color:var(--sk-ink)}
+.fc-thumb-title{margin:0;font-family:var(--display);font-size:24px;font-weight:700;
+  color:var(--sk-green-deep);line-height:1.2}
+
+.fc-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.fc-body h3{font-family:var(--display);font-size:16.3px;font-weight:700;margin:0;line-height:1.35}
+.fc-fact{font-family:var(--font);font-size:12.5px;color:var(--sk-body)}
+.fc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.fc-foot:has(.fc-explore:only-child){justify-content:center}
+/* A priced card stacks: the price on its own line, the button full width
+   under it. Side by side, MRP + price + "/month" + discount + button never
+   fit a ~250px card, so every piece wrapped onto two lines (2026-12-08
+   review). Cards without a price keep the single-row footer. */
+.fc-foot:has(.fc-priceblock){flex-direction:column;align-items:stretch;gap:12px}
+.fc-foot:has(.fc-priceblock) .fc-enroll{justify-content:center}
+.fc-tutor{display:flex;align-items:center;gap:9px;font-family:var(--font);font-size:12.2px;font-weight:600;color:var(--sk-ink-2)}
+.fc-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sk-green-dark);color:#fff;font-family:var(--display);font-weight:700;font-size:11.5px;border:2.5px solid #fff;flex-shrink:0}
+.fc-priceblock{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;white-space:nowrap}
+.fc-mrp{font-size:13px;color:var(--sk-body);text-decoration:line-through}
+.fc-discount{font-size:10.5px;font-weight:700;color:var(--sk-gold-deep);background:var(--sk-tint-cream);border-radius:999px;padding:2px 8px}
+.fc-price{font-family:var(--display);font-size:19px;font-weight:700;color:var(--sk-green)}
+.fc-price small{font-style:normal;font-size:12px;color:var(--sk-body);font-weight:500}
+.fc-price.soon{font-family:var(--font);font-size:12px;font-weight:700;color:var(--sk-gold-deep);background:var(--sk-tint-cream);padding:6px 12px;border-radius:999px}
+.fc-enroll{font-family:var(--font);font-weight:600;font-size:13px;height:38px;padding:0 16px;
+  border-radius:999px;border:none;background:var(--sk-green-dark);color:#fff;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .2s,transform .2s;
+  white-space:nowrap;flex:none}
 .fc-enroll svg{width:13px;height:13px}
-.fc-enroll:hover{background:var(--coral-dark);transform:translateY(-1px)}
-.fc-explore{font-family:var(--font);font-weight:700;font-size:13px;padding:11px 26px;border-radius:999px;border:none;background:var(--coral);color:#fff;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 8px 18px rgba(15,157,107,.28)}
-.fc-explore:hover{background:var(--coral-dark);transform:translateY(-2px);box-shadow:0 12px 24px rgba(15,157,107,.36)}
-.fc-explore:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-/* Responsive — these two rules lived inside the blob's shared media queries
-   (980px / 620px), which is exactly the kind of thing a careless extraction
-   drops on the floor. */
-@media (max-width: 980px) {
-  .fc-grid { grid-template-columns: repeat(2, 1fr); }
-}
+.fc-enroll:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
+.fc-explore{font-family:var(--font);font-weight:700;font-size:13px;padding:11px 26px;border-radius:999px;
+  border:none;background:var(--sk-green);color:#fff;cursor:pointer;
+  transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 8px 18px rgba(15,157,107,.28)}
+.fc-explore:hover{background:var(--sk-green-dark);transform:translateY(-2px);box-shadow:0 12px 24px rgba(15,157,107,.36)}
+.fc-explore:focus-visible{outline:3px solid var(--sk-green);outline-offset:2px}
 
 @media (max-width: 620px) {
-  .fc-grid { grid-template-columns: 1fr; }
+  .fc-card{flex-basis:248px}
+  .fc-thumb-title{font-size:21px}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc-card, .fc-tab, .fc-enroll, .fc-explore, .fc-syllabus { transition: none; }
-  .fc-card:hover { transform: none; }
+  .fc-card, .fc-tab, .fc-enroll, .fc-explore,
+  .fc-ribbon, .fc-lvl, .fc-thumb-title { transition: none; }
+  .fc-card, .fc-card.is-tilting { transform: none; }
+  .fc-card.is-tilting .fc-ribbon,
+  .fc-card.is-tilting .fc-lvl,
+  .fc-card.is-tilting .fc-thumb-title { transform: none; }
 }

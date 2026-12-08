@@ -250,7 +250,13 @@ function DemoVideoModal({ video, onClose }) {
   );
 }
 
-export default function DemoVideoButton() {
+/**
+ * `hideFab`: mount the event listener + modal (so the hero's inline demo
+ * link still works) without rendering the floating button itself — the
+ * homepage has its own inline entry point and doesn't need both
+ * (design_handoff_homepage_v5 §6.5).
+ */
+export default function DemoVideoButton({ hideFab = false }) {
   const [videos, setVideos] = useState([]);
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(null);
@@ -375,58 +381,60 @@ export default function DemoVideoButton() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="dvb">
-        <div
-          className="dvb-wrap"
-          ref={wrapRef}
-          {...(canHover
-            ? { onMouseEnter: () => setOpen(true), onMouseLeave: () => setOpen(false) }
-            : {})}
-        >
-          <button
-            type="button"
-            className="dvb-fab"
-            aria-haspopup="menu"
-            aria-expanded={open}
-            aria-label="Watch a demo"
-            /* Where hover already governs open/close, activating the button
-               only ever opens — so keyboard Enter works without a mouse user's
-               click undoing their own hover. Escape and mouseleave close. */
-            onClick={() => setOpen((v) => (canHover ? true : !v))}
+      {!hideFab && (
+        <div className="dvb">
+          <div
+            className="dvb-wrap"
+            ref={wrapRef}
+            {...(canHover
+              ? { onMouseEnter: () => setOpen(true), onMouseLeave: () => setOpen(false) }
+              : {})}
           >
-            <IcPlayRing />
-          </button>
+            <button
+              type="button"
+              className="dvb-fab"
+              aria-haspopup="menu"
+              aria-expanded={open}
+              aria-label="Watch a demo"
+              /* Where hover already governs open/close, activating the button
+                 only ever opens — so keyboard Enter works without a mouse user's
+                 click undoing their own hover. Escape and mouseleave close. */
+              onClick={() => setOpen((v) => (canHover ? true : !v))}
+            >
+              <IcPlayRing />
+            </button>
 
-          {open && (
-            <div className="dvb-panel" role="menu" aria-label="Watch a demo">
-              <p className="dvb-eyebrow">Watch a demo</p>
-              <p className="dvb-sub">Short walkthroughs, no account needed</p>
-              {videos.map((v) => {
-                const runtime = formatRuntime(v.duration_seconds);
-                return (
-                  <button
-                    key={v.key}
-                    type="button"
-                    role="menuitem"
-                    className="dvb-item"
-                    onClick={() => { setPlaying(v); setOpen(false); }}
-                  >
-                    <span className="dvb-chip"><IcPlay /></span>
-                    <span className="dvb-txt">
-                      <span className="dvb-title">{v.title}</span>
-                      {(runtime || v.blurb) && (
-                        <span className="dvb-meta">
-                          {[runtime, v.blurb].filter(Boolean).join(" · ")}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+            {open && (
+              <div className="dvb-panel" role="menu" aria-label="Watch a demo">
+                <p className="dvb-eyebrow">Watch a demo</p>
+                <p className="dvb-sub">Short walkthroughs, no account needed</p>
+                {videos.map((v) => {
+                  const runtime = formatRuntime(v.duration_seconds);
+                  return (
+                    <button
+                      key={v.key}
+                      type="button"
+                      role="menuitem"
+                      className="dvb-item"
+                      onClick={() => { setPlaying(v); setOpen(false); }}
+                    >
+                      <span className="dvb-chip"><IcPlay /></span>
+                      <span className="dvb-txt">
+                        <span className="dvb-title">{v.title}</span>
+                        {(runtime || v.blurb) && (
+                          <span className="dvb-meta">
+                            {[runtime, v.blurb].filter(Boolean).join(" · ")}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {playing && (
         <DemoVideoModal video={playing} onClose={() => setPlaying(null)} />

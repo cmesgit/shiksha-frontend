@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { Sparkles } from "lucide-react";
+import ScribbleIcon from "./icons/ScribbleIcon";
 import { useAuth } from "../contexts/AuthContext";
 import {
   getCoursePublic,
@@ -14,7 +14,7 @@ import { getMyEnrolledCourses } from "../api/coursesApi";
 import { useToast } from "../contexts/ToastContext";
 import { usePhoneGate, PhoneGateField } from "./PhoneGate";
 import { APP_URL } from "../config/urls";
-import "../css/Enroll.css";
+import "../css/EnrollModal.css";
 
 const QR_IMG = "/upi-qr-placeholder.png";
 
@@ -64,6 +64,10 @@ const EnrollModal = ({ courseId, onClose, onEnrolled }) => {
   // someone actually commits by clicking Enroll, then resume for them.
   const phoneGate = usePhoneGate();
   const [askingPhone, setAskingPhone] = useState(false);
+
+  // Stepped manual-UPI flow: 1 batch & details, 2 pay via UPI, 3 confirm payment.
+  const [step, setStep] = useState(1);
+  const [phoneInput, setPhoneInput] = useState("");
 
   const initialPath = useRef(location.pathname);
 
@@ -144,27 +148,33 @@ const EnrollModal = ({ courseId, onClose, onEnrolled }) => {
   const batchRequired = hasBatches && !selectedBatch;
 
   const batchPicker = hasBatches && (
-    <div className="em-batch-picker">
-      <p className="em-batch-picker__label">Choose your batch</p>
-      <div className="em-batch-options">
-        {course.batches.map((b) => (
-          <button
-            type="button"
-            key={b.id}
-            className={`em-batch-option${selectedBatch === b.id ? " is-selected" : ""}`}
-            disabled={b.is_full}
-            onClick={() => setSelectedBatch(b.id)}
-          >
-            <span className="em-batch-option__name">{b.name}</span>
-            {b.is_full ? (
-              <span className="em-batch-option__seats em-batch-option__seats--full">Full</span>
-            ) : b.capacity ? (
-              <span className="em-batch-option__seats">
-                {Math.max(b.capacity - b.seats_taken, 0)} seats left
+    <div className="emx-block">
+      <p className="emx-label">Choose your batch</p>
+      <div className="emx-batches">
+        {course.batches.map((b) => {
+          const left = b.capacity ? Math.max(b.capacity - b.seats_taken, 0) : null;
+          const sel = selectedBatch === b.id;
+          return (
+            <button
+              type="button"
+              key={b.id}
+              className={`emx-batch${sel ? " is-sel" : ""}`}
+              disabled={b.is_full}
+              aria-pressed={sel}
+              onClick={() => setSelectedBatch(b.id)}
+            >
+              <span className="emx-batch__top">
+                <span className="emx-batch__name">{b.name}</span>
+                <span className="emx-batch__dot" />
               </span>
-            ) : null}
-          </button>
-        ))}
+              {b.is_full ? (
+                <span className="emx-batch__seats is-full">Full</span>
+              ) : left !== null ? (
+                <span className={`emx-batch__seats${left <= 5 ? " is-low" : ""}`}>{left} seats left</span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -244,17 +254,33 @@ const EnrollModal = ({ courseId, onClose, onEnrolled }) => {
     if (e.target === e.currentTarget) onClose();
   };
 
-  const headerTitle = course
-    ? `Enroll in ${course.title}`
-    : "Course Enrollment";
+  const batchName =
+    (hasBatches && course.batches.find((b) => b.id === selectedBatch)?.name) || "—";
+  const total = formatRupees(course?.price);
+  const subjectCount = Array.isArray(course?.subjects) ? course.subjects.length : null;
+  const streamLine = [course?.board?.name || course?.board, course?.stream, subjectCount ? `${subjectCount} subjects` : null]
+    .filter((x) => typeof x === "string" && x)
+    .join(" · ");
 
+  const statusKind = (() => {
+    if (loadingCourse || payCfg === null || fetchError) return "other";
+    if (existingStatus === "APPROVED" || submitted || enrolledSub) return "status";
+    if (existingStatus === "PENDING" && !isFreeMode) return "status";
+    if (isRazorpay && !isFreeMode) return "status";
+    return "flow";
+  })();
+  const inFlow = statusKind === "flow";
+  const showStepper = inFlow && !isFreeMode;
+
+  const eyebrow = isFreeMode ? "Free access" : `Step ${step} of 3`;
+  const headerTitle = course ? `Enroll in ${course.title}` : "Course Enrollment";
   const headerSubtitle = loadingCourse
     ? "Fetching course details…"
     : fetchError
     ? "Something went wrong"
     : existingStatus === "APPROVED"
     ? "You are already enrolled in this course"
-    : existingStatus === "PENDING"
+    : existingStatus === "PENDING" && !isFreeMode
     ? "Your enrollment is being reviewed"
     : submitted
     ? "Your request has been received"
@@ -266,114 +292,108 @@ const EnrollModal = ({ courseId, onClose, onEnrolled }) => {
     ? "Secure online payment"
     : "Pay via UPI · Upload receipt · Get approved within 24 hrs";
 
-  const body = (() => {
+  const STEPS = ["Batch & details", "Pay via UPI", "Confirm payment"];
+
+  // Step 1 gating: batch first, then phone, then go.
+  const phoneOk = phoneGate.hasPhone || /^[6-9]\d{9}$/.test(phoneInput);
+  const step1Label = batchRequired
+    ? "Choose a batch to continue"
+    : !phoneGate.hasPhone && !phoneInput
+    ? "Add your phone number"
+    : "Continue to payment";
+  const step1Disabled = batchRequired || !phoneOk || phoneGate.saving;
+
+  const goStep2 = async () => {
+    if (!phoneGate.hasPhone) {
+      const ok = await phoneGate.save(phoneInput);
+      if (!ok) return;
+    }
+    setStep(2);
+  };
+
+  const renderStatus = ({ icon, tone = "success", title, children, actions }) => (
+    <div className="emx-done">
+      <span className={`emx-done__ring emx-done__ring--${tone}`}>
+        <span className="emx-done__core">{icon}</span>
+      </span>
+      <h3 className="emx-done__title">{title}</h3>
+      <div className="emx-done__msg">{children}</div>
+      <div className="emx-done__actions">{actions}</div>
+    </div>
+  );
+
+  const goDash = () => { window.location.href = APP_URL; };
+  const checkIcon = <ScribbleIcon name="check" size={22} />;
+  const closeBtn = (label = "Close") => (
+    <button type="button" className="emx-btn emx-btn--ghost" onClick={onClose}>{label}</button>
+  );
+
+  const mainArea = (() => {
     if (loadingCourse || payCfg === null) {
       return (
-        <div className="em-status">
+        <div className="emx-done">
           <div className="em-spinner" />
-          <p>Loading course details…</p>
+          <p className="emx-done__msg">Loading course details…</p>
         </div>
       );
     }
-
     if (fetchError) {
-      return (
-        <div className="em-status">
-          <div className="em-status__icon em-status__icon--error">✕</div>
-          <p className="em-status__msg">{fetchError}</p>
-          <button className="em-btn em-btn--outline" onClick={onClose}>Close</button>
-        </div>
-      );
+      return renderStatus({ tone: "error", icon: <span>✕</span>, title: "Something went wrong", children: fetchError, actions: closeBtn() });
     }
-
     if (existingStatus === "APPROVED") {
-      return (
-        <div className="em-status">
-          <div className="em-status__icon em-status__icon--success">✓</div>
-          <h3 className="em-status__heading">Already enrolled</h3>
-          <p className="em-status__msg">
-            You&apos;re already enrolled in <strong>{course.title}</strong>.
-            Head to your dashboard to start learning.
-          </p>
-          <button className="em-btn em-btn--primary" onClick={() => { window.location.href = APP_URL; }}>
-            Go to Dashboard
-          </button>
-        </div>
-      );
+      return renderStatus({
+        icon: checkIcon,
+        title: "Already enrolled",
+        children: <>You&apos;re already enrolled in <strong>{course.title}</strong>. Head to your dashboard to start learning.</>,
+        actions: (<><button type="button" className="emx-btn emx-btn--solid" onClick={goDash}>Go to Dashboard</button>{closeBtn()}</>),
+      });
     }
-
-    // A pending manual-UPI request only matters while we're collecting money.
     if (existingStatus === "PENDING" && !isFreeMode) {
-      return (
-        <div className="em-status">
-          <div className="em-status__icon em-status__icon--pending">⏳</div>
-          <h3 className="em-status__heading">Pending approval</h3>
-          <p className="em-status__msg">
-            Your enrollment request for <strong>{course.title}</strong> is under review.
-            Our team will verify your payment within 24 hours.
-          </p>
-          <button className="em-btn em-btn--outline" onClick={onClose}>Got it</button>
-        </div>
-      );
+      return renderStatus({
+        tone: "pending",
+        icon: <ScribbleIcon name="clock" size={22} />,
+        title: "Pending approval",
+        children: <>Your enrollment request for <strong>{course.title}</strong> is under review. Our team will verify your payment within 24 hours.</>,
+        actions: closeBtn("Got it"),
+      });
     }
-
     if (submitted) {
-      return (
-        <div className="em-status">
-          <div className="em-status__icon em-status__icon--success">✓</div>
-          <h3 className="em-status__heading">Request submitted!</h3>
-          <p className="em-status__msg">
-            We&apos;ve received your enrollment request for <strong>{course.title}</strong>.
-            Our team will approve your enrollment within 24 hours.
-            You&apos;ll get an email confirmation once approved.
-          </p>
-          <button className="em-btn em-btn--primary" onClick={() => { window.location.href = APP_URL; }}>
-            Go to Dashboard
-          </button>
-        </div>
-      );
+      return renderStatus({
+        icon: checkIcon,
+        title: "Request submitted!",
+        children: <>We&apos;ve received your enrollment request for <strong>{course.title}</strong>. Our team will approve your enrollment within 24 hours. You&apos;ll get an email confirmation once approved.</>,
+        actions: (<><button type="button" className="emx-btn emx-btn--solid" onClick={goDash}>Go to Dashboard</button>{closeBtn()}</>),
+      });
     }
-
-    // ── Free enroll succeeded ──
     if (enrolledSub) {
-      return (
-        <div className="em-status">
-          <div className="em-status__icon em-status__icon--success">🎉</div>
-          <h3 className="em-status__heading">You&apos;re enrolled!</h3>
-          <p className="em-status__msg">
-            You now have full access to <strong>{course.title}</strong>.
-            Jump into your dashboard to start learning.
-          </p>
-          <button className="em-btn em-btn--primary" onClick={() => { window.location.href = APP_URL; }}>
-            Start Learning
-          </button>
-        </div>
-      );
+      return renderStatus({
+        icon: checkIcon,
+        title: "You're enrolled!",
+        children: <>You now have full access to <strong>{course.title}</strong>. Jump into your dashboard to start learning.</>,
+        actions: (<><button type="button" className="emx-btn emx-btn--solid" onClick={goDash}>Start Learning</button>{closeBtn()}</>),
+      });
+    }
+    if (isRazorpay && !isFreeMode) {
+      return renderStatus({
+        tone: "pending",
+        icon: <span>₹</span>,
+        title: "Online payment coming soon",
+        children: <>Card / UPI gateway checkout for <strong>{course.title}</strong> isn&apos;t available yet. Please check back shortly.</>,
+        actions: closeBtn(),
+      });
     }
 
-    // ── FREE MODE — one-tap confirmation ──
+    // ── FREE MODE ──
     if (isFreeMode) {
       return (
-        <div className="em-status">
-          <div className="em-status__icon em-status__icon--success"><Sparkles size={28} strokeWidth={2.25} /></div>
-          <h3 className="em-status__heading">Get {course.title} for free</h3>
-          {[course.board, course.stream].filter(Boolean).length > 0 && (
-            <p className="em-status__msg" style={{ marginBottom: 4 }}>
-              {[course.board, course.stream].filter(Boolean).join(" · ")}
-            </p>
-          )}
-          <p className="em-status__msg">
-            Full access is free right now — no payment needed.
-            {course.price ? (
-              <>
-                {" "}
-                <span style={{ textDecoration: "line-through", opacity: 0.6 }}>
-                  {formatRupees(course.price)}
-                </span>{" "}
-                <strong>Free</strong>
-              </>
-            ) : null}
-          </p>
+        <>
+          <div className="emx-callout">
+            <span className="emx-callout__ico"><ScribbleIcon name="award" size={22} /></span>
+            <div>
+              <b>Full access is free right now</b>
+              <span>No payment needed.{course.price ? <> <s>{total}</s> <strong>Free</strong></> : null}</span>
+            </div>
+          </div>
           {batchPicker}
           {askingPhone && !phoneGate.hasPhone && (
             <PhoneGateField
@@ -383,232 +403,203 @@ const EnrollModal = ({ courseId, onClose, onEnrolled }) => {
               onSaved={handleFreeEnroll}
             />
           )}
-          <button
-            type="button"
-            className="em-btn em-btn--primary em-btn--submit"
-            onClick={
-              phoneGate.hasPhone ? handleFreeEnroll : () => setAskingPhone(true)
-            }
-            disabled={
-              enrolling || batchRequired || (askingPhone && !phoneGate.hasPhone)
-            }
-          >
-            {enrolling ? (
-              <><span className="em-btn-spinner" /> Enrolling…</>
-            ) : batchRequired ? (
-              "Choose a batch to continue"
-            ) : (
-              "Enroll free"
-            )}
-          </button>
-          {enrollError && (
-            <div className="em-alert em-alert--error" style={{ marginTop: 12 }}>
-              {enrollError}
+          {enrollError && <div className="emx-alert">{enrollError}</div>}
+          <div className="emx-actions emx-actions--end">
+            <button
+              type="button"
+              className="emx-btn emx-btn--solid"
+              onClick={phoneGate.hasPhone ? handleFreeEnroll : () => setAskingPhone(true)}
+              disabled={enrolling || batchRequired || (askingPhone && !phoneGate.hasPhone)}
+            >
+              {enrolling ? (<><span className="em-btn-spinner" /> Enrolling…</>)
+                : batchRequired ? "Choose a batch to continue" : "Enroll free"}
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    // ── MANUAL UPI ──
+    if (step === 1) {
+      return (
+        <>
+          {batchPicker}
+          {!phoneGate.hasPhone && (
+            <div className="emx-block">
+              <label className="emx-label" htmlFor="emx-phone">Phone number</label>
+              <p className="emx-hint">We need a phone number so we can reach you about this enrollment and your payment.</p>
+              <div className="emx-phone">
+                <span>+91</span>
+                <input
+                  id="emx-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  autoComplete="tel"
+                  placeholder="10-digit mobile number"
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, ""))}
+                />
+              </div>
+              {phoneGate.error && <p className="emx-error" role="alert">{phoneGate.error}</p>}
             </div>
           )}
-        </div>
-      );
-    }
-
-    // ── RAZORPAY — gateway not wired yet ──
-    if (isRazorpay) {
-      return (
-        <div className="em-status">
-          <div className="em-status__icon em-status__icon--pending">💳</div>
-          <h3 className="em-status__heading">Online payment coming soon</h3>
-          <p className="em-status__msg">
-            Card / UPI gateway checkout for <strong>{course.title}</strong> isn&apos;t
-            available yet. Please check back shortly.
-          </p>
-          <button className="em-btn em-btn--outline" onClick={onClose}>Close</button>
-        </div>
-      );
-    }
-
-    // ── MANUAL UPI — pay + upload receipt + admin approval ──
-    return (
-      <div className="em-grid">
-        {/* ── Left column ── */}
-        <div className="em-col">
-
-          {/* Course summary */}
-          <div className="em-card">
-            <p className="em-card__label">Course</p>
-            <p className="em-card__course-name">{course.title}</p>
-            {[course.board, course.stream].filter(Boolean).length > 0 && (
-              <p className="em-card__meta">
-                {[course.board, course.stream].filter(Boolean).join(" · ")}
-              </p>
-            )}
-            <p className="em-card__price">{formatRupees(course.price)}</p>
-            <span className="em-card__duration-badge">12-month subscription</span>
-            {batchPicker}
-          </div>
-
-          {/* QR */}
-          <div className="em-card em-card--qr">
-            <p className="em-card__label">Pay with UPI</p>
-            <div className="em-qr-wrap">
-              <img src={QR_IMG} alt="UPI QR code" className="em-qr" />
-            </div>
-            <p className="em-qr-hint">Scan with any UPI app · Then fill in the payment details →</p>
-          </div>
-
-          {/* Profile */}
-          <div className="em-card">
-            <p className="em-card__label">Your Details</p>
-            {!phoneGate.hasPhone && (
-              <PhoneGateField
-                gate={phoneGate}
-                why="We need a phone number so we can reach you about this enrollment and your payment."
-              />
-            )}
-            <ul className="em-profile">
-              <li><span>Name</span><strong>{fullName || "—"}</strong></li>
-              <li><span>Email</span><strong>{user?.email || "—"}</strong></li>
-              <li><span>Phone</span><strong>{phoneGate.phone || "—"}</strong></li>
-              <li><span>Class</span><strong>{[profile.current_class, profile.board].filter(Boolean).join(" · ") || "—"}</strong></li>
-              <li><span>School</span><strong>{profile.school_name || "—"}</strong></li>
-              <li>
-                <span>Guardian</span>
-                <strong>{profile.father_name || profile.mother_name || profile.guardian_name || "—"}</strong>
-              </li>
-            </ul>
-            <Link to="/form-fillup" className="em-edit-link" onClick={onClose}>
-              Edit profile →
-            </Link>
-          </div>
-        </div>
-
-        {/* ── Right column ── */}
-        <div className="em-col">
-          <form className="em-card em-card--form" onSubmit={handleSubmit}>
-            <p className="em-card__label">Payment Details</p>
-
-            <div className="em-form-grid">
-              <div className="em-field">
-                <label>Payment Method</label>
-                <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                  <option value="UPI">UPI</option>
-                  <option value="BANK">Bank Transfer</option>
-                </select>
-              </div>
-
-              <div className="em-field">
-                <label>Amount Paid (₹)</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="e.g. 1500"
-                  required
-                />
-              </div>
-
-              <div className="em-field em-field--full">
-                <label>UTR / Transaction ID</label>
-                <input
-                  type="text"
-                  value={utr}
-                  onChange={(e) => setUtr(e.target.value)}
-                  placeholder="e.g. 420123456789"
-                  required
-                />
-              </div>
-
-              <div className="em-field">
-                <label>Payment Date</label>
-                <input
-                  type="date"
-                  value={paymentDate}
-                  max={new Date().toISOString().split("T")[0]}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="em-field em-field--full">
-                <label>Payment Receipt (image)</label>
-                <div className="em-file-wrap">
-                  <label className="em-file-label">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setReceipt(e.target.files?.[0] || null)}
-                      required
-                    />
-                    <span className="em-file-btn">Choose file</span>
-                    <span className="em-file-name">{receipt ? receipt.name : "No file chosen"}</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="em-checks">
-              <label className="em-check">
-                <input
-                  type="checkbox"
-                  checked={agreePayment}
-                  onChange={(e) => setAgreePayment(e.target.checked)}
-                />
-                <span>I confirm the payment details above are correct.</span>
-              </label>
-              <label className="em-check">
-                <input
-                  type="checkbox"
-                  checked={agreeTerms}
-                  onChange={(e) => setAgreeTerms(e.target.checked)}
-                />
-                <span>
-                  I agree to the{" "}
-                  <Link to="/terms" target="_blank" className="em-inline-link">
-                    Terms &amp; Refund Policy
-                  </Link>.
-                </span>
-              </label>
-            </div>
-
-            {submitError && (
-              <div className="em-alert em-alert--error">{submitError}</div>
-            )}
-
-            <button type="submit" className="em-btn em-btn--primary em-btn--submit" disabled={!canSubmit}>
-              {submitting ? (
-                <><span className="em-btn-spinner" /> Submitting…</>
-              ) : batchRequired ? (
-                "Choose a batch above"
-              ) : (
-                "Submit for Approval"
-              )}
+          <div className="emx-actions emx-actions--end">
+            <button type="button" className="emx-btn emx-btn--solid" onClick={goStep2} disabled={step1Disabled}>
+              {phoneGate.saving ? "Saving…" : step1Label}
+              {!step1Disabled && <ScribbleIcon name="arrow-right" size={16} />}
             </button>
-          </form>
+          </div>
+        </>
+      );
+    }
+
+    if (step === 2) {
+      return (
+        <>
+          <div className="emx-pay">
+            <div className="emx-qr"><img src={QR_IMG} alt="UPI QR code" /></div>
+            <div className="emx-pay__side">
+              <div>
+                <p className="emx-eyebrow">Amount to pay</p>
+                <p className="emx-amount">{total}</p>
+              </div>
+              <ol className="emx-hints">
+                <li><b>1</b>Scan the QR with any UPI app</li>
+                <li><b>2</b>Pay the exact amount shown</li>
+                <li><b>3</b>Save the receipt screenshot and the UTR number</li>
+              </ol>
+            </div>
+          </div>
+          <div className="emx-actions">
+            <button type="button" className="emx-btn emx-btn--ghost" onClick={() => setStep(1)}>
+              <ScribbleIcon name="arrow-left" size={15} />Back
+            </button>
+            <button type="button" className="emx-btn emx-btn--solid" onClick={() => setStep(3)}>
+              I&apos;ve paid, continue <ScribbleIcon name="arrow-right" size={16} />
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    return (
+      <form className="emx-form" onSubmit={handleSubmit}>
+        <div className="emx-grid">
+          <label className="emx-field">
+            <span>Payment method</span>
+            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+              <option value="UPI">UPI</option>
+              <option value="BANK">Bank Transfer</option>
+            </select>
+          </label>
+          <label className="emx-field">
+            <span>Amount paid (₹)</span>
+            <input type="number" min="0" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+          </label>
+          <label className="emx-field emx-field--full">
+            <span>UTR / Transaction ID</span>
+            <input type="text" placeholder="e.g. 420123456789" value={utr} onChange={(e) => setUtr(e.target.value)} required />
+          </label>
+          <label className="emx-field">
+            <span>Payment date</span>
+            <input type="date" value={paymentDate} max={new Date().toISOString().split("T")[0]} onChange={(e) => setPaymentDate(e.target.value)} required />
+          </label>
+          <div className="emx-field emx-field--full">
+            <span>Payment receipt (image)</span>
+            <label className={`emx-drop${receipt ? " has-file" : ""}`}>
+              <input type="file" accept="image/*" onChange={(e) => setReceipt(e.target.files?.[0] || null)} required />
+              <span className="emx-drop__ico"><ScribbleIcon name="download" size={20} /></span>
+              <span className="emx-drop__t">
+                <b>{receipt ? receipt.name : "Choose a file"}</b>
+                <small>{receipt ? "Tap to change" : "Screenshot or photo of your payment receipt"}</small>
+              </span>
+            </label>
+          </div>
         </div>
-      </div>
+        <div className="emx-checks">
+          <label><input type="checkbox" checked={agreePayment} onChange={(e) => setAgreePayment(e.target.checked)} />I confirm the payment details above are correct.</label>
+          <label>
+            <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} />
+            <span>I agree to the <Link to="/terms" target="_blank" className="emx-link">Terms &amp; Refund Policy</Link>.</span>
+          </label>
+        </div>
+        {submitError && <div className="emx-alert">{submitError}</div>}
+        <div className="emx-actions">
+          <button type="button" className="emx-btn emx-btn--ghost" onClick={() => setStep(2)}>
+            <ScribbleIcon name="arrow-left" size={15} />Back
+          </button>
+          <button type="submit" className="emx-btn emx-btn--solid" disabled={!canSubmit}>
+            {submitting ? (<><span className="em-btn-spinner" /> Submitting…</>) : "Submit for approval"}
+          </button>
+        </div>
+      </form>
     );
   })();
 
+  const details = [
+    ["Name", fullName || "—"],
+    ["Email", user?.email || "—"],
+    ["Phone", phoneGate.phone || (phoneOk ? phoneInput : "") || "—"],
+    ["Class", [profile.current_class, profile.board].filter(Boolean).join(" · ") || "—"],
+  ];
+
   return createPortal(
-    <div className="em-overlay" onClick={handleOverlayClick}>
-      <div className="em-modal" role="dialog" aria-modal="true" aria-label="Course Enrollment">
-
-        {/* Dark-green header */}
-        <div className="em-header">
-          <div className="em-header__text">
-            <h2 className="em-header__title">{headerTitle}</h2>
-            <p className="em-header__subtitle">{headerSubtitle}</p>
+    <div className="emx-overlay" onClick={handleOverlayClick}>
+      <div className="emx-modal" role="dialog" aria-modal="true" aria-label="Course Enrollment">
+        <div className="emx-head">
+          <div className="emx-head__row">
+            <div className="emx-head__text">
+              {inFlow && <span className="emx-pillbadge"><i />{eyebrow}</span>}
+              <h2>{headerTitle}</h2>
+              <p>{headerSubtitle}</p>
+            </div>
+            <button type="button" className="emx-close" onClick={onClose} aria-label="Close enrollment dialog">×</button>
           </div>
-          <button className="em-header__close" onClick={onClose} aria-label="Close enrollment dialog">
-            &#x2715;
-          </button>
+          {showStepper && (
+            <ol className="emx-steps" aria-label="Enrollment steps">
+              {STEPS.map((label, i) => {
+                const n = i + 1;
+                const state = n < step ? "done" : n === step ? "cur" : "todo";
+                return (
+                  <li key={label}>
+                    <span className={`emx-steps__c is-${state}`}>{state === "done" ? "✓" : n}</span>
+                    <span className={`emx-steps__l${state === "cur" ? " is-cur" : ""}`}>{label}</span>
+                    {n < 3 && <span className={`emx-steps__line${n < step ? " is-done" : ""}`} />}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </div>
 
-        {/* Body */}
-        <div className="em-body">
-          {body}
+        <div className="emx-body">
+          <div className="emx-main">{mainArea}</div>
+          {inFlow && (
+            <aside className="emx-aside">
+              <div className="emx-aside__blk">
+                <span className="emx-eyebrow">Your order</span>
+                <b>{course.title}</b>
+                {streamLine && <small>{streamLine}</small>}
+              </div>
+              <div className="emx-sum">
+                <div><span>Plan</span><b>12-month subscription</b></div>
+                <div><span>Batch</span><b>{batchName}</b></div>
+                <div className="emx-sum__total"><span>Total</span><b>{isFreeMode ? "Free" : total}</b></div>
+              </div>
+              <div className="emx-aside__blk">
+                <span className="emx-eyebrow">Your details</span>
+                {details.map(([k, v]) => (
+                  <div className="emx-kv" key={k}><span>{k}</span><b>{v}</b></div>
+                ))}
+                <Link to="/form-fillup" className="emx-link" onClick={onClose}>Edit profile →</Link>
+              </div>
+              {!isFreeMode && (
+                <p className="emx-note"><ScribbleIcon name="clock" size={16} />Our team verifies UPI payments and approves enrollment within 24 hours.</p>
+              )}
+            </aside>
+          )}
         </div>
-
       </div>
     </div>,
     document.body

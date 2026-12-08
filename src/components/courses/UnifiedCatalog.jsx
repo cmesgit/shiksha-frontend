@@ -542,9 +542,13 @@ const UnifiedCatalog = ({
           </div>
         )}
 
-        {classesLoading ? (
+        {/* Skeletons only while there is nothing to show yet. On every later
+            switch the previous cards stay put, dimmed, until the new set
+            lands — swapping them for skeletons collapsed the page by ~1000px
+            for a frame and snapped everything below up and back down. */}
+        {classesLoading && visibleClasses.length === 0 ? (
           <SkeletonCards />
-        ) : visibleClasses.length === 0 ? (
+        ) : !classesLoading && visibleClasses.length === 0 ? (
           /* The copy used to be one sentence about filters for every case.
              When the reader had typed a search it was misleading twice
              over: it blamed filters they had not set, and it pointed at the
@@ -566,7 +570,7 @@ const UnifiedCatalog = ({
             <div><button type="button" className="uc-empty__btn" onClick={resetAll}>Clear all filters</button></div>
           </div>
         ) : (
-          <div className="uc-grid">
+          <div className={`uc-grid${classesLoading ? ' uc-grid--stale' : ''}`} aria-busy={classesLoading || undefined}>
             {visibleClasses.map((cls) => (
               <CourseCard
                 key={cls.id}

@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import {
   getOverview, getNotifications, markNotificationsRead,
   getReviewTarget, submitReview,
@@ -485,6 +486,7 @@ function HowItWorks({ needed, hideAfter }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function VerifyPage() {
   const nav = useNavigate();
+  const { openAuth } = useAuthModal();
   const { isAuthenticated } = useAuth();
   const [params, setParams] = useSearchParams();
   const [enabled, setEnabled] = useState(null);
@@ -527,7 +529,7 @@ export default function VerifyPage() {
       <div className="vf"><div className="exp-wrap vf-blank">
         <h3>Sign in to review</h3>
         <p>Reviewing is open to members who specialise in a subject.</p>
-        <button className="vf-cta" onClick={() => nav("/login?next=/explore/verify")}>Log in</button>
+        <button className="vf-cta" onClick={() => openAuth({ mode: "login", next: "/explore/verify" })}>Log in</button>
       </div></div>
     );
   }

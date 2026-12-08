@@ -12,6 +12,7 @@ import AuthLoader from "./components/AuthLoader.jsx";
 import { NotificationProvider } from "./contexts/NotificationContext";
 import { ToastProvider } from "./contexts/ToastContext";
 import TourMount from "./tour/TourMount.jsx";
+import { AuthModalProvider } from "./contexts/AuthModalContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -21,9 +22,11 @@ createRoot(document.getElementById("root")).render(
           <NotificationProvider>
             <LanguageProvider>
               <TourMount>
-                <AuthLoader>
-                  <App />
-                </AuthLoader>
+                <AuthModalProvider>
+                  <AuthLoader>
+                    <App />
+                  </AuthLoader>
+                </AuthModalProvider>
               </TourMount>
             </LanguageProvider>
           </NotificationProvider>
