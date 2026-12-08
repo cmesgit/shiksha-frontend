@@ -35,7 +35,7 @@ export default function SkillDevBand() {
               <h2 className="bc-title">Learn a skill from someone who does it</h2>
               <p className="bc-desc">
                 Find independent experts from across India for languages, music,
-                coding, trades and more — online, at their place, or at yours.
+                coding, trades and more — online, at their place, or home tutoring.
                 Browsing is free; book a 60-minute session at the teacher&rsquo;s
                 own price.
               </p>

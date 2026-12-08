@@ -45,7 +45,14 @@ import {
 import ScribbleIcon from "../components/icons/ScribbleIcon";
 import "../css/SkillDevelopment.css";
 
-const POPULAR = ["Guitar", "Spoken English", "Weaving", "Python"];
+/* The "Popular" chips used to be four hardcoded searches — Guitar, Spoken
+   English, Weaving, Python — and on both dev and prod every one of them
+   returned zero teachers, so the page's own suggestions were its dead ends.
+   They are now built from what the listed teachers actually teach (their
+   skills, then the categories that have experts), and the row hides itself
+   when there is nothing to suggest. */
+const POPULAR_MAX = 6;
+const titleCase = (t) => t.replace(/\b\p{L}/gu, (c) => c.toUpperCase());
 
 const FAQ = [
   {
@@ -54,7 +61,7 @@ const FAQ = [
   },
   {
     q: "Where do the lessons actually happen?",
-    a: "Online, at the teacher’s place, or with the teacher travelling to you. Every profile shows the modes that teacher offers, and you can filter the list by mode under “Where lessons happen”.",
+    a: "Online, at the teacher’s place, or as home tutoring, where the teacher comes to your home. Every profile shows the modes that teacher offers, and you can filter the list by mode under “Where lessons happen”.",
   },
   {
     q: "How much does a session cost?",
@@ -224,6 +231,9 @@ export default function SkillBrowsePage() {
   /* The expert whose intro clip is open, or null. Holds the whole object, not
      an id, so the overlay keeps playing if a refetch reorders the list. */
   const [introExpert, setIntroExpert] = useState(null);
+  /* An unfiltered look at who is listed, for the suggestion chips. Separate
+     from `teachers`, which is whatever the current filters return. */
+  const [roster, setRoster] = useState([]);
 
   useHeaderOffset(rootRef);
 
@@ -232,6 +242,9 @@ export default function SkillBrowsePage() {
     fetchMarketingBlocks().then(setMarketing);
     fetchDirectoryStats().then(setStats);
     fetchDirectoryLocations().then(setLocations);
+    api.get("/skill/teachers/", { params: { page_size: 50 } })
+      .then((r) => setRoster(Array.isArray(r.data) ? r.data : r.data.results || []))
+      .catch(() => {});
   }, []);
 
   // Debounced so typing in the hero search does not fire a request per key.
@@ -291,8 +304,13 @@ export default function SkillBrowsePage() {
     });
   }, []);
 
-  const pickPopular = useCallback((term) => { changeSearch(term); gotoDirectory(); },
-    [changeSearch, gotoDirectory]);
+  /* A suggestion is either a skill (a search) or a category (the category
+     filter) — whichever actually finds the teachers it names. */
+  const pickPopular = useCallback((item) => {
+    if (item.cat) { setPage(1); setSearch(""); setFilters((f) => ({ ...f, cat: item.cat })); }
+    else changeSearch(item.label);
+    gotoDirectory();
+  }, [changeSearch, gotoDirectory]);
 
   /* What the category rail offers to filter by.
    *
@@ -314,6 +332,24 @@ export default function SkillBrowsePage() {
     ),
     [categories, filters.cat]
   );
+
+  const popular = useMemo(() => {
+    const seen = new Map();
+    roster.forEach((t) => (t.skills || []).forEach((raw) => {
+      const label = String(raw || "").trim();
+      const k = label.toLowerCase();
+      if (!label) return;
+      const cur = seen.get(k) || { label: titleCase(label), n: 0 };
+      cur.n += 1;
+      seen.set(k, cur);
+    }));
+    const skills = [...seen.values()].sort((a, b) => b.n - a.n);
+    const cats = categories
+      .filter((c) => (c.expert_count ?? 0) > 0 && !seen.has(String(c.label).toLowerCase()))
+      .sort((a, b) => (b.expert_count ?? 0) - (a.expert_count ?? 0))
+      .map((c) => ({ label: titleCase(String(c.label)), cat: c.slug || c.id }));
+    return [...skills, ...cats].slice(0, POPULAR_MAX);
+  }, [roster, categories]);
 
   /** Removable chips above the results — one per non-default filter. */
   const chips = useMemo(() => {
@@ -338,10 +374,17 @@ export default function SkillBrowsePage() {
      fallback only. See seed_skill_v2_copy in shiksha-backend. */
   const hero        = marketing.browse_hero;
   const heroLabel   = hero?.subheading  || "Skill Development";
-  const heroSub     = hero?.body        || "Verified experts from across India — online, at their place, or travelling to you. Browsing is free and needs no account.";
+  const heroSub     = hero?.body        || "Verified experts from across India — online, at their place, or home tutoring. Browsing is free and needs no account.";
   const heroStat    = hero?.stat_label  || "listed across India";
   const teachBanner = marketing.teach_banner;
   const activeCount = activeFilterCount(filters);
+  /* Was a fixed "music to industrial trades" — on a directory whose only
+     category is "general" that described a catalogue that isn't there. */
+  const categorySummary = browsableCategories
+    .filter((c) => (c.expert_count ?? 0) > 0)
+    .slice(0, 3)
+    .map((c) => titleCase(String(c.label)))
+    .join(", ");
 
   return (
     <>
@@ -354,16 +397,16 @@ export default function SkillBrowsePage() {
       <main className="skills-page" ref={rootRef}>
 
         {/* ============================== 1 · HERO ============================== */}
-        <section className="sk-hero" aria-labelledby="sk-hero-title">
+        {/* The illustration column and its three floating chips are gone: the
+            chips repeated the feature strip right below, and the photo now
+            sits behind the copy at low opacity — the same treatment as the
+            /courses and Resources heroes. */}
+        <section className="sk-hero has-photo" aria-labelledby="sk-hero-title">
+          <div className="sk-hphoto" aria-hidden="true">
+            <img src={skillHeroPhoto} alt="" decoding="async" />
+          </div>
           <div className="sk-deco" aria-hidden="true">
             <span className="sk-dots sk-a" />
-            <span className="sk-dots sk-b" />
-            <span className="sk-ring" />
-            <span className="sk-squiggle">
-              <svg viewBox="0 0 100 28" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-                <path d="M3 14 Q9 0 15.5 14 Q22 28 28.5 14 Q35 0 41.5 14 Q48 28 54.5 14 Q61 0 67.5 14 Q74 28 80.5 14 Q87 0 93.5 14" />
-              </svg>
-            </span>
           </div>
 
           <div className="sk-wrap sk-hero__grid">
@@ -388,42 +431,16 @@ export default function SkillBrowsePage() {
                 <button className="sk-btn sk-btn--solid" type="button" onClick={gotoDirectory}>Search</button>
               </div>
 
-              <div className="sk-popular">
-                <span>Popular:</span>
-                {POPULAR.map((p) => (
-                  <button className="sk-chip" type="button" key={p} onClick={() => pickPopular(p)}>{p}</button>
-                ))}
-              </div>
+              {popular.length > 0 && (
+                <div className="sk-popular">
+                  <span>Teaching now:</span>
+                  {popular.map((p) => (
+                    <button className="sk-chip" type="button" key={p.label} onClick={() => pickPopular(p)}>{p.label}</button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="sk-vis sk-rv sk-d2">
-              <div className="sk-disc">
-                <figure className="sk-art">
-                  <img src={skillHeroPhoto} alt="An empty classroom, ready for the next lesson" />
-                </figure>
-              </div>
-
-              <span className="sk-fchip sk-a">
-                <span className="sk-fi" style={{ background: "var(--sk-emerald)" }}>
-                  <ScribbleIcon name="location" />
-                </span>
-                <span><b>Across India</b><span>online or in person</span></span>
-              </span>
-              <span className="sk-fchip sk-b">
-                <span className="sk-fi" style={{ background: "var(--sk-gold)" }}>
-                  <ScribbleIcon name="clock" />
-                </span>
-                <span><b>60-min sessions</b><span>book a free slot</span></span>
-              </span>
-              <span className="sk-fchip sk-c">
-                <span className="sk-fi" style={{ background: "var(--sk-violet)" }}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 3 4 6.5v5c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5v-5z" /><path d="m9 12 2.2 2.2L15.5 10" />
-                  </svg>
-                </span>
-                <span><b>Verified experts</b><span>no account to browse</span></span>
-              </span>
-            </div>
           </div>
         </section>
 
@@ -442,7 +459,7 @@ export default function SkillBrowsePage() {
               <span className="sk-sf__ic" style={{ "--sk-c": "var(--sk-violet)" }}>
                 <ScribbleIcon name="globe" />
               </span>
-              <span><b>Three ways to learn</b><span>online, their place or yours</span></span>
+              <span><b>Three ways to learn</b><span>online, their place or home tutoring</span></span>
             </div>
             <div className="sk-sf">
               <span className="sk-sf__ic" style={{ "--sk-c": "var(--sk-blue)" }}>
@@ -485,14 +502,14 @@ export default function SkillBrowsePage() {
                     <ScribbleIcon name="dashboard" />
                   </span>
                   <b>{stats.categories} {stats.categories === 1 ? "category" : "categories"}</b>
-                  <span>music to industrial trades</span>
+                  <span>{categorySummary || "to choose from"}</span>
                 </div>
                 <div className="sk-gcard sk-rv sk-d2" style={{ "--sk-t": "#F1EEFE", "--sk-c": "#5A3BD8" }}>
                   <span className="sk-gcard__ic">
                     <ScribbleIcon name="home" />
                   </span>
-                  <b>{stats.offline} teach offline</b>
-                  <span>at their place or yours</span>
+                  <b>{stats.offline} teach in person</b>
+                  <span>at their place or home tutoring</span>
                 </div>
                 {/* price_p25/p75 are null when nobody has a price set. */}
                 {stats.price_p25 != null && (
@@ -502,7 +519,7 @@ export default function SkillBrowsePage() {
                         <path d="M6 4h9a4 4 0 0 1 0 8H6M6 8h12M6 12h12M13 12l6 8" />
                       </svg>
                     </span>
-                    <b>₹{stats.price_p25} – ₹{stats.price_p75}</b>
+                    <b>{stats.price_p25 === stats.price_p75 ? `₹${stats.price_p25}` : `₹${stats.price_p25} – ₹${stats.price_p75}`}</b>
                     <span>typical session price</span>
                   </div>
                 )}
@@ -571,7 +588,7 @@ export default function SkillBrowsePage() {
                   </div>
                 )}
 
-                {loading ? (
+                {loading && teachers.length === 0 ? (
                   <div className="sk-list">
                     {[0, 1, 2].map((i) => <div className="sk-tcard sk-skel" key={i} aria-hidden="true" />)}
                     <p className="sk-sr" role="status">Loading teachers…</p>
@@ -584,17 +601,40 @@ export default function SkillBrowsePage() {
                       Try again
                     </button>
                   </div>
-                ) : teachers.length === 0 ? (
+                ) : !loading && teachers.length === 0 ? (
                   <div className="sk-empty sk-show">
-                    <b>No teachers match these filters</b>
-                    <p>Try widening the price range, choosing any mode, or clearing a language.</p>
-                    <button className="sk-btn sk-btn--ghost" type="button" onClick={clearAll}>
-                      Clear all filters
-                    </button>
+                    {search.trim() ? (
+                      <>
+                        <b>No one teaches “{search.trim()}” here yet</b>
+                        <p>
+                          {popular.length > 0
+                            ? "Here’s what teachers on ShikshaCom do offer right now:"
+                            : "Try a broader word, or see everyone who is listed."}
+                        </p>
+                        {popular.length > 0 && (
+                          <div className="sk-chips sk-empty__chips">
+                            {popular.map((p) => (
+                              <button className="sk-chip" type="button" key={p.label} onClick={() => pickPopular(p)}>{p.label}</button>
+                            ))}
+                          </div>
+                        )}
+                        <button className="sk-btn sk-btn--solid" type="button" onClick={clearAll}>
+                          See all teachers <ScribbleIcon name="arrow-right" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <b>No teachers match these filters</b>
+                        <p>Try widening the price range, choosing any mode, or clearing a language.</p>
+                        <button className="sk-btn sk-btn--ghost" type="button" onClick={clearAll}>
+                          Clear all filters
+                        </button>
+                      </>
+                    )}
                   </div>
                 ) : (
                   <>
-                    <div className="sk-list" id="sk-list">
+                    <div className={`sk-list${loading ? " sk-list--stale" : ""}`} id="sk-list" aria-busy={loading || undefined}>
                       {teachers.map((t) => (
                         <TeacherCard key={t.id} expert={t} onPlayIntro={setIntroExpert} />
                       ))}
@@ -615,17 +655,19 @@ export default function SkillBrowsePage() {
                   </>
                 )}
 
-                <div className="sk-more sk-rv">
-                  <div>
-                    <b>Looking for something else?</b>
-                    <p>Jump straight to one of the skills people search for most.</p>
+                {popular.length > 0 && !(search.trim() && !loading && teachers.length === 0) && (
+                  <div className="sk-more sk-rv">
+                    <div>
+                      <b>Looking for something else?</b>
+                      <p>Jump straight to a skill our teachers offer.</p>
+                    </div>
+                    <div className="sk-chips">
+                      {popular.map((p) => (
+                        <button className="sk-chip" type="button" key={p.label} onClick={() => pickPopular(p)}>{p.label}</button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="sk-chips">
-                    {POPULAR.map((p) => (
-                      <button className="sk-chip" type="button" key={p} onClick={() => pickPopular(p)}>{p}</button>
-                    ))}
-                  </div>
-                </div>
+                )}
               </div>
 
             </div>
@@ -722,7 +764,7 @@ export default function SkillBrowsePage() {
                 <div className="sk-promo__list">
                   {[
                     ["List the skills you teach", "Music, trades, languages, computing — anything you know well."],
-                    ["Choose how you teach", "Online, at your place, or travelling to the learner."],
+                    ["Choose how you teach", "Online, at your place, or home tutoring."],
                     ["Set your price and slots", "You decide the session price and the hours you open up."],
                   ].map(([title, body]) => (
                     <div className="sk-pl" key={title}>

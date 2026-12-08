@@ -186,6 +186,7 @@ const ForumDashboardPage = lazy(() => import("../forum/pages/DashboardPage"));
 const scrollOffsets = new Map();
 let liveKey = null;
 let liveY = 0;
+let livePath = null;
 
 function ScrollToTop() {
   const { pathname, hash, key } = useLocation();
@@ -234,6 +235,18 @@ function ScrollToTop() {
      moment the visitor scrolls themselves — their scroll outranks ours. */
   useEffect(() => {
     if (hash) return undefined;
+
+    /* A filter, sort or search box that mirrors itself into the query string
+       (`setSearchParams(..., { replace: true })` on /skill/browse, /courses,
+       the forum…) REPLACES the entry, which still mints a new key. Treating
+       that as a page change snapped the visitor to the top on every filter
+       click. Same path + REPLACE is the same page being edited in place:
+       carry the offset over to the new key and leave the scroll alone. */
+    if (navigationType === "REPLACE" && livePath === pathname && liveKey !== null) {
+      liveKey = key;
+      return undefined;
+    }
+    livePath = pathname;
 
     // Leaving an entry: bank its offset before we move the marker.
     if (liveKey !== null && liveKey !== key) scrollOffsets.set(liveKey, liveY);

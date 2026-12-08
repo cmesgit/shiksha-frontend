@@ -97,7 +97,18 @@
 .uc-applied__clear:hover { color: var(--sk-red); }
 
 /* ===== card grid ===== */
-.uc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.uc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; transition: opacity .25s ease; }
+/* A filter/board switch keeps the old cards while the new ones load, then
+   only the cards that are actually new (fresh React keys) ease in. */
+.uc-grid--stale { opacity: .45; pointer-events: none; }
+.uc-grid > * { animation: ucCardIn .42s cubic-bezier(.2,.7,.2,1) both; }
+.uc-grid > *:nth-child(2) { animation-delay: .04s; }
+.uc-grid > *:nth-child(3) { animation-delay: .08s; }
+.uc-grid > *:nth-child(4) { animation-delay: .12s; }
+.uc-grid > *:nth-child(5) { animation-delay: .16s; }
+.uc-grid > *:nth-child(n+6) { animation-delay: .2s; }
+@keyframes ucCardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .uc-grid > * { animation: none; } .uc-grid { transition: none; } }
 .uc-gridcard {
   background: #fff; border-radius: 22px; overflow: hidden; border: 1.5px solid var(--sk-line);
   transition: transform .25s, box-shadow .25s; display: flex; flex-direction: column; cursor: pointer;

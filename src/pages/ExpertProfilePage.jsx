@@ -40,7 +40,7 @@ import "./ExpertProfilePage.css";
 
 const rupees = (p) => p === 0 ? "Free" : `₹${Math.round(p / 100)}`;
 const initials = (n) => (n || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
-const MODE_TEXT = { online: "Online only", home: "At the teacher's place", travel: "Travels to the learner" };
+const MODE_TEXT = { online: "Online only", home: "At the teacher's place", travel: "Home tutoring" };
 
 
 /* ── Inline message composer ─────────────────────────────────────────── */
