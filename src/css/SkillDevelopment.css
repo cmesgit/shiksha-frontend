@@ -857,23 +857,49 @@
 .skills-page .sk-peek{display:none}
 
 @media (hover:hover){
-  /* The peek floats below the card over whatever is next, so showing it
-     never changes any card's size. */
-  .skills-page .sk-tcard--peek .sk-peek{display:block;position:absolute;left:12px;right:12px;top:calc(100% - 10px);
-    z-index:5;background:#fff;border:1px solid var(--sk-line);border-radius:16px;padding:14px 16px;
-    box-shadow:0 24px 48px rgba(11,46,32,.16);opacity:0;transform:translateY(-6px);pointer-events:none;
-    transition:opacity .22s ease,transform .22s cubic-bezier(.2,.7,.2,1)}
-  .skills-page .sk-tcard--peek:hover,.skills-page .sk-tcard--peek:focus-within{z-index:6}
-  .skills-page .sk-tcard--peek:hover .sk-peek,.skills-page .sk-tcard--peek:focus-within .sk-peek{
-    opacity:1;transform:none;transition-delay:.15s}
+  /* The peek covers the card's OWN details column (name, skills, tags) and
+     nothing else: it never spills onto a neighbouring card, and the price and
+     buttons stay visible and clickable. It is driven by :hover alone — no
+     :focus-within, no tabindex — because a click used to focus the card and
+     keep the panel open until the next click somewhere else. */
+  .skills-page .sk-tcard--peek .sk-peek{display:flex;flex-direction:column;position:absolute;inset:-6px -8px;
+    z-index:3;overflow:hidden;background:#fff;border:1px solid var(--sk-line);border-radius:14px;
+    padding:12px 14px;box-shadow:0 14px 30px rgba(11,46,32,.10);
+    opacity:0;visibility:hidden;transform:translateY(4px);pointer-events:none;
+    transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+  .skills-page .sk-tcard--peek:has(> :nth-child(-n+2):hover) .sk-peek{
+    opacity:1;visibility:visible;transform:none;
+    transition:opacity .2s ease .18s,transform .2s cubic-bezier(.2,.7,.2,1) .18s,visibility 0s linear .18s}
+  .skills-page .sk-peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;
+    background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
 }
 @media (hover:none){
   .skills-page .sk-tbio{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     flex:1 1 100%;margin:0;font-size:13px;line-height:1.55;color:var(--sk-body)}
 }
-.skills-page .sk-peek__bio{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--sk-ink-2);
-  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.skills-page .sk-peek__name{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--sk-ink)}
+.skills-page .sk-peek__bio{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--sk-ink-2);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .skills-page .sk-peek ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .skills-page .sk-peek li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sk-body)}
 .skills-page .sk-peek li svg{width:14px;height:14px;color:var(--sk-emerald);flex:none}
 .skills-page .sk-peek__dot{width:7px;height:7px;border-radius:50%;background:var(--sk-emerald);flex:none;margin:0 3px}
+
+/* Long lists. The API pages by 20, and "Show more" (now also automatic as the
+   end of the list scrolls into view) appends, so a deep scroll can hold
+   hundreds of cards. content-visibility lets the browser skip layout and paint
+   for every card that is off screen; contain-intrinsic-size keeps the
+   scrollbar steady by remembering each card's last real height. */
+.skills-page .sk-list > .sk-tcard{content-visibility:auto;contain-intrinsic-size:auto 470px}
+.skills-page .sk-loadmore{flex-direction:column;align-items:center;gap:10px}
+.skills-page .sk-loadmore__note{margin:0;font-size:13px;color:var(--sk-body)}
+.skills-page .sk-loadmore__bar{width:180px;height:4px;border-radius:99px;background:var(--sk-line);overflow:hidden}
+.skills-page .sk-loadmore__bar i{display:block;height:100%;border-radius:inherit;background:var(--sk-emerald);
+  transition:width .4s ease}
+.skills-page .sk-totop{position:fixed;right:22px;bottom:22px;z-index:40;display:inline-flex;align-items:center;gap:8px;
+  padding:11px 16px;border:1px solid var(--sk-line);border-radius:99px;background:#fff;color:var(--sk-ink);
+  font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;box-shadow:var(--sk-sh-lg);
+  transition:opacity .2s ease,transform .2s ease}
+.skills-page .sk-totop[data-hidden]{opacity:0;transform:translateY(10px);pointer-events:none}
+.skills-page .sk-totop svg{width:15px;height:15px;transform:rotate(-90deg)}
+@media (prefers-reduced-motion: reduce){.skills-page .sk-totop{transition:none}}

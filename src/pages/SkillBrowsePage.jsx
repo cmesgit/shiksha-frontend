@@ -126,7 +126,10 @@ function useRevealOnScroll(rootRef, deps) {
     root.classList.add("sk-js");
 
     const reveal = (el) => el.setAttribute("data-rv", "in");
-    const items = Array.from(root.querySelectorAll(".sk-rv"));
+    /* Only nodes still hidden: after many "Show more" pages the list can hold
+       hundreds of cards, and re-observing every revealed one on each page
+       is wasted work. */
+    const items = Array.from(root.querySelectorAll(".sk-rv:not([data-rv])"));
     if (!("IntersectionObserver" in window)) {
       items.forEach(reveal);
       return undefined;
@@ -256,7 +259,14 @@ export default function SkillBrowsePage() {
       api.get("/skill/teachers/", { params: { ...toParams(filters, search, sort), page } })
         .then((r) => {
           const rows = Array.isArray(r.data) ? r.data : r.data.results || [];
-          setTeachers((prev) => (first ? rows : [...prev, ...rows]));
+          /* A teacher can shift between pages when the ranking changes
+             under a long scroll (a new review, a slot filling); drop the
+             repeat rather than render one card twice under one React key. */
+          setTeachers((prev) => {
+            if (first) return rows;
+            const seen = new Set(prev.map((t) => t.id));
+            return [...prev, ...rows.filter((t) => !seen.has(t.id))];
+          });
           setCount(Array.isArray(r.data) ? rows.length : r.data.count ?? rows.length);
           setHasNext(Boolean(!Array.isArray(r.data) && r.data.next));
         })
@@ -286,6 +296,39 @@ export default function SkillBrowsePage() {
     [teachers, categories, stats, marketing, locations, loading, error, openFaq]
   );
   useRevealOnScroll(rootRef, revealKey);
+
+  /* Load the next page on its own as the end of the list nears, so a long
+     directory reads as one list. The button stays as the fallback (and for
+     keyboard users); the sentinel is the button's wrapper. */
+  const moreRef = useRef(null);
+  const canAutoLoad = hasNext && !loading && !paging && !error;
+  useEffect(() => {
+    const el = moreRef.current;
+    if (!el || !canAutoLoad || !("IntersectionObserver" in window)) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => { if (entries.some((x) => x.isIntersecting)) setPage((n) => n + 1); },
+      { rootMargin: "0px 0px 600px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canAutoLoad, teachers.length]);
+
+  /* "Back to top" once the reader is a few screens into the list. */
+  const [deep, setDeep] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setDeep(window.scrollY > window.innerHeight * 2.5));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
+  const toTop = useCallback(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }, []);
 
   /* Every one of these narrows or reorders the result set, so page 1 is the
      only sane landing spot — page 5 of the old query is very likely past the
@@ -640,16 +683,24 @@ export default function SkillBrowsePage() {
                       ))}
                     </div>
 
-                    {hasNext && (
-                      <div className="sk-loadmore">
-                        <button
-                          className="sk-btn sk-btn--ghost"
-                          type="button"
-                          disabled={paging}
-                          onClick={() => setPage((n) => n + 1)}
-                        >
-                          {paging ? "Loading…" : "Show more teachers"}
-                        </button>
+                    {teachers.length > 0 && count > teachers.length && (
+                      <div className="sk-loadmore" ref={moreRef}>
+                        <p className="sk-loadmore__note" aria-live="polite">
+                          Showing {teachers.length.toLocaleString("en-IN")} of {count.toLocaleString("en-IN")} teachers
+                        </p>
+                        <span className="sk-loadmore__bar" aria-hidden="true">
+                          <i style={{ width: `${Math.min(100, (teachers.length / count) * 100)}%` }} />
+                        </span>
+                        {hasNext && (
+                          <button
+                            className="sk-btn sk-btn--ghost"
+                            type="button"
+                            disabled={paging}
+                            onClick={() => setPage((n) => n + 1)}
+                          >
+                            {paging ? "Loading…" : "Show more teachers"}
+                          </button>
+                        )}
                       </div>
                     )}
                   </>
@@ -780,6 +831,17 @@ export default function SkillBrowsePage() {
           </div>
         </section>
 
+        <button
+          type="button"
+          className="sk-totop"
+          onClick={toTop}
+          data-hidden={deep ? undefined : ""}
+          tabIndex={deep ? undefined : -1}
+          aria-hidden={deep ? undefined : true}
+        >
+          <ScribbleIcon name="arrow-right" />
+          Back to top
+        </button>
       </main>
 
       {introExpert && (
