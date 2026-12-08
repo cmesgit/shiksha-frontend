@@ -8,8 +8,8 @@ import { getTopics } from "../api/forum";
 import Navbar from "../components/Navbar";
 import TourHeaderButton from "../tour/TourHeaderButton";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
-import { HeroDeco, HeroVisual } from "../components/hero/HeroLook";
-import { ForumArt } from "../components/hero/HeroArt";
+import { HeroDeco, HeroPhoto } from "../components/hero/HeroLook";
+import heroPhoto from "../assets/hero/hero-forum.webp";
 import "./forum.css";
 import "./forum-refresh.css";
 
@@ -49,7 +49,8 @@ function PageHeader() {
   const openAsk = (mode) => { if (!requireAuth()) navigate(`/forum/ask${mode ? `?mode=${mode}` : ""}`); };
 
   return (
-    <header className={`fh-hero${isHome ? "" : " compact"}`}>
+    <header className={`fh-hero has-photo${isHome ? "" : " compact"}`}>
+      <HeroPhoto src={heroPhoto} />
       {/* Decorative shapes borrowed from the homepage hero (dots, dashed ring,
           gold squiggle). Purely visual. */}
       <HeroDeco />
@@ -138,12 +139,6 @@ function PageHeader() {
             </div>
           )}
         </div>
-
-        {/* Right-hand visual, same blob + floating cards idea as the homepage
-            hero, kept abstract (skeleton lines, no fake questions). */}
-        {isHome && (
-          <HeroVisual art={<ForumArt />} />
-        )}
       </div>
     </header>
   );

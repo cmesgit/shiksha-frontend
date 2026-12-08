@@ -38,8 +38,8 @@ import {
   formatSiteDate, formatSiteDateTime, siteMonthKey, toDateTimeAttr,
 } from "../utils/siteDate";
 import ScribbleIcon from "./icons/ScribbleIcon";
-import { HeroDeco, HeroVisual } from "./hero/HeroLook";
-import { CurrentAffairsArt } from "./hero/HeroArt";
+import { HeroDeco, HeroPhoto } from "./hero/HeroLook";
+import heroPhoto from "../assets/hero/hero-affairs.webp";
 import "../css/CurrentAffairs.css";
 
 // Mirrors AffairCategory in content/models.py. Kept as an explicit list
@@ -162,7 +162,8 @@ const CurrentAffairs = () => {
   return (
     <div className="ca-page hl-scope">
       {/* Same hero look as the forum, blogs, Explore and quizzes. */}
-      <header className="fh-hero">
+      <header className="fh-hero has-photo">
+        <HeroPhoto src={heroPhoto} />
         <HeroDeco />
         <div className="fh-wrap">
           <div className="fh-body">
@@ -186,7 +187,6 @@ const CurrentAffairs = () => {
               <button type="submit">Search</button>
             </form>
           </div>
-          <HeroVisual art={<CurrentAffairsArt />} />
         </div>
       </header>
 

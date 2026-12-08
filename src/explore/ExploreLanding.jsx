@@ -10,8 +10,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { getLanding } from "./exploreApi";
 import { DocCard, MiniDocCard, SectionHead, Icon, Loading, tint } from "./components/ui";
 import { CategoryIcon } from "./components/categoryIcons";
-import { HeroDeco, HeroVisual } from "../components/hero/HeroLook";
-import { ExploreArt } from "../components/hero/HeroArt";
+import { HeroDeco, HeroPhoto } from "../components/hero/HeroLook";
+import heroPhoto from "../assets/hero/hero-explore.webp";
 import { countLabel } from "./format";
 import "./Explore.css";
 import "./explore-refresh.css";
@@ -43,7 +43,8 @@ export default function ExploreLanding() {
     <div className="exp">
       {/* hero */}
       {/* Same hero look as the forum and blogs (components/hero). */}
-      <section className="fh-hero exp-fh hl-scope">
+      <section className="fh-hero exp-fh hl-scope has-photo">
+        <HeroPhoto src={heroPhoto} />
         <HeroDeco />
         <div className="fh-wrap">
           <div className="fh-body">
@@ -81,7 +82,6 @@ export default function ExploreLanding() {
               Have notes or papers of your own? {isAuthenticated ? "Upload a document" : "Sign in to upload"} <Icon.arrow />
             </button>
           </div>
-          <HeroVisual art={<ExploreArt />} />
         </div>
       </section>
 

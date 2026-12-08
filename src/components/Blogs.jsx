@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import ScribbleIcon from "./icons/ScribbleIcon";
-import { HeroDeco, HeroVisual } from "./hero/HeroLook";
-import { BlogsArt } from "./hero/HeroArt";
+import { HeroDeco, HeroPhoto } from "./hero/HeroLook";
+import heroPhoto from "../assets/hero/hero-blogs.webp";
 import { getBlogCardsPage } from "../api/contentApi";
 import { BLOG_CLASSES, BLOG_PAGE_SIZE, BLOG_SORTS, BLOG_SUBJECTS, blogFilters } from "../utils/blogBrowse";
 import "../css/Blogs.css";
@@ -142,7 +142,8 @@ export default function Blogs() {
 
   return (
     <main className="blogs-page hl-scope">
-      <header className="fh-hero">
+      <header className="fh-hero has-photo">
+        <HeroPhoto src={heroPhoto} />
         <HeroDeco />
         <div className="fh-wrap">
           <div className="fh-body">
@@ -162,7 +163,6 @@ export default function Blogs() {
               <button type="submit">Search</button>
             </form>
           </div>
-          <HeroVisual art={<BlogsArt />} />
         </div>
       </header>
 

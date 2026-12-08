@@ -102,52 +102,14 @@
 }
 .fh-link:hover{border-bottom-color:currentColor}
 
-/* right-hand visual (forum home only) */
+
+/* Two-column hero wrap. Only /download-app uses it now — its QR card is the
+   second column; every other .fh-hero carries `has-photo` and overrides this
+   back to a single column (see the photo backdrop block below). */
 .fh-hero:not(.compact) .fh-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:clamp(24px,4vw,56px);align-items:center}
 .fh-hero:not(.compact) .fh-top{grid-column:1 / -1}
-.fh-visual{position:relative;align-self:center;width:100%;max-width:420px;aspect-ratio:1/0.82;justify-self:center;margin-top:clamp(18px,3vh,30px)}
-.fh-blob{
-  position:absolute;inset:4% 6%;
-  background:linear-gradient(150deg,var(--wash) 5%,var(--wash-2) 95%);
-  border-radius:58% 42% 47% 53% / 46% 52% 48% 54%;
-  animation:fh-morph 18s ease-in-out infinite;
-}
-.fh-blob::after{content:"";position:absolute;inset:16px;border:1.5px dashed rgba(15,157,107,.22);border-radius:inherit}
-@keyframes fh-morph{
-  0%,100%{border-radius:58% 42% 47% 53% / 46% 52% 48% 54%}
-  50%{border-radius:44% 56% 55% 45% / 55% 44% 56% 45%}
-}
-.fh-float{
-  position:absolute;display:flex;align-items:center;gap:12px;
-  background:#fff;border:1px solid var(--line);border-radius:16px;
-  padding:12px 16px 12px 12px;box-shadow:var(--sh-card);
-  animation:fh-bob 6s ease-in-out infinite;
-}
-.fh-f1{left:2%;top:12%;width:58%}
-.fh-f2{right:0;top:40%;width:60%;animation-delay:-2s}
-.fh-f3{left:10%;bottom:12%;animation-delay:-4s}
-.fh-f4{right:6%;top:4%;padding:9px 14px 9px 10px;animation-delay:-3s}
-@keyframes fh-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.fh-f-ic{width:38px;height:38px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--wash);color:var(--brand-deep)}
-.fh-f-ic.gold{background:#FFF4DB;color:#B26A00}
-.fh-f-ic.solid{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff}
-.fh-f-lines{flex:1;display:flex;flex-direction:column;gap:7px}
-.fh-f-lines i{display:block;height:8px;border-radius:6px;background:#E8F1EC}
-.fh-f-lines i:first-child{width:90%;background:#D3E9DD}
-.fh-f-lines i:nth-child(2){width:70%}
-.fh-f-lines i:nth-child(3){width:48%}
-.fh-f-text{font:700 13px var(--display);color:var(--ink);white-space:nowrap}
-.fh-avs{display:flex}
-.fh-avs b{width:24px;height:24px;border-radius:50%;border:2px solid #fff;margin-left:-8px}
-.fh-avs b:first-child{margin-left:0;background:var(--brand)}
-.fh-avs b:nth-child(2){background:var(--gold)}
-.fh-avs b:nth-child(3){background:var(--brand-deep)}
-.fh-art{position:absolute;inset:0 2%;display:flex;align-items:center;justify-content:center}
-.fh-art svg{width:100%;height:auto;max-height:100%;overflow:visible}
-@media (prefers-reduced-motion:reduce){.fh-blob,.fh-float{animation:none}}
 @media(max-width:980px){
   .fh-hero:not(.compact) .fh-wrap{display:block}
-  .fh-visual{display:none}
 }
 
 /* compact strip on inner forum pages */
@@ -174,4 +136,48 @@
 @media(max-width:480px){
   .fh-search button{padding:10px 14px}
   .fh-link{width:100%;justify-content:center;margin:4px 0 0}
+}
+
+/* ---------- photo backdrop (.fh-hero.has-photo) ---------- */
+/* The homepage hero's move, reused: a real photo under a pale wash instead of
+   a flat SVG poster in a side column. The photo is a sibling of .fh-deco at
+   z-index -1 and comes first, so the dots/ring/squiggle still read on top of
+   it. The wash is two gradients: horizontal (strongest where the copy is) and
+   vertical (keeps the top edge under the navbar and the bottom border calm). */
+.fh-photo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fh-photo img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  opacity:.52;transform:scale(1.03);
+}
+.fh-photo::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,.10) 62%,#fff 100%),
+    linear-gradient(90deg,#F6FCF9 0%,rgba(246,252,249,.94) 30%,rgba(234,247,240,.70) 58%,rgba(234,247,240,.42) 100%);
+}
+
+/* Nothing shares the hero with the copy on these pages, so drop back to one
+   column and give the photo room to be seen under it. */
+.fh-hero.has-photo:not(.compact) .fh-wrap{
+  display:block;
+  padding-bottom:clamp(52px,8vh,80px);
+}
+.fh-hero.has-photo .fh-body{max-width:680px}
+.fh-hero.has-photo .fh-sub{max-width:36em}
+/* The dots sat behind the old illustration; against a photo the right-hand
+   pair just reads as noise. */
+.fh-hero.has-photo .fh-dots.fh-b{display:none}
+
+@media(max-width:980px){
+  /* The grid collapses here anyway; the photo stays. */
+  .fh-hero.has-photo .fh-photo img{opacity:.44}
+}
+@media(max-width:760px){
+  /* Narrow screens put the copy over the middle of the photo, where the
+     horizontal wash is weakest — lean on a vertical one instead. */
+  .fh-hero.has-photo .fh-photo img{opacity:.36}
+  .fh-hero.has-photo .fh-photo::after{
+    background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.54) 45%,rgba(255,255,255,.90) 100%);
+  }
 }

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "../contexts/AuthContext";
 import ScribbleIcon from "./icons/ScribbleIcon";
-import { HeroDeco, HeroVisual } from "./hero/HeroLook";
-import { QuizArt } from "./hero/HeroArt";
+import { HeroDeco, HeroPhoto } from "./hero/HeroLook";
+import heroPhoto from "../assets/hero/hero-quiz.webp";
 import {
   applyReview,
   buildAnswerPayload,
@@ -2353,7 +2353,8 @@ export default function QuizHub() {
         <IconSprite />
 
         {/* ==================== 1 · HERO ==================== */}
-        <section className="fh-hero qz-fh hl-scope">
+        <section className="fh-hero qz-fh hl-scope has-photo">
+          <HeroPhoto src={heroPhoto} />
           <HeroDeco />
           <div className="fh-wrap">
             <div className="fh-body qz-rv">
@@ -2404,7 +2405,6 @@ export default function QuizHub() {
             </div>
 
             {/* Same hero look as the forum, blogs and Explore (components/hero). */}
-            <HeroVisual art={<QuizArt />} />
           </div>
         </section>
 
