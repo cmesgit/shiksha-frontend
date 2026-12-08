@@ -9,6 +9,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getCurrentAffair } from "../api/contentApi";
+// heroLook.css carries the --brand/--ink/--display tokens the .ca-page rules
+// use. The list route gets it via the hero component; this route renders no
+// hero, so without this import every var() here resolves to nothing and the
+// page silently falls back to unstyled type (the lazy-chunk CSS trap).
+import "./hero/heroLook.css";
 import "../css/CurrentAffairs.css";
 
 const fmtDate = (d) => {
@@ -37,14 +42,17 @@ const CurrentAffairDetail = () => {
 
   if (state.status === "loading") {
     return (
+      <div className="ca-page ca-page--article hl-scope">
       <div className="current-affairs-page">
         <div className="loading"><p>Loading…</p></div>
+      </div>
       </div>
     );
   }
 
   if (state.status !== "ok") {
     return (
+      <div className="ca-page ca-page--article hl-scope">
       <div className="current-affairs-page">
         <div className="empty-state">
           <p>
@@ -57,13 +65,15 @@ const CurrentAffairDetail = () => {
           </Link>
         </div>
       </div>
+      </div>
     );
   }
 
   const a = state.affair;
 
   return (
-    <div className="current-affairs-page">
+    <div className="ca-page ca-page--article hl-scope">
+      <div className="current-affairs-page">
       <article className="ca-article">
         <Link to="/current-affairs" className="ca-back">← Current Affairs</Link>
 
@@ -103,6 +113,7 @@ const CurrentAffairDetail = () => {
           </p>
         )}
       </article>
+      </div>
     </div>
   );
 };
