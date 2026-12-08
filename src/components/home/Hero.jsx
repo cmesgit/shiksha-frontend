@@ -10,6 +10,11 @@ import heroBg1 from "../../assets/home/hero-bg-1.jpg";
 import heroBg2 from "../../assets/home/hero-bg-2.jpg";
 import heroBg3 from "../../assets/home/hero-bg-3.jpg";
 import heroBg4 from "../../assets/home/hero-bg-4.jpg";
+import discoverExplore from "../../assets/home/discover-explore.webp";
+import discoverBlogs from "../../assets/home/discover-blogs.webp";
+import discoverQuiz from "../../assets/home/discover-quiz.webp";
+import discoverForum from "../../assets/home/discover-forum.webp";
+import discoverApp from "../../assets/home/discover-app.webp";
 
 // Faint photographic backdrop behind the whole hero, crossfading slowly
 // through these. Decorative only (empty alt, aria-hidden) and kept well under
@@ -17,8 +22,12 @@ import heroBg4 from "../../assets/home/hero-bg-4.jpg";
 const HERO_BG_PHOTOS = [heroBg1, heroBg2, heroBg3, heroBg4];
 const HERO_BG_SECONDS = 8;
 
-/* The row under the hero: five fixed "discover" cards, each a real public
-   section of the site. Replaced the "just published" feed accordion
+/* The row under the hero: five "discover" cards, each a real public section
+   of the site, in the "expanding flex cards" pattern (codepen.io/z-/pen/
+   OBPJKK): one card is open and shows its artwork + title, the rest collapse
+   to slim strips. First click on a strip opens it; a click on the open card
+   follows its link. The artwork (assets/home/discover-*.webp) is original,
+   drawn for these cards. Replaced the "just published" feed accordion
    (GET /content/home/hero-highlights/), which in practice showed three
    near-identical "New quiz" cards and collapsed two of them to thin strips.
    The endpoint and getHeroHighlights() still exist; nothing here calls them. */
@@ -26,27 +35,27 @@ const ICON_ATTRS = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
 
 const DISCOVER_CARDS = [
   {
-    key: "explore", href: "/explore", tint: "g", title: "Explore",
+    key: "explore", art: discoverExplore, href: "/explore", tint: "g", title: "Explore",
     desc: "Free notes, papers and study material",
     icon: <svg {...ICON_ATTRS}><circle cx="12" cy="12" r="9.2" /><path d="m15.4 8.6-2 4.8-4.8 2 2-4.8z" /></svg>,
   },
   {
-    key: "blogs", href: "/blogs", tint: "o", title: "Blogs",
+    key: "blogs", art: discoverBlogs, href: "/blogs", tint: "o", title: "Blogs",
     desc: "Study tips, exam news and guides",
     icon: <svg {...ICON_ATTRS}><path d="M4 20h4L19.2 8.8a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>,
   },
   {
-    key: "quiz", href: "/quiz", tint: "v", title: "Quizzes",
+    key: "quiz", art: discoverQuiz, href: "/quiz", tint: "v", title: "Quizzes",
     desc: "Practice sets with instant results",
     icon: <svg {...ICON_ATTRS}><circle cx="12" cy="12" r="9.2" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.4" /><path d="M12 17.2h.01" /></svg>,
   },
   {
-    key: "forum", href: "/forum", tint: "b", title: "Forum",
+    key: "forum", art: discoverForum, href: "/forum", tint: "b", title: "Forum",
     desc: "Ask doubts, help other learners",
     icon: <svg {...ICON_ATTRS}><path d="M20.5 14.5a2 2 0 0 1-2 2H8l-4.5 3.5V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" /><path d="M8 9h8M8 12.5h5" /></svg>,
   },
   {
-    key: "app", href: "/download-app", tint: "g", title: "Get the app",
+    key: "app", art: discoverApp, href: "/download-app", tint: "g", title: "Get the app",
     desc: "Learn on the go with Android",
     icon: <svg {...ICON_ATTRS}><rect x="6.5" y="2.6" width="11" height="18.8" rx="2.6" /><path d="M11 18h2" /></svg>,
   },
@@ -201,30 +210,52 @@ const css = `.sh-hero{
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
 
-/* Discover row: five equal link cards (Explore / Blogs / Quizzes / Forum /
-   App). Fixed equal widths — no collapsing — 5-up on desktop; below 980px a
-   2-column grid with the App card spanning the last row, so nothing is
-   left as an orphan. */
-.sh-discover{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:44px}
+/* Discover row — expanding flex cards. Flex-grow does the expanding: the
+   open card takes flex-grow 10000 so it claims nearly all free space, the
+   others keep a fixed slim strip. Same easing as the pen. */
+.sh-discover{display:flex;gap:12px;height:300px;margin-top:44px}
 .sh-discover-card{
-    position:relative;display:flex;align-items:center;gap:16px;min-width:0;
-    padding:20px 20px 20px 18px;border-radius:18px;
-    background:color-mix(in srgb,#fff 88%,transparent);border:1px solid var(--sk-line-2);
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    color:var(--sk-ink);text-decoration:none;font-family:var(--sk-font);
-    box-shadow:0 10px 24px -18px rgba(11,46,32,.25);
-    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background .25s ease;
+    --ease:cubic-bezier(.05,.61,.41,.95);
+    position:relative;flex:1 1 0;min-width:84px;overflow:hidden;
+    border-radius:28px;cursor:pointer;text-decoration:none;color:#fff;font-family:var(--sk-font);
+    background-color:var(--sk-green-deep);background-image:var(--art);
+    background-size:auto 120%;background-position:center;
+    box-shadow:0 14px 30px -18px rgba(11,46,32,.45);
+    transition:flex-grow .5s var(--ease),border-radius .5s var(--ease),background-size .5s var(--ease),box-shadow .35s ease,transform .35s ease;
   }
-.sh-discover-card:hover{transform:translateY(-4px);background:#fff;border-color:transparent;box-shadow:0 22px 36px -18px rgba(11,46,32,.32)}
-.sh-discover-card:focus-visible{outline:3px solid rgba(15,157,107,.45);outline-offset:3px}
-.sh-discover-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;transition:transform .3s ease}
+.sh-discover-card:not(.is-open):hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px rgba(11,46,32,.55)}
+.sh-discover-card.is-open{flex-grow:10000;border-radius:32px;background-size:cover;cursor:pointer;
+    box-shadow:0 30px 50px -22px rgba(11,46,32,.55)}
+.sh-discover-card:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px}
+/* Bottom scrim so the label reads over any part of the artwork. */
+.sh-discover-shade{position:absolute;inset:auto 0 0 0;height:140px;
+    background:linear-gradient(to top,rgba(4,24,17,.78),rgba(4,24,17,0));
+    transition:height .5s var(--ease)}
+.sh-discover-card:not(.is-open) .sh-discover-shade{height:110px}
+.sh-discover-label{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;height:56px;
+    transition:left .5s var(--ease),bottom .5s var(--ease)}
+.sh-discover-card.is-open .sh-discover-label{left:22px;bottom:22px}
+.sh-discover-ic{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+    background:#fff;color:var(--sk-green-deep);box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .sh-discover-ic svg{width:24px;height:24px}
-.sh-discover-card:hover .sh-discover-ic{transform:rotate(-6deg) scale(1.06)}
-.sh-discover-text{min-width:0;display:flex;flex-direction:column;gap:3px}
-.sh-discover-title{font-size:16.5px;font-weight:700;line-height:1.25;color:var(--sk-green-deep)}
-.sh-discover-desc{font-size:13px;line-height:1.45;color:var(--sk-body)}
-.sh-discover-arrow{flex:none;margin-left:auto;width:18px;height:18px;color:var(--sk-green);transition:transform .25s ease}
-.sh-discover-card:hover .sh-discover-arrow{transform:translateX(4px)}
+.sh-ic-g{color:var(--sk-green)}.sh-ic-o{color:var(--sk-gold-deep)}.sh-ic-v{color:var(--sk-violet)}.sh-ic-b{color:var(--sk-blue)}
+.sh-discover-card:not(.is-open) .sh-discover-ic{margin-left:0}
+.sh-discover-text{min-width:0;display:flex;flex-direction:column;white-space:nowrap}
+.sh-discover-title,.sh-discover-desc{position:relative;opacity:0;left:20px;
+    transition:opacity .5s var(--ease),left .5s var(--ease)}
+.sh-discover-title{font-size:20px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.sh-discover-desc{font-size:13.5px;color:rgba(255,255,255,.86);transition-delay:.05s}
+.sh-discover-card.is-open .sh-discover-title,
+.sh-discover-card.is-open .sh-discover-desc{opacity:1;left:0;transition-delay:.15s}
+.sh-discover-card.is-open .sh-discover-desc{transition-delay:.2s}
+/* "Open" pill — the hint that a second click goes through. */
+.sh-discover-go{position:absolute;right:22px;bottom:32px;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;
+    border-radius:999px;background:#fff;color:var(--sk-green-deep);font-size:13.5px;font-weight:700;
+    opacity:0;transform:translateX(12px);pointer-events:none;
+    transition:opacity .35s ease,transform .45s var(--ease)}
+.sh-discover-go svg{width:15px;height:15px}
+.sh-discover-card.is-open .sh-discover-go{opacity:1;transform:none;transition-delay:.25s}
+.sh-discover-card.is-open:hover .sh-discover-go{background:var(--sk-gold)}
 
 .sh-tag-g{background:var(--sk-mint);color:var(--sk-green)}
 .sh-tag-b{background:var(--sk-tint-sky);color:var(--sk-blue)}
@@ -265,24 +296,28 @@ const css = `.sh-hero{
   .sh-cta-row .sh-btn{flex:1 1 auto;min-width:210px}
   .sh-photo{height:240px}
 }
-@media (min-width:981px) and (max-width:1240px){
-  .sh-discover{gap:12px}
-  .sh-discover-card{flex-direction:column;align-items:flex-start;gap:12px;padding:18px 16px}
-  .sh-discover-arrow{position:absolute;top:20px;right:16px}
-}
 @media (max-width:980px){
-  .sh-discover{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:32px}
-  .sh-discover-card:last-child{grid-column:1 / -1}
-}
-@media (max-width:560px){
-  .sh-discover-card{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}
-  .sh-discover-ic{width:44px;height:44px;border-radius:12px}
+  .sh-discover{height:260px;gap:10px;margin-top:32px}
+  .sh-discover-card{min-width:64px;border-radius:22px}
+  .sh-discover-ic{width:46px;height:46px}
   .sh-discover-ic svg{width:21px;height:21px}
-  .sh-discover-title{font-size:15px}
-  .sh-discover-desc{font-size:12.5px}
-  .sh-discover-arrow{position:absolute;top:18px;right:16px}
-  .sh-discover-card:last-child{flex-direction:row;align-items:center}
-  .sh-discover-card:last-child .sh-discover-arrow{position:static}
+  .sh-discover-label{left:9px;bottom:9px}
+  .sh-discover-go{bottom:26px}
+}
+/* Phones: the same accordion, turned vertical — slim bars that open into a
+   tall card, since five side-by-side strips don't fit 375px. */
+@media (max-width:640px){
+  .sh-discover{flex-direction:column;height:auto;gap:8px}
+  .sh-discover-card{flex:none;height:68px;min-width:0;border-radius:20px;background-size:cover;
+      transition:height .5s var(--ease),border-radius .5s var(--ease),box-shadow .35s ease}
+  .sh-discover-card.is-open{height:236px;border-radius:24px}
+  .sh-discover-card:not(.is-open) .sh-discover-shade{height:100%;background:rgba(4,24,17,.55)}
+  .sh-discover-label{left:8px;bottom:6px}
+  .sh-discover-card.is-open .sh-discover-label{left:14px;bottom:14px}
+  /* Collapsed bars still need their name — there is room for it here. */
+  .sh-discover-card:not(.is-open) .sh-discover-title{opacity:1;left:0;font-size:16px}
+  .sh-discover-title{font-size:18px}
+  .sh-discover-go{right:14px;bottom:auto;top:14px;height:34px;padding:0 13px;font-size:12.5px}
 }
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}
@@ -330,6 +365,8 @@ export default function Hero() {
      synced yet the label simply omits it. */
   // CMS text used to replace already-animating fallback copy.
   const copyLoading = contentLoading;
+  // Which discover card is expanded (the first, until a visitor picks another).
+  const [openDiscover, setOpenDiscover] = useState(0);
 
   const demoLabel = demo
     ? `Watch the ${demo.duration_seconds ? `${demo.duration_seconds}s ` : ""}`
@@ -416,16 +453,39 @@ export default function Hero() {
           </div>
 
           <nav className="sh-discover" aria-label="Discover ShikshaCom">
-            {DISCOVER_CARDS.map((c) => (
-              <CtaLink className="sh-discover-card" to={c.href} key={c.key}>
-                <span className={`sh-discover-ic sh-tag-${c.tint}`} aria-hidden="true">{c.icon}</span>
-                <span className="sh-discover-text">
-                  <span className="sh-discover-title">{c.title}</span>
-                  <span className="sh-discover-desc">{c.desc}</span>
-                </span>
-                <ScribbleIcon name="arrow-right" className="sh-discover-arrow" />
-              </CtaLink>
-            ))}
+            {DISCOVER_CARDS.map((c, i) => {
+              const isOpen = openDiscover === i;
+              return (
+                <CtaLink
+                  key={c.key}
+                  to={c.href}
+                  className={`sh-discover-card${isOpen ? " is-open" : ""}`}
+                  style={{ "--art": `url(${c.art})` }}
+                  aria-label={isOpen ? `${c.title} — open` : `${c.title} — show`}
+                  aria-current={isOpen ? "true" : undefined}
+                  onClick={(e) => {
+                    // First click opens the card; only a click on the card
+                    // that is already open follows the link. Modified clicks
+                    // (new tab etc.) always go straight through.
+                    if (isOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+                    e.preventDefault();
+                    setOpenDiscover(i);
+                  }}
+                >
+                  <span className="sh-discover-shade" aria-hidden="true" />
+                  <span className="sh-discover-label">
+                    <span className={`sh-discover-ic sh-ic-${c.tint}`} aria-hidden="true">{c.icon}</span>
+                    <span className="sh-discover-text">
+                      <span className="sh-discover-title">{c.title}</span>
+                      <span className="sh-discover-desc">{c.desc}</span>
+                    </span>
+                  </span>
+                  <span className="sh-discover-go" aria-hidden="true">
+                    Open <ScribbleIcon name="arrow-right" />
+                  </span>
+                </CtaLink>
+              );
+            })}
           </nav>
         </div>
       </section>
