@@ -33,7 +33,9 @@
  * non-homepage pages also render through. Widening .wrap itself would
  * change those unrelated pages too. */
 .fc-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
-.fc-tabs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:28px}
+/* Centred under the centred section heading (2026-12-08 review): flush right
+   they read as detached from the title they filter. */
+.fc-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:28px}
 .fc-tab{font-family:var(--font);font-weight:600;font-size:12.5px;height:40px;padding:0 18px;
   display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--sk-line-2);
   background:#fff;color:var(--sk-ink);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
@@ -115,9 +117,15 @@
 .fc-fact{font-family:var(--font);font-size:12.5px;color:var(--sk-body)}
 .fc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
 .fc-foot:has(.fc-explore:only-child){justify-content:center}
+/* A priced card stacks: the price on its own line, the button full width
+   under it. Side by side, MRP + price + "/month" + discount + button never
+   fit a ~250px card, so every piece wrapped onto two lines (2026-12-08
+   review). Cards without a price keep the single-row footer. */
+.fc-foot:has(.fc-priceblock){flex-direction:column;align-items:stretch;gap:12px}
+.fc-foot:has(.fc-priceblock) .fc-enroll{justify-content:center}
 .fc-tutor{display:flex;align-items:center;gap:9px;font-family:var(--font);font-size:12.2px;font-weight:600;color:var(--sk-ink-2)}
 .fc-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sk-green-dark);color:#fff;font-family:var(--display);font-weight:700;font-size:11.5px;border:2.5px solid #fff;flex-shrink:0}
-.fc-priceblock{display:flex;align-items:baseline;gap:8px}
+.fc-priceblock{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;white-space:nowrap}
 .fc-mrp{font-size:13px;color:var(--sk-body);text-decoration:line-through}
 .fc-discount{font-size:10.5px;font-weight:700;color:var(--sk-gold-deep);background:var(--sk-tint-cream);border-radius:999px;padding:2px 8px}
 .fc-price{font-family:var(--display);font-size:19px;font-weight:700;color:var(--sk-green)}
@@ -125,7 +133,8 @@
 .fc-price.soon{font-family:var(--font);font-size:12px;font-weight:700;color:var(--sk-gold-deep);background:var(--sk-tint-cream);padding:6px 12px;border-radius:999px}
 .fc-enroll{font-family:var(--font);font-weight:600;font-size:13px;height:38px;padding:0 16px;
   border-radius:999px;border:none;background:var(--sk-green-dark);color:#fff;
-  display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .2s,transform .2s}
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .2s,transform .2s;
+  white-space:nowrap;flex:none}
 .fc-enroll svg{width:13px;height:13px}
 .fc-enroll:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
 .fc-explore{font-family:var(--font);font-weight:700;font-size:13px;padding:11px 26px;border-radius:999px;

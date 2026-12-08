@@ -75,7 +75,7 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
    Intro + CTA left, the three CMS stat badges as typographic tiles right,
    the CMS checklist below as three numbered cards. Everything is text and
    tokens — no artwork to load, nothing to go stale. */
-.wcx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,4vw,64px) clamp(32px,5vw,80px);align-items:end;font-family:var(--sk-font)}
+.wcx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,4vw,64px) clamp(32px,5vw,80px);align-items:center;font-family:var(--sk-font)}
 .wcx-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-green-dark)}
 .wcx-kicker::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--sk-green)}
 .wcx-intro h2{margin:16px 0 0;font-size:clamp(28px,3.1vw,40px);line-height:1.15;font-weight:700;letter-spacing:-.015em;color:var(--sk-green-deep)}
@@ -87,11 +87,20 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
 .wcx-cta:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px}
 .wcx-cta svg{width:16px;height:16px}
 
-.wcx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.wcx-stat{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:132px;padding:20px 18px;border-radius:18px;background:var(--wcx-tint)}
-.wcx-stat b{font-size:clamp(18px,1.6vw,22px);line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--sk-green-deep)}
-.wcx-stat span{font-size:13px;line-height:1.4;color:var(--sk-body)}
-.wcx-stat::before{content:"";width:28px;height:4px;border-radius:4px;background:var(--wcx-accent);margin-bottom:auto}
+.wcx-stats{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0;list-style:none}
+/* 2026-12-08 review: these were three short tinted boxes with a thin bar on
+   top and the words pushed to the bottom — mostly empty colour, floating
+   level with the CTA and unlike the numbered cards under them. They are now
+   a stacked list beside the intro: white cards in the same border/radius as
+   .wcx-point, each led by a tinted icon chip so the tint still codes them. */
+.wcx-stat{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--sk-line-2);border-radius:18px;background:#fff;
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.wcx-stat:hover{transform:translateX(4px);box-shadow:var(--sk-sh);border-color:transparent}
+.wcx-stat-ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--wcx-tint);color:var(--wcx-ink)}
+.wcx-stat-ic svg{width:22px;height:22px}
+.wcx-stat-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.wcx-stat b{font-size:17px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:var(--sk-green-deep)}
+.wcx-stat-txt span{font-size:13.5px;line-height:1.4;color:var(--sk-body)}
 
 .wcx-points{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none;counter-reset:wcx}
 .wcx-point{position:relative;padding:28px 24px 26px;border:1px solid var(--sk-line-2);border-radius:18px;background:#fff;
@@ -104,23 +113,21 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
 .wcx-point h3{margin:18px 0 0;font-size:17px;line-height:1.35;font-weight:700;color:var(--sk-ink)}
 .wcx-point p{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--sk-body)}
 
-.wcx-t1{--wcx-tint:var(--sk-mint);--wcx-accent:var(--sk-green)}
-.wcx-t2{--wcx-tint:var(--sk-tint-cream);--wcx-accent:var(--sk-gold)}
-.wcx-t3{--wcx-tint:var(--sk-tint-lavender);--wcx-accent:var(--violet)}
+.wcx-t1{--wcx-tint:var(--sk-mint);--wcx-accent:var(--sk-green);--wcx-ink:var(--sk-green-dark)}
+.wcx-t2{--wcx-tint:var(--sk-tint-cream);--wcx-accent:var(--sk-gold);--wcx-ink:var(--sk-gold-deep)}
+.wcx-t3{--wcx-tint:var(--sk-tint-lavender);--wcx-accent:var(--violet);--wcx-ink:var(--violet)}
 
 @media (max-width:980px){
   .wcx{grid-template-columns:1fr;align-items:start}
   .wcx-points{grid-template-columns:1fr}
 }
 @media (max-width:560px){
-  .wcx-stats{grid-template-columns:1fr}
-  .wcx-stat{min-height:0;flex-direction:row;justify-content:flex-start;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:16px 18px}
-  .wcx-stat::before{display:none}
+  .wcx-stat{padding:14px 16px}
   .wcx-cta{width:100%;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){
-  .wcx-point,.wcx-point::after,.wcx-cta{transition:none}
-  .wcx-point:hover{transform:none}
+  .wcx-point,.wcx-point::after,.wcx-cta,.wcx-stat{transition:none}
+  .wcx-point:hover,.wcx-stat:hover{transform:none}
 }`;
 
 // §3.5's compact grid is static copy, not the CMS `items` collection the
@@ -251,7 +258,7 @@ export default function WhyChooseShiksha({ compact = false }) {
         // Same rule as the full variant: once the CMS owns the badges, an
         // absent one is hidden; before that, the defaults stand in.
         if (cmsOwnsFloaters && !f) return null;
-        return { slot, label: f?.label || def.label, sublabel: f?.sublabel ?? def.sublabel };
+        return { slot, icon: f?.icon || def.icon, label: f?.label || def.label, sublabel: f?.sublabel ?? def.sublabel };
       })
       .filter(Boolean);
     return (
@@ -273,8 +280,13 @@ export default function WhyChooseShiksha({ compact = false }) {
             <ul className="wcx-stats">
               {stats.map((st, i) => (
                 <li className={`wcx-stat wcx-t${(i % 3) + 1}`} key={st.slot}>
-                  <b>{st.label}</b>
-                  {st.sublabel ? <span>{st.sublabel}</span> : null}
+                  <span className="wcx-stat-ic" aria-hidden="true">
+                    {BADGE_ICONS[st.icon] || FALLBACK_ICON}
+                  </span>
+                  <span className="wcx-stat-txt">
+                    <b>{st.label}</b>
+                    {st.sublabel ? <span>{st.sublabel}</span> : null}
+                  </span>
                 </li>
               ))}
             </ul>

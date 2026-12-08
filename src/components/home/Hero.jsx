@@ -259,7 +259,13 @@ const css = `.sh-hero{
     background:linear-gradient(to top,rgba(4,24,17,.88) 30%,rgba(4,24,17,.35))}
 .sh-discover-more{position:absolute;left:12px;right:12px;top:10px;margin:0;
     font-size:12px;line-height:1.4;font-weight:500;color:#fff;pointer-events:none;
-    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+    /* The words fade in one by one, but the line-clamp ellipsis belongs to
+       this box, not to a word — so the box itself must stay hidden until
+       hover, or every closed card shows a stray white "…" top right. */
+    opacity:0;transition:opacity .2s ease}
+.sh-discover-card:hover .sh-discover-more,
+.sh-discover-card:focus-visible .sh-discover-more{opacity:1}
 .sh-discover-card.is-open .sh-discover-more{right:96px;font-size:13px}
 .sh-discover-more span{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(4px);
     transition:opacity .25s ease,transform .25s ease,filter .25s ease}
@@ -280,7 +286,13 @@ const css = `.sh-hero{
 .sh-ic-g{color:var(--sk-green)}.sh-ic-o{color:var(--sk-gold-deep)}.sh-ic-v{color:var(--sk-violet)}.sh-ic-b{color:var(--sk-blue)}
 .sh-discover-card:not(.is-open) .sh-discover-ic{margin-left:0}
 .sh-discover-text{min-width:0;display:flex;flex-direction:column;white-space:nowrap}
-.sh-discover-title,.sh-discover-desc{position:relative;opacity:0;left:20px;
+/* The subtitle is lifted out of the label row (anchored to .sh-discover-label,
+   above the icon), so every card's title sits centred on its icon at the same
+   height. In flow, the hidden subtitle still took a line in the closed cards
+   and pushed their titles ~10px above the open card's. */
+.sh-discover-desc{position:absolute;bottom:calc(100% + 6px);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sh-discover-title{position:relative}
+.sh-discover-title,.sh-discover-desc{opacity:0;left:20px;
     transition:opacity .5s var(--ease),left .5s var(--ease)}
 .sh-discover-title{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
 .sh-discover-desc{font-size:12px;color:rgba(255,255,255,.86);transition-delay:.05s}
@@ -347,6 +359,7 @@ const css = `.sh-hero{
   .sh-discover-card.is-open .sh-discover-bg{filter:none}
   .sh-discover-card.is-open .sh-discover-shade{height:100%;
       background:linear-gradient(to top,rgba(4,24,17,.88) 30%,rgba(4,24,17,.35))}
+  .sh-discover-card.is-open .sh-discover-more{opacity:1}
   .sh-discover-card.is-open .sh-discover-more span{opacity:1;transform:none;filter:none;
       transition:opacity .45s ease calc(var(--w) * 35ms + 200ms),transform .5s cubic-bezier(.2,.8,.2,1) calc(var(--w) * 35ms + 200ms),filter .45s ease calc(var(--w) * 35ms + 200ms)}
   .sh-discover-card.is-open .sh-discover-desc{display:none}
