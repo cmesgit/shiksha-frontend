@@ -1,5 +1,5 @@
 import { homeField } from "../../content/homeDisplay";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { getDemoVideos } from "../../api/contentApi";
 import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
@@ -41,26 +41,31 @@ const DISCOVER_CARDS = [
   {
     key: "explore", art: discoverExplore, href: "/explore", tint: "g", title: "Explore",
     desc: "Free notes, papers and study material",
+    blurb: "A free library of notes, past papers and study material — browse by class and subject.",
     icon: <svg {...ICON_ATTRS}><circle cx="12" cy="12" r="9.2" /><path d="m15.4 8.6-2 4.8-4.8 2 2-4.8z" /></svg>,
   },
   {
     key: "blogs", art: discoverBlogs, href: "/blogs", tint: "o", title: "Blogs",
     desc: "Study tips, exam news and guides",
+    blurb: "Chapter explainers and study tips across science, maths and more. Quick reads to revise from.",
     icon: <svg {...ICON_ATTRS}><path d="M4 20h4L19.2 8.8a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>,
   },
   {
     key: "quiz", art: discoverQuiz, href: "/quiz", tint: "v", title: "Quizzes",
     desc: "Practice sets with instant results",
+    blurb: "Topic-focused practice quizzes with instant feedback, so you know exactly where to improve.",
     icon: <svg {...ICON_ATTRS}><circle cx="12" cy="12" r="9.2" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.4" /><path d="M12 17.2h.01" /></svg>,
   },
   {
     key: "forum", art: discoverForum, href: "/forum", tint: "b", title: "Forum",
     desc: "Ask doubts, help other learners",
+    blurb: "Post a doubt, get answers from the community, and help others with what you know.",
     icon: <svg {...ICON_ATTRS}><path d="M20.5 14.5a2 2 0 0 1-2 2H8l-4.5 3.5V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" /><path d="M8 9h8M8 12.5h5" /></svg>,
   },
   {
     key: "app", art: discoverApp, href: "/download-app", tint: "g", title: "Get the app",
     desc: "Learn on the go with Android",
+    blurb: "Your classes, materials and quizzes in one Android app — keep learning wherever you are.",
     icon: <svg {...ICON_ATTRS}><rect x="6.5" y="2.6" width="11" height="18.8" rx="2.6" /><path d="M11 18h2" /></svg>,
   },
 ];
@@ -224,11 +229,16 @@ const css = `.sh-hero{
     --ease:cubic-bezier(.05,.61,.41,.95);
     position:relative;flex:1 1 0;min-width:0;overflow:hidden;
     border-radius:20px;cursor:pointer;text-decoration:none;color:#fff;font-family:var(--sk-font);
-    background-color:var(--sk-green-deep);background-image:var(--art);
-    background-size:cover;background-position:center;
+    background-color:var(--sk-green-deep);
     box-shadow:0 14px 30px -18px rgba(11,46,32,.45);
-    transition:flex-grow .5s var(--ease),border-radius .5s var(--ease),background-size .5s var(--ease),box-shadow .35s ease,transform .35s ease;
+    transition:flex-grow .5s var(--ease),border-radius .5s var(--ease),box-shadow .35s ease,transform .35s ease;
   }
+/* The picture sits on its own layer so it can zoom on hover without
+   resizing the card. */
+.sh-discover-bg{position:absolute;inset:0;background:var(--art) center/cover no-repeat;
+    transform:scale(1.001);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.sh-discover-card:hover .sh-discover-bg,
+.sh-discover-card:focus-visible .sh-discover-bg{transform:scale(1.09)}
 .sh-discover-card:not(.is-open):hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px rgba(11,46,32,.55)}
 .sh-discover-card.is-open{flex-grow:1.6;border-radius:20px;cursor:pointer;
     box-shadow:0 30px 50px -22px rgba(11,46,32,.55)}
@@ -238,6 +248,26 @@ const css = `.sh-hero{
     background:linear-gradient(to top,rgba(4,24,17,.78),rgba(4,24,17,0));
     transition:height .5s var(--ease)}
 .sh-discover-card:not(.is-open) .sh-discover-shade{height:84px}
+/* Hover / keyboard focus: the shade climbs to cover the card and a one-line
+   description fades up word by word (each word carries its own --w index for
+   the stagger), sitting above the title row. */
+.sh-discover-card:hover .sh-discover-shade,
+.sh-discover-card:focus-visible .sh-discover-shade{height:100%;
+    background:linear-gradient(to top,rgba(4,24,17,.88) 30%,rgba(4,24,17,.35))}
+.sh-discover-more{position:absolute;left:14px;right:14px;top:14px;margin:0;
+    font-size:12.5px;line-height:1.45;font-weight:500;color:#fff;pointer-events:none;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sh-discover-card.is-open .sh-discover-more{right:96px;font-size:13px}
+.sh-discover-more span{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(4px);
+    transition:opacity .25s ease,transform .25s ease,filter .25s ease}
+.sh-discover-card:hover .sh-discover-more span,
+.sh-discover-card:focus-visible .sh-discover-more span{opacity:1;transform:none;filter:none;
+    transition:opacity .45s ease calc(var(--w) * 35ms + 80ms),transform .5s cubic-bezier(.2,.8,.2,1) calc(var(--w) * 35ms + 80ms),filter .45s ease calc(var(--w) * 35ms + 80ms)}
+/* While the description shows, the open card's subtitle steps aside so the
+   two lines don't stack into a wall of text. */
+.sh-discover-card.is-open:hover .sh-discover-desc{opacity:0}
+.sh-discover-card:hover .sh-discover-ic{transform:scale(1.08) rotate(-6deg)}
+.sh-discover-ic{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .sh-discover-label{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;height:40px;
     transition:left .5s var(--ease),bottom .5s var(--ease)}
 .sh-discover-card.is-open .sh-discover-label{left:14px;bottom:14px}
@@ -310,21 +340,31 @@ const css = `.sh-hero{
   .sh-discover-ic svg{width:19px;height:19px}
   .sh-discover-label{left:10px;bottom:10px}
 }
+@media (hover:none){
+  .sh-discover-card.is-open .sh-discover-shade{height:100%;
+      background:linear-gradient(to top,rgba(4,24,17,.88) 30%,rgba(4,24,17,.35))}
+  .sh-discover-card.is-open .sh-discover-more span{opacity:1;transform:none;filter:none;
+      transition:opacity .45s ease calc(var(--w) * 35ms + 200ms),transform .5s cubic-bezier(.2,.8,.2,1) calc(var(--w) * 35ms + 200ms),filter .45s ease calc(var(--w) * 35ms + 200ms)}
+  .sh-discover-card.is-open .sh-discover-desc{display:none}
+}
 /* Phones: the same accordion, turned vertical — slim bars that open into a
    tall card, since five side-by-side strips don't fit 375px. */
 @media (max-width:640px){
   .sh-discover{flex-direction:column;height:auto;gap:8px}
-  .sh-discover-card{flex:none;height:58px;min-width:0;border-radius:16px;background-size:cover;
+  .sh-discover-card{flex:none;height:58px;min-width:0;border-radius:16px;
       transition:height .5s var(--ease),border-radius .5s var(--ease),box-shadow .35s ease}
   .sh-discover-card.is-open{height:150px;border-radius:18px}
   .sh-discover-card:not(.is-open) .sh-discover-shade{height:100%;background:rgba(4,24,17,.55)}
-  .sh-discover-label{left:8px;bottom:6px}
+  .sh-discover-label{left:9px;bottom:9px}
   .sh-discover-card.is-open .sh-discover-label{left:14px;bottom:14px}
   /* Collapsed bars still need their name — there is room for it here. */
   .sh-discover-card:not(.is-open) .sh-discover-text{display:flex}
   .sh-discover-card:not(.is-open) .sh-discover-title{font-size:15.5px}
+  .sh-discover-card:not(.is-open) .sh-discover-desc{display:none}
   .sh-discover-title{font-size:18px}
   .sh-discover-go{right:12px;top:12px;height:32px;padding:0 12px;font-size:12px}
+  .sh-discover-card:not(.is-open) .sh-discover-more{display:none}
+  .sh-discover-card.is-open .sh-discover-more{right:92px;font-size:13px}
 }
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}
@@ -479,7 +519,13 @@ export default function Hero() {
                     setOpenDiscover(i);
                   }}
                 >
+                  <span className="sh-discover-bg" aria-hidden="true" />
                   <span className="sh-discover-shade" aria-hidden="true" />
+                  <p className="sh-discover-more">
+                    {c.blurb.split(" ").map((word, w) => (
+                      <Fragment key={w}><span style={{ "--w": w }}>{word}</span>{" "}</Fragment>
+                    ))}
+                  </p>
                   <span className="sh-discover-label">
                     <span className={`sh-discover-ic sh-ic-${c.tint}`} aria-hidden="true">{c.icon}</span>
                     <span className="sh-discover-text">
