@@ -223,39 +223,43 @@ const css = `.sh-hero{
    (~260x120): 150px tall, the open card ~1.6x a closed one (flex-grow 1.6
    vs 1) rather than claiming the whole row, so every card stays a usable,
    readable tile. */
-.sh-discover{display:flex;gap:14px;height:150px;margin-top:40px}
+.sh-discover{display:flex;gap:12px;height:116px;margin-top:32px}
 .sh-discover-card{
     --ease:cubic-bezier(.05,.61,.41,.95);
     position:relative;flex:1 1 0;min-width:0;overflow:hidden;
-    border-radius:20px;cursor:pointer;text-decoration:none;color:#fff;font-family:var(--sk-font);
+    border-radius:16px;cursor:pointer;text-decoration:none;color:#fff;font-family:var(--sk-font);
     background-color:var(--sk-green-deep);
     box-shadow:0 14px 30px -18px rgba(11,46,32,.45);
     transition:flex-grow .5s var(--ease),border-radius .5s var(--ease),box-shadow .35s ease,transform .35s ease;
   }
 /* The picture sits on its own layer so it can zoom on hover without
-   resizing the card. */
+   resizing the card. It rests slightly blurred, so the row reads as a soft
+   band under the hero rather than five busy photos, and sharpens on hover /
+   focus. The resting scale(1.06) pushes the blur's soft, see-through edge
+   outside the card's clipped corners. */
 .sh-discover-bg{position:absolute;inset:0;background:var(--art) center/cover no-repeat;
-    transform:scale(1.001);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+    filter:blur(2.5px);transform:scale(1.06);
+    transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .45s ease}
 .sh-discover-card:hover .sh-discover-bg,
-.sh-discover-card:focus-visible .sh-discover-bg{transform:scale(1.09)}
+.sh-discover-card:focus-visible .sh-discover-bg{filter:none;transform:scale(1.1)}
 .sh-discover-card:not(.is-open):hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px rgba(11,46,32,.55)}
-.sh-discover-card.is-open{flex-grow:1.6;border-radius:20px;cursor:pointer;
+.sh-discover-card.is-open{flex-grow:1.6;border-radius:16px;cursor:pointer;
     box-shadow:0 30px 50px -22px rgba(11,46,32,.55)}
 .sh-discover-card:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px}
 /* Bottom scrim so the label reads over any part of the artwork. */
-.sh-discover-shade{position:absolute;inset:auto 0 0 0;height:96px;
+.sh-discover-shade{position:absolute;inset:auto 0 0 0;height:80px;
     background:linear-gradient(to top,rgba(4,24,17,.78),rgba(4,24,17,0));
     transition:height .5s var(--ease)}
-.sh-discover-card:not(.is-open) .sh-discover-shade{height:84px}
+.sh-discover-card:not(.is-open) .sh-discover-shade{height:70px}
 /* Hover / keyboard focus: the shade climbs to cover the card and a one-line
    description fades up word by word (each word carries its own --w index for
    the stagger), sitting above the title row. */
 .sh-discover-card:hover .sh-discover-shade,
 .sh-discover-card:focus-visible .sh-discover-shade{height:100%;
     background:linear-gradient(to top,rgba(4,24,17,.88) 30%,rgba(4,24,17,.35))}
-.sh-discover-more{position:absolute;left:14px;right:14px;top:14px;margin:0;
-    font-size:12.5px;line-height:1.45;font-weight:500;color:#fff;pointer-events:none;
-    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sh-discover-more{position:absolute;left:12px;right:12px;top:10px;margin:0;
+    font-size:12px;line-height:1.4;font-weight:500;color:#fff;pointer-events:none;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sh-discover-card.is-open .sh-discover-more{right:96px;font-size:13px}
 .sh-discover-more span{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(4px);
     transition:opacity .25s ease,transform .25s ease,filter .25s ease}
@@ -267,24 +271,24 @@ const css = `.sh-hero{
 .sh-discover-card.is-open:hover .sh-discover-desc{opacity:0}
 .sh-discover-card:hover .sh-discover-ic{transform:scale(1.08) rotate(-6deg)}
 .sh-discover-ic{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.sh-discover-label{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;height:40px;
+.sh-discover-label{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:9px;height:34px;
     transition:left .5s var(--ease),bottom .5s var(--ease)}
-.sh-discover-card.is-open .sh-discover-label{left:14px;bottom:14px}
-.sh-discover-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+.sh-discover-card.is-open .sh-discover-label{left:12px;bottom:11px}
+.sh-discover-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
     background:#fff;color:var(--sk-green-deep);box-shadow:0 6px 16px rgba(0,0,0,.18)}
-.sh-discover-ic svg{width:19px;height:19px}
+.sh-discover-ic svg{width:17px;height:17px}
 .sh-ic-g{color:var(--sk-green)}.sh-ic-o{color:var(--sk-gold-deep)}.sh-ic-v{color:var(--sk-violet)}.sh-ic-b{color:var(--sk-blue)}
 .sh-discover-card:not(.is-open) .sh-discover-ic{margin-left:0}
 .sh-discover-text{min-width:0;display:flex;flex-direction:column;white-space:nowrap}
 .sh-discover-title,.sh-discover-desc{position:relative;opacity:0;left:20px;
     transition:opacity .5s var(--ease),left .5s var(--ease)}
-.sh-discover-title{font-size:16px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
-.sh-discover-desc{font-size:12.5px;color:rgba(255,255,255,.86);transition-delay:.05s}
+.sh-discover-title{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.sh-discover-desc{font-size:12px;color:rgba(255,255,255,.86);transition-delay:.05s}
 .sh-discover-card .sh-discover-title{opacity:1;left:0}
 .sh-discover-card.is-open .sh-discover-desc{opacity:1;left:0;transition-delay:.15s}
 .sh-discover-card.is-open .sh-discover-desc{transition-delay:.2s}
 /* "Open" pill — the hint that a second click goes through. */
-.sh-discover-go{position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;
+.sh-discover-go{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;
     border-radius:999px;background:#fff;color:var(--sk-green-deep);font-size:12px;font-weight:700;
     opacity:0;transform:translateX(12px);pointer-events:none;
     transition:opacity .35s ease,transform .45s var(--ease)}
@@ -332,14 +336,15 @@ const css = `.sh-hero{
   .sh-photo{height:240px}
 }
 @media (max-width:980px){
-  .sh-discover{height:140px;gap:10px;margin-top:32px}
-  .sh-discover-card{border-radius:18px}
+  .sh-discover{height:108px;gap:10px;margin-top:28px}
+  .sh-discover-card{border-radius:15px}
   .sh-discover-card:not(.is-open) .sh-discover-text{display:none}
-  .sh-discover-ic{width:40px;height:40px}
-  .sh-discover-ic svg{width:19px;height:19px}
   .sh-discover-label{left:10px;bottom:10px}
 }
 @media (hover:none){
+  /* No hover to sharpen the photo on touch screens: the open card shows it
+     sharp instead, the collapsed ones stay soft. */
+  .sh-discover-card.is-open .sh-discover-bg{filter:none}
   .sh-discover-card.is-open .sh-discover-shade{height:100%;
       background:linear-gradient(to top,rgba(4,24,17,.88) 30%,rgba(4,24,17,.35))}
   .sh-discover-card.is-open .sh-discover-more span{opacity:1;transform:none;filter:none;
@@ -350,9 +355,9 @@ const css = `.sh-hero{
    tall card, since five side-by-side strips don't fit 375px. */
 @media (max-width:640px){
   .sh-discover{flex-direction:column;height:auto;gap:8px}
-  .sh-discover-card{flex:none;height:58px;min-width:0;border-radius:16px;
+  .sh-discover-card{flex:none;height:52px;min-width:0;border-radius:14px;
       transition:height .5s var(--ease),border-radius .5s var(--ease),box-shadow .35s ease}
-  .sh-discover-card.is-open{height:150px;border-radius:18px}
+  .sh-discover-card.is-open{height:124px;border-radius:16px}
   .sh-discover-card:not(.is-open) .sh-discover-shade{height:100%;background:rgba(4,24,17,.55)}
   .sh-discover-label{left:9px;bottom:9px}
   .sh-discover-card.is-open .sh-discover-label{left:14px;bottom:14px}
@@ -360,7 +365,7 @@ const css = `.sh-hero{
   .sh-discover-card:not(.is-open) .sh-discover-text{display:flex}
   .sh-discover-card:not(.is-open) .sh-discover-title{font-size:15.5px}
   .sh-discover-card:not(.is-open) .sh-discover-desc{display:none}
-  .sh-discover-title{font-size:18px}
+  .sh-discover-title{font-size:16px}
   .sh-discover-go{right:12px;top:12px;height:32px;padding:0 12px;font-size:12px}
   .sh-discover-card:not(.is-open) .sh-discover-more{display:none}
   .sh-discover-card.is-open .sh-discover-more{right:92px;font-size:13px}
