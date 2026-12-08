@@ -27,10 +27,11 @@
  * Renders inside the marketing <Page> (site Navbar + Footer) — see App.jsx.
  * Styles: src/css/TeachIntro.css, all `ti-` scoped, colours via --sk-*.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuthModal } from "../contexts/AuthModalContext";
+import { TEACHER_ACADEMY_URL, TEACHER_SKILL_URL } from "../config/urls";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
 import "../css/TeachIntro.css";
 
@@ -89,23 +90,23 @@ const TRACKS = {
     lead: "Join the academy's roster and teach CBSE and MBSE subjects to school students in Classes 8–12.",
     facts: [
       { k: "You teach", v: "Class 8–12 students" },
-      { k: "You earn", v: "Monthly faculty salary" },
+      { k: "You earn", v: "Paid by the academy" },
       { k: "You start", v: "After a 1–3 day review" },
     ],
     features: [
       { icon: "file-text", title: "Curriculum-based teaching", body: "Teach assigned subjects that follow the board syllabus — CBSE and MBSE (Mizoram Board)." },
       { icon: "live", title: "Scheduled live classes", body: "Teach live on a fixed timetable. The academy handles scheduling and student management." },
-      { icon: "calendar", title: "Stable monthly earnings", body: "A reliable monthly income — no need to find students, the academy brings them to you." },
-      { icon: "certificate", title: "Verified faculty badge", body: "A verified Faculty badge on your profile builds trust with students and parents." },
+      { icon: "users", title: "Students come to you", body: "No need to find or sign up students — the academy enrols them and assigns you to the batch." },
+      { icon: "dashboard", title: "One faculty dashboard", body: "Your batches, timetable, materials, assignments and grading all live in one place." },
     ],
     stepsNew: [
       { h: "Fill in your faculty application", p: "Your qualifications, teaching experience and the subjects, classes and streams you want to teach — then sign and upload the faculty agreement." },
-      { h: "Verify your email & admin review", p: "Verify your email; the academy team then reviews your application within 1–3 working days. You can log in meanwhile — the Faculty track shows as in review." },
+      { h: "Verify your email & admin review", p: "Verify your email; the academy team then reviews your application within 1–3 working days. You can log in meanwhile — your teaching dashboard shows it as in review until the decision is made." },
       { h: "Get approved & start teaching", p: "Once approved you're assigned classes, your faculty dashboard is activated and you can start teaching." },
     ],
     stepsSignedIn: [
       { h: "Apply for the Faculty track", p: "Add a Faculty application to your account. If you already teach on Skill Dev, that listing stays live." },
-      { h: "Admin review", p: "The academy team verifies your qualifications within 1–3 working days. You'll be notified by email." },
+      { h: "Admin review", p: "The academy team verifies your qualifications within 1–3 working days. The decision shows up in your teaching dashboard." },
       { h: "Get approved & start teaching", p: "Once approved you're assigned classes, your faculty dashboard is activated and you can start teaching." },
     ],
     bestFor: "Qualified school teachers and subject specialists who want a steady, structured role.",
@@ -123,7 +124,7 @@ const TRACKS = {
       { icon: "quiz", t: "Quizzes that students take and that mark themselves" },
     ],
     cta: "Apply as faculty",
-    note: "If you don't log in to your faculty account within 3 days of approval, the approval expires — keep an eye on your email.",
+    note: "We don't email you when the review is done — check your teaching dashboard for the decision, with a reason if it isn't approved.",
   },
 };
 
@@ -138,7 +139,7 @@ const CMP = [
   { k: "Who you teach", skill: "Anyone, any age", faculty: "Class 8–12 students" },
   { k: "What you teach", skill: "Your own course or 1-on-1", faculty: "CBSE / MBSE syllabus" },
   { k: "Schedule", skill: "You set your own slots", faculty: "Academy assigns a timetable" },
-  { k: "Payment", skill: "Per session / course", faculty: "Monthly faculty salary" },
+  { k: "Payment", skill: "Per session / course", faculty: "Paid by the academy, per your agreement" },
   { k: "Screening", skill: "Open — no review", faculty: "Admin review · 1–3 days" },
   { k: "Documents", skill: "None", faculty: "Qualifications + signed agreement" },
 ];
@@ -150,17 +151,47 @@ const FAQS = [
   { t: "skill", q: "What does it cost me to list?", a: "Nothing. You keep your learning account and your student profiles exactly as they are." },
   { t: "skill", q: "Can I change my mind later?", a: "Yes. You can edit or empty your profile at any time, which takes your listing back out of search." },
   { t: "faculty", q: "What subjects can faculty teach?", a: "Core CBSE and MBSE subjects for Classes 8–12 — Mathematics, Science, English, Social Science, Hindi and more — plus competitive exam courses. The academy matches you to your area of expertise." },
-  { t: "faculty", q: "How is faculty pay calculated?", a: "Pay is based on the number of classes conducted in a month, agreed during onboarding. The academy handles all collections from students." },
-  { t: "faculty", q: "What if my faculty application is rejected?", a: "You'll be notified by email and can re-apply with updated credentials. Any Skill Dev listing you have is never affected." },
+  { t: "faculty", q: "How are faculty paid?", a: "By the academy, on the terms set out in the faculty agreement you sign when you apply — read it before you sign. Students enrol and pay through ShikshaCom, so you never collect fees yourself." },
+  { t: "faculty", q: "What if my faculty application is rejected?", a: "The decision and the reason show up in your teaching dashboard, and you can apply again from this page with updated details. Any Skill Dev listing you have is never affected." },
   { t: "both", q: "When can I become a career counsellor?", a: "Counselling opens to new applicants soon. Once it does, you'll be able to add it to the same account from this page." },
 ];
 
 const isTrack = (t) => t === "skill" || t === "faculty";
 
+/* What a signed-in account already holds, from the same endpoint BecomeTeacher
+   uses (GET /accounts/identities/teacher/ → tracks.{skill,academy}). Statuses
+   are approved | pending | rejected | locked; "pending" and "approved" are
+   "held" server-side and can't be applied for again. Anything else — signed
+   out, an unverified email (the endpoint 403s), a network error — leaves the
+   page in its plain "apply" state, which is the right fallback. */
+const DASH_URL = { faculty: TEACHER_ACADEMY_URL, skill: TEACHER_SKILL_URL };
+const STATUS_UI = {
+  approved: { chip: "You teach here", tone: "ok" },
+  pending:  { chip: "In review", tone: "wait" },
+  rejected: { chip: "Not approved", tone: "no" },
+};
+const statusCopy = (key, st) => {
+  const name = key === "skill" ? "Skill Dev" : "Academy faculty";
+  if (st === "approved") return {
+    h: `You're already ${key === "skill" ? "teaching on Skill Dev" : "Academy faculty"}`,
+    p: key === "skill"
+      ? "This track is live on your account. Manage your profile, availability and bookings from your expert dashboard."
+      : "This track is approved on your account. Your batches, classes and grading are in your faculty dashboard.",
+    cta: key === "skill" ? "Go to your expert dashboard" : "Go to your faculty dashboard",
+  };
+  if (st === "pending") return {
+    h: `Your ${name} application is in review`,
+    p: "The academy team usually decides within 1–3 working days. We don't email the decision — it shows up in your teaching dashboard.",
+    cta: "Open your teaching dashboard",
+  };
+  return null;
+};
+
 export default function FacultyIntro() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, getTeacherIdentity } = useAuth();
+  const [held, setHeld] = useState({});
   const { openAuth } = useAuthModal();
   const isNewVisitor = !authLoading && !isAuthenticated;
 
@@ -172,6 +203,23 @@ export default function FacultyIntro() {
 
   useEffect(() => { document.title = "Teach on ShikshaCom"; }, []);
 
+  useEffect(() => {
+    if (!isAuthenticated) { setHeld({}); return undefined; }
+    let cancelled = false;
+    getTeacherIdentity()
+      .then((r) => {
+        if (!cancelled) setHeld({ skill: r?.tracks?.skill, faculty: r?.tracks?.academy });
+      })
+      .catch(() => { if (!cancelled) setHeld({}); });
+    return () => { cancelled = true; };
+    // getTeacherIdentity is recreated each provider render; the account is
+    // what matters, and that is captured by isAuthenticated.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
+
+  const status = held[active];
+  const statusInfo = statusCopy(active, status);
+
   const select = (key) => {
     const next = new URLSearchParams(params);
     next.set("track", key);
@@ -179,6 +227,10 @@ export default function FacultyIntro() {
   };
 
   const apply = (key = active) => {
+    if (held[key] === "approved" || held[key] === "pending") {
+      window.location.href = DASH_URL[key];
+      return;
+    }
     if (key === "skill") {
       if (isNewVisitor) { openAuth({ reason: "teach", intent: "teach", track: "skill" }); return; }
       navigate("/become-a-teacher?track=skill");
@@ -223,7 +275,9 @@ export default function FacultyIntro() {
                 >
                   <span className="ti-track__top">
                     <span className="ti-track__ic"><ScribbleIcon name={t.icon} size={26} /></span>
-                    <span className="ti-track__check" aria-hidden="true"><ScribbleIcon name="check" size={14} /></span>
+                    {STATUS_UI[held[k]]
+                      ? <span className={`ti-status ti-status--${STATUS_UI[held[k]].tone}`}>{STATUS_UI[held[k]].chip}</span>
+                      : <span className="ti-track__check" aria-hidden="true"><ScribbleIcon name="check" size={14} /></span>}
                   </span>
                   <span className="ti-track__eyebrow">{t.eyebrow}</span>
                   <span className="ti-track__title">{t.title}</span>
@@ -316,6 +370,22 @@ export default function FacultyIntro() {
             </div>
 
             <aside className="ti-apply">
+              {statusInfo ? (
+                <div className={`ti-held ti-held--${STATUS_UI[status].tone}`}>
+                  <span className={`ti-status ti-status--${STATUS_UI[status].tone}`}>{STATUS_UI[status].chip}</span>
+                  <h3>{statusInfo.h}</h3>
+                  <p>{statusInfo.p}</p>
+                  <button type="button" className="ti-btn ti-btn--solid ti-btn--block" onClick={() => apply()}>
+                    {statusInfo.cta}
+                    <ScribbleIcon name="arrow-right" size={16} />
+                  </button>
+                </div>
+              ) : (<>
+              {status === "rejected" && (
+                <p className="ti-apply__rejected">
+                  Your last application wasn't approved — the reason is in your teaching dashboard. You can apply again below.
+                </p>
+              )}
               <h3>How to {active === "skill" ? "start" : "apply"}</h3>
               <ol className="ti-steps">
                 {steps.map((s, i) => (
@@ -330,7 +400,7 @@ export default function FacultyIntro() {
               </ol>
               {track.note && <p className="ti-apply__note">{track.note}</p>}
               <button type="button" className="ti-btn ti-btn--solid ti-btn--block" onClick={() => apply()}>
-                {track.cta}
+                {status === "rejected" ? "Apply again" : track.cta}
                 <ScribbleIcon name="arrow-right" size={16} />
               </button>
               {isNewVisitor && (
@@ -340,6 +410,7 @@ export default function FacultyIntro() {
                   and add teaching to it.
                 </p>
               )}
+              </>)}
             </aside>
           </div>
         </div>
@@ -405,10 +476,10 @@ export default function FacultyIntro() {
             </div>
             <div className="ti-cta__btns">
               <button type="button" className="ti-btn ti-btn--white" onClick={() => apply("faculty")}>
-                Apply as faculty <ScribbleIcon name="arrow-right" size={16} />
+                {statusCopy("faculty", held.faculty)?.cta || "Apply as faculty"} <ScribbleIcon name="arrow-right" size={16} />
               </button>
               <button type="button" className="ti-btn ti-btn--outline" onClick={() => apply("skill")}>
-                Start on Skill Dev <ScribbleIcon name="arrow-right" size={16} />
+                {statusCopy("skill", held.skill)?.cta || "Start on Skill Dev"} <ScribbleIcon name="arrow-right" size={16} />
               </button>
             </div>
           </div>

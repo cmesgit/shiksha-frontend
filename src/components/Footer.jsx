@@ -99,9 +99,11 @@ const Footer = () => {
               {/* The Skill Dev half of the same offer. Its absence here (and
                   in the Navbar drawer) is why the track had no public door. */}
               <li><Link to="/become-faculty?track=skill">Teach on Skill Dev</Link></li>
-              {/* The third provider track. Absent for the same reason Skill
-                  Dev's was, with the same consequence — see the note above. */}
-              <li><Link to="/become-counsellor">Become a Counsellor</Link></li>
+              {/* "Become a Counsellor" was linked here until 2026-12-08. The
+                  teach chooser (/become-faculty) now shows counselling as
+                  "coming soon" by decision, so the footer stops offering it.
+                  /become-counsellor itself still works for direct links —
+                  restore this line when counselling opens to applicants. */}
             </ul>
           </div>
 

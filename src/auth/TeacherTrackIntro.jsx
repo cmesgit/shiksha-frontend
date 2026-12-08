@@ -29,7 +29,7 @@ const TRACKS = [
     title: "Faculty teacher",
     lead: "Teach CBSE and MBSE subjects to a Class 8–12 batch, with a timetable, assignments and grading.",
     points: [
-      "Monthly faculty salary — the academy brings the students.",
+      "Paid by the academy — and the academy brings the students.",
       "Reviewed by our team first — usually 1–3 working days.",
       "You'll need your qualifications and a signed faculty agreement.",
     ],

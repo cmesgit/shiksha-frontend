@@ -294,7 +294,7 @@ export default function BecomeTeacher() {
         </h1>
         <p className="af-sub">
           {reviewing
-            ? "Our team will review your application. You’ll hear from us by email — and you can keep using your account for learning in the meantime."
+            ? "Our team will review your application, usually within 1–3 working days. The decision shows up in your teaching dashboard — and you can keep using your account for learning in the meantime."
             : gaps.length
               ? "Your Skill Dev teaching is active — but your listing stays hidden from learners until your profile is complete."
               : "Your Skill Dev teaching is active, and your profile is complete."}
