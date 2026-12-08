@@ -6,6 +6,16 @@ import CtaLink from "./CtaLink";
 import { PLAY_DEMO_EVENT } from "./DemoVideoButton";
 import ScribbleIcon from "../icons/ScribbleIcon";
 import heroPhoto from "../../assets/home/hero.jpg";
+import heroBg1 from "../../assets/home/hero-bg-1.jpg";
+import heroBg2 from "../../assets/home/hero-bg-2.jpg";
+import heroBg3 from "../../assets/home/hero-bg-3.jpg";
+import heroBg4 from "../../assets/home/hero-bg-4.jpg";
+
+// Faint photographic backdrop behind the whole hero, crossfading slowly
+// through these. Decorative only (empty alt, aria-hidden) and kept well under
+// the mint wash so the headline contrast is unchanged.
+const HERO_BG_PHOTOS = [heroBg1, heroBg2, heroBg3, heroBg4];
+const HERO_BG_SECONDS = 8;
 
 /* Hero visual v4 (photo + overlay + update cards, design_handoff_homepage_v5
    §3.1) is wired to GET /content/home/hero-highlights/ — a real "just
@@ -65,6 +75,23 @@ const css = `.sh-hero{
     padding-bottom:40px;
   }
 .sh-wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
+/* Photo backdrop: four photos stacked and crossfaded on one shared loop
+   (each owns 1/4 of the cycle), with a slow drift. They sit at low opacity
+   and under a mint wash, so the section still reads as mint and the logo
+   mark (.sh-hero-copy::before) lands on top as part of the same texture. */
+.sh-hero-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.sh-hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    opacity:0;animation:shHeroBg calc(var(--n) * var(--dur)) linear infinite;
+    animation-delay:calc(var(--i) * var(--dur) - var(--dur) * .25)}
+.sh-hero-bg::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--sk-mint) 80%,transparent) 0%,color-mix(in srgb,var(--sk-mint) 45%,transparent) 60%,color-mix(in srgb,var(--sk-mint) 30%,transparent) 100%)}
+@keyframes shHeroBg{
+    0%{opacity:0;transform:scale(1.08)}
+    6%{opacity:.38}
+    25%{opacity:.38}
+    31%{opacity:0;transform:scale(1)}
+    100%{opacity:0;transform:scale(1)}
+  }
 .sh-hero-grid{
     display:grid;
     grid-template-columns:1.04fr 1fr;
@@ -284,6 +311,8 @@ const css = `.sh-hero{
 @media (prefers-reduced-motion:reduce){
   .sh-hero *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .sh-rise{opacity:1!important;transform:none!important}
+  .sh-hero-bg img{opacity:0!important}
+  .sh-hero-bg img:first-child{opacity:.38!important}
 }`;
 
 export default function Hero() {
@@ -373,6 +402,22 @@ export default function Hero() {
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="sh-hero" aria-labelledby="sh-hero-title">
+        <div
+          className="sh-hero-bg"
+          aria-hidden="true"
+          style={{ "--n": HERO_BG_PHOTOS.length, "--dur": `${HERO_BG_SECONDS}s` }}
+        >
+          {HERO_BG_PHOTOS.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              decoding="async"
+              loading={i === 0 ? "eager" : "lazy"}
+              style={{ "--i": i }}
+            />
+          ))}
+        </div>
         <div className="sh-wrap">
           <div className="sh-hero-grid">
             <div className="sh-hero-copy" aria-busy={copyLoading}>
