@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { useExplore } from "./ExploreStore";
 import {
   getDocumentsByIds, listCollections, parseCount, getMe, getAuthor,
@@ -67,6 +68,7 @@ function PreviewCard({ title, onSeeAll, empty, children }) {
 }
 
 export default function ExploreDashboardPage() {
+  const { openAuth } = useAuthModal();
   const nav = useNavigate();
   const { isAuthenticated } = useAuth();
   const store = useExplore();
@@ -219,7 +221,7 @@ export default function ExploreDashboardPage() {
           <p style={{ font: "400 14px Poppins,sans-serif", color: "rgba(14,28,15,.55)", margin: "0 0 20px" }}>
             Sign in to see your reading history, uploads, saved documents and collections.
           </p>
-          <button className="exp-btn exp-btn-primary" onClick={() => nav(`/login?next=${encodeURIComponent("/explore/dashboard")}`)}>Sign in</button>
+          <button className="exp-btn exp-btn-primary" onClick={() => openAuth({ mode: "login", next: "/explore/dashboard" })}>Sign in</button>
         </div>
       </div>
     );

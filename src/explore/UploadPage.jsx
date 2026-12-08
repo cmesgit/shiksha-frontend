@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { useExplore } from "./ExploreStore";
 import { getOverview, verificationEnabled } from "./verificationApi";
 import { getFacets, uploadDocument } from "./exploreApi";
@@ -177,6 +178,7 @@ function TagPicker({ tree, tags, onAdd, onRemove }) {
 
 export default function UploadPage() {
   const nav = useNavigate();
+  const { openAuth } = useAuthModal();
   const { isAuthenticated } = useAuth();
   const store = useExplore();
   const fileRef = useRef(null);
@@ -218,7 +220,7 @@ export default function UploadPage() {
       <div className="exp"><div className="exp-wrap exp-empty" style={{ paddingTop: 90 }}>
         <h3>Sign in to upload</h3>
         <p>You need an account to share documents with the community.</p>
-        <button className="exp-btn exp-btn-primary" style={{ marginTop: 16 }} onClick={() => nav(`/login?next=${encodeURIComponent("/explore/upload")}`)}>Log in</button>
+        <button className="exp-btn exp-btn-primary" style={{ marginTop: 16 }} onClick={() => openAuth({ mode: "login", next: "/explore/upload" })}>Log in</button>
       </div></div>
     );
   }

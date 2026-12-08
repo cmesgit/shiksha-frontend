@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getDashboard } from "../../api/forum";
 import { useForum } from "../ForumContext";
 import { useAuth } from "../../contexts/AuthContext";
+import { useAuthModal } from "../../contexts/AuthModalContext";
 import { timeAgo, initialsOf, colorFor } from "../utils";
 import ScribbleIcon from "../../components/icons/ScribbleIcon";
 
@@ -55,6 +56,7 @@ const ACT_VERB = { question: "Question asked", answer: "Answer given", post: "Po
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const { openAuth } = useAuthModal();
   const { me } = useForum();
   const { isAuthenticated } = useAuth();
   const [data, setData] = useState(null);
@@ -71,7 +73,7 @@ export default function DashboardPage() {
       <div className="fm2-card" style={{ padding: "48px 24px", textAlign: "center", maxWidth: 460, margin: "0 auto" }}>
         <div style={{ font: "800 16px Montserrat,sans-serif", color: "#125027", marginBottom: 8 }}>Your forum dashboard</div>
         <p style={{ font: "400 13px Poppins,sans-serif", color: "#8a9e82", marginBottom: 16 }}>Sign in to see your activity, notifications and saved discussions.</p>
-        <button className="fm2-btn-outline" onClick={() => navigate(`/login?next=${encodeURIComponent("/forum/dashboard")}`)} style={{ padding: "10px 24px", borderRadius: 50 }}>Sign in</button>
+        <button className="fm2-btn-outline" onClick={() => openAuth({ mode: "login", next: "/forum/dashboard" })} style={{ padding: "10px 24px", borderRadius: 50 }}>Sign in</button>
       </div>
     );
   }

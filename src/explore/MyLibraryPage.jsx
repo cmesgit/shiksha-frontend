@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { useExplore } from "./ExploreStore";
 import {
   getDocumentsByIds, getMyUploads, deleteDocument,
@@ -34,6 +35,7 @@ const TABS = ["Saved", "My Uploads", "Following", "Collections"];
 
 export default function MyLibraryPage() {
   const nav = useNavigate();
+  const { openAuth } = useAuthModal();
   const { isAuthenticated } = useAuth();
   const store = useExplore();
   // ⚠ `saved`, NOT `lib.saved`. ExploreStore's context value SPREADS lib
@@ -193,7 +195,7 @@ export default function MyLibraryPage() {
         <div className="exp-empty">
           <p>Sign in to keep sets you find in Browse, see your uploads, your collections and who you follow.</p>
           <button className="exp-btn exp-btn-primary"
-            onClick={() => nav("/login?next=/explore/dashboard")}>Log in</button>
+            onClick={() => openAuth({ mode: "login", next: "/explore/dashboard" })}>Log in</button>
         </div>
       </div></div>
     );
