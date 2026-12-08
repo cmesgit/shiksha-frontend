@@ -7,19 +7,34 @@ import { getBlogCardsPage } from "../api/contentApi";
 import { BLOG_CLASSES, BLOG_PAGE_SIZE, BLOG_SORTS, BLOG_SUBJECTS, blogFilters } from "../utils/blogBrowse";
 import "../css/Blogs.css";
 
+const publishedLabel = (iso) => {
+  const date = iso ? new Date(iso) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    : "";
+};
+
 // Study-specific cards leave the shared dashboard BlogCard contract intact.
 function StudyCard({ post, priority }) {
   const [imageFailed, setImageFailed] = useState(false);
   return (
     <article className="study-card">
       <Link to={`/blogs/${post.slug}`} className="study-card-link">
-        <div className="study-card-cover">
+        {/* In-flow spacer keeps the card's height; the media layer is absolute
+            so on hover it can grow over the whole card and fade behind the text. */}
+        <div className="study-card-cover" aria-hidden="true" />
+        <div className="study-card-media">
           {post.thumbnail && !imageFailed ? (
             <img src={post.thumbnail} alt="" width="640" height="360"
               loading={priority ? "eager" : "lazy"} decoding="async"
               fetchPriority={priority ? "high" : "auto"} onError={() => setImageFailed(true)} />
           ) : <div className="study-card-placeholder" aria-hidden="true"><ScribbleIcon name="book" size={42} /><span>{post.category || "Study guide"}</span></div>}
         </div>
+        {post.readingMinutes > 0 && (
+          <div className="study-card-hoverbar">
+            <span className="study-card-clock"><ScribbleIcon name="clock" size={15} aria-hidden="true" />{post.readingMinutes} min</span>
+          </div>
+        )}
         <div className="study-card-body">
           <div className="study-card-meta">
             <span>{post.category || "General"}</span>
@@ -30,7 +45,7 @@ function StudyCard({ post, priority }) {
           {post.subtitle && <p className="study-card-excerpt">{post.subtitle}</p>}
           <div className="study-card-footer">
             <span>Read article <ScribbleIcon name="arrow-right" size={16} aria-hidden="true" /></span>
-            {post.readingMinutes > 0 && <span className="study-card-time">{post.readingMinutes} min read</span>}
+            {publishedLabel(post.publishAt) && <span className="study-card-time">{publishedLabel(post.publishAt)}</span>}
           </div>
         </div>
       </Link>
