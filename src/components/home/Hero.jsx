@@ -84,11 +84,11 @@ const css = `.sh-hero{
     opacity:0;animation:shHeroBg calc(var(--n) * var(--dur)) linear infinite;
     animation-delay:calc(var(--i) * var(--dur) - var(--dur) * .25)}
 .sh-hero-bg::after{content:"";position:absolute;inset:0;
-    background:linear-gradient(90deg,color-mix(in srgb,var(--sk-mint) 80%,transparent) 0%,color-mix(in srgb,var(--sk-mint) 45%,transparent) 60%,color-mix(in srgb,var(--sk-mint) 30%,transparent) 100%)}
+    background:linear-gradient(90deg,color-mix(in srgb,var(--sk-mint) 72%,transparent) 0%,color-mix(in srgb,var(--sk-mint) 35%,transparent) 60%,color-mix(in srgb,var(--sk-mint) 20%,transparent) 100%)}
 @keyframes shHeroBg{
     0%{opacity:0;transform:scale(1.08)}
-    6%{opacity:.38}
-    25%{opacity:.38}
+    6%{opacity:.55}
+    25%{opacity:.55}
     31%{opacity:0;transform:scale(1)}
     100%{opacity:0;transform:scale(1)}
   }
@@ -312,7 +312,7 @@ const css = `.sh-hero{
   .sh-hero *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .sh-rise{opacity:1!important;transform:none!important}
   .sh-hero-bg img{opacity:0!important}
-  .sh-hero-bg img:first-child{opacity:.38!important}
+  .sh-hero-bg img:first-child{opacity:.55!important}
 }`;
 
 export default function Hero() {
