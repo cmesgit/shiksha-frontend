@@ -1,0 +1,261 @@
+/* Band card — ported from "Blog Card Design"
+   (codepen.io/rabakilgur/pen/RYpVQz) for the two home bands:
+   TeachersStudents ("For learners") and SkillDevBand ("Skill Dev").
+
+   What is kept from the pen: the photo pinned to one side of a single white
+   card, the angled white wedge that cuts between photo and copy, the faint
+   accent gradient washing in from the photo side, the accent bar that grows
+   on hover, the photo's slow scale+rotate on hover, and the ticket-shaped
+   tags. The pen alternates sides with :nth-child(2n); our two bands are
+   separate components in separate sections, so the flip is an explicit
+   `.bc-card.is-flipped` class instead.
+
+   What is deliberately NOT ported: the pen's fixed 1000x300px box and its
+   absolutely-positioned innards. Our copy is a heading + paragraph + chips +
+   two buttons and must reflow, so the card is a grid and the wedge is the
+   only absolutely-positioned piece. Colours resolve through --sk-* tokens,
+   with the per-band accent passed in as --bc-accent.
+
+   This also replaces the per-photo mouse tilt (useTiltCard) these two bands
+   used to carry: the photo is inside the card now, and tilting it on its own
+   fought the card's own hover lift. */
+
+.bc-sec {
+  position: relative;
+  overflow: hidden;
+  background: var(--sk-mint);
+}
+.bc-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.bc-card,
+.bc-card * { box-sizing: border-box; }
+
+.bc-card {
+  --bc-accent: var(--sk-green);
+  position: relative;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  min-height: 420px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid var(--sk-line-2);
+  overflow: hidden;
+  box-shadow: var(--sk-sh-sm);
+  transition: box-shadow .25s ease, transform .25s ease;
+}
+.bc-card.is-flipped { grid-template-columns: 1fr 44%; }
+.bc-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sk-sh-lg);
+}
+
+/* The pen's tinted wash: accent bleeding in from the photo side and gone by
+   the middle of the card. Sits under the copy (which is z-index 2). */
+.bc-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(-70deg, var(--bc-accent), transparent 50%);
+  opacity: .09;
+  pointer-events: none;
+  z-index: 1;
+}
+.bc-card.is-flipped::before {
+  background-image: linear-gradient(-250deg, var(--bc-accent), transparent 50%);
+}
+
+.bc-media {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+}
+.bc-card.is-flipped .bc-media { grid-column: 2; grid-row: 1; }
+.bc-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.bc-card:hover .bc-media img { transform: scale(1.05) rotate(1deg); }
+
+/* The signature: a white parallelogram standing on the seam, so the photo
+   ends on a slant instead of a straight edge. */
+.bc-media::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  right: -34px;
+  height: 140%;
+  width: 64px;
+  background: #fff;
+  transform: rotate(8deg);
+  z-index: 2;
+}
+.bc-card.is-flipped .bc-media::after {
+  right: auto;
+  left: -34px;
+  transform: rotate(-8deg);
+}
+
+.bc-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 44px 48px 44px 40px;
+  justify-content: center;
+}
+.bc-card.is-flipped .bc-body {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 44px 40px 44px 48px;
+}
+/* The faint brand mark the mint bands carry, kept — anchored to the copy
+   column so the photo never lands on it. */
+.bc-body::before {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -30px;
+  width: clamp(160px, 18vw, 260px);
+  height: clamp(160px, 18vw, 260px);
+  background: url('/Shiksha.png') center/contain no-repeat;
+  opacity: .07;
+  pointer-events: none;
+}
+
+.bc-pill {
+  padding: 5px 10px;
+  background: var(--sk-paper);
+  border: 1px solid var(--sk-line-2);
+  border-radius: 999px;
+  font-family: var(--sk-font);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--bc-accent);
+}
+.bc-title {
+  margin: 0;
+  font-family: var(--sk-font);
+  font-size: 31px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--sk-green-deep);
+}
+/* The pen's bar: 50px, 70px on hover. */
+.bc-bar {
+  width: 50px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--bc-accent);
+  transition: width .25s ease;
+}
+.bc-card:hover .bc-bar { width: 70px; }
+.bc-desc {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--sk-body);
+}
+
+/* The pen's ticket tags, on brand colours. */
+.bc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  user-select: none;
+}
+.bc-tag {
+  position: relative;
+  display: inline-block;
+  background: var(--sk-mint);
+  color: var(--sk-green-dark);
+  border-radius: 4px 0 0 4px;
+  line-height: 26px;
+  padding: 0 10px 0 23px;
+  font-family: var(--sk-font);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bc-tag::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 1px rgba(0, 0, 0, .25);
+}
+.bc-tag::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  top: 0;
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-left: 10px solid var(--sk-mint);
+}
+
+.bc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.bc-btn-primary,
+.bc-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: var(--sk-font);
+  font-size: 15px;
+  text-decoration: none;
+  transition: background .2s, transform .2s;
+}
+.bc-btn-primary {
+  background: var(--sk-green-dark);
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+.bc-btn-primary:hover { background: var(--sk-green-deep); transform: translateY(-1px); }
+.bc-btn-secondary {
+  background: #fff;
+  color: var(--sk-green-deep);
+  border: 1.5px solid var(--sk-green-dark);
+  font-weight: 500;
+}
+.bc-btn-secondary:hover { background: var(--sk-paper); }
+
+/* Stacked: the wedge is a vertical seam and has nothing to cut, so it goes. */
+@media (max-width: 860px) {
+  .bc-card,
+  .bc-card.is-flipped { grid-template-columns: 1fr; min-height: 0; }
+  .bc-media,
+  .bc-card.is-flipped .bc-media { grid-column: 1; grid-row: 1; min-height: 0; height: 240px; }
+  .bc-body,
+  .bc-card.is-flipped .bc-body { grid-column: 1; grid-row: 2; padding: 32px 24px; }
+  .bc-media::after,
+  .bc-card.is-flipped .bc-media::after { display: none; }
+  .bc-title { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-card,
+  .bc-card:hover,
+  .bc-media img,
+  .bc-card:hover .bc-media img { transition: none; transform: none; }
+}
