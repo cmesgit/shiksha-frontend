@@ -195,15 +195,25 @@ export default function UploadPage() {
      feature is off, in which case the footnote is not shown anyway. */
   const [confirmationsNeeded, setConfirmationsNeeded] = useState(3);
   const [verifyOn, setVerifyOn] = useState(false);
+  /* ⚠ getOverview() is an IsAuthenticated endpoint and this effect runs
+     BEFORE the `if (!isAuthenticated)` return below — hooks always do. Signed
+     out it 401'd, apiClient's interceptor tried a refresh, that 401'd too, and
+     redirectToLogin() did `window.location.href = LOGIN_URL`. So on any box
+     where verification is ON (dev, prod), a signed-out visitor to
+     /explore/upload was thrown to /login and the "Sign in to upload" screen
+     below — and its Log in button — was unreachable. Ask only when signed in;
+     the threshold footnote is only rendered for signed-in uploaders anyway. */
   useEffect(() => {
     let live = true;
     verificationEnabled().then((on) => {
       if (!live) return;
       setVerifyOn(on);
-      if (on) getOverview().then((d) => live && setConfirmationsNeeded(d.confirmations_needed)).catch(() => {});
+      if (on && isAuthenticated) {
+        getOverview().then((d) => live && setConfirmationsNeeded(d.confirmations_needed)).catch(() => {});
+      }
     });
     return () => { live = false; };
-  }, []);
+  }, [isAuthenticated]);
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");

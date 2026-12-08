@@ -85,9 +85,13 @@ export default function MyLibraryPage() {
       .catch(() => setUploadsFailed(true));
   }, []);
 
+  // Same trap as UploadPage: getMyUploads() is IsAuthenticated and this runs
+  // before the signed-out return below, so a ?tab=My Uploads deep link would
+  // 401 → refresh → redirectToLogin() and leave the site.
   useEffect(() => {
+    if (!isAuthenticated) return;
     if (tab === "My Uploads" && uploads === null && !uploadsFailed) loadUploads();
-  }, [tab, uploads, uploadsFailed, loadUploads]);
+  }, [isAuthenticated, tab, uploads, uploadsFailed, loadUploads]);
 
   async function handleDeleteUpload(doc) {
     // Deliberately does NOT promise the file is destroyed. Deleting from Bunny
