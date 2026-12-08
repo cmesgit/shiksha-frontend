@@ -196,6 +196,9 @@ const Courses = () => {
         promoVideoUrl: detail.promo_video_url,
         highlights: detail.details?.highlights,
         includes: detail.details?.includes,
+        boardId: detail.board?.id || null,
+        classLevel: detail.class_level ?? null,
+        streamName: detail.stream_name || null,
         topics: (detail.subjects || []).map((s) => ({
           title: s.name,
           textbook: s.textbook,
@@ -340,6 +343,9 @@ const Courses = () => {
       promoVideoUrl: detail.promo_video_url,
       highlights: detail.details?.highlights,
       includes: detail.details?.includes,
+      boardId: detail.board?.id || null,
+      classLevel: detail.class_level ?? null,
+      streamName: detail.stream_name || null,
       topics: (detail.subjects || []).map((s) => ({
         title: s.name,
         textbook: s.textbook,
@@ -351,6 +357,45 @@ const Courses = () => {
     if (detail.slug) {
       window.history.pushState({ activeCourse: true }, '', `/courses/${detail.slug}`);
     }
+  };
+
+  // Jumping to a stream sibling (Science/Commerce/Arts) from inside the
+  // detail view. Deliberately NOT a plain <Link> navigation: the slug-route
+  // effect above only fetches on a *direct* /courses/:slug visit (it bails
+  // out whenever `activeCourse` is already set, precisely so it doesn't
+  // double-fetch behind this kind of in-place switch) — so switching course
+  // has to go through the same imperative fetch+pushState path as
+  // `handleSyllabus`, just keyed by course id instead of a catalog card.
+  const switchToCourse = async (courseId) => {
+    if (!courseId || courseId === activeCourseId) return;
+    setActiveCourseLoading(true);
+    const detail = await getPublicCourseDetail(courseId);
+    setActiveCourseLoading(false);
+    if (!detail) return;
+
+    setActiveCourseId(courseId);
+    setActiveCourse({
+      title: detail.title,
+      desc: detail.description,
+      price: `₹${Math.round(detail.price / 100).toLocaleString('en-IN')}`,
+      thumbnail: detail.thumbnail,
+      promoVideoUrl: detail.promo_video_url,
+      highlights: detail.details?.highlights,
+      includes: detail.details?.includes,
+      boardId: detail.board?.id || null,
+      classLevel: detail.class_level ?? null,
+      streamName: detail.stream_name || null,
+      topics: (detail.subjects || []).map((s) => ({
+        title: s.name,
+        textbook: s.textbook,
+        chapters: (s.chapters || []).map((c) => c.title),
+      })),
+    });
+
+    if (detail.slug) {
+      window.history.pushState({ activeCourse: true }, '', `/courses/${detail.slug}`);
+    }
+    window.scrollTo(0, 0);
   };
 
   // Once the board's real class list has loaded, auto-expand the specific
@@ -427,6 +472,7 @@ const Courses = () => {
           enrollmentStatus={enrollmentStatusByCourseId[activeCourseId]}
           boardGroup={currentBoardGroupLabel}
           board={currentBoard?.name}
+          onSwitchCourse={switchToCourse}
           selectedClass={
             selectedClass?.subtitle
               ? `${selectedClass.title} (${selectedClass.subtitle})`

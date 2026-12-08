@@ -82,6 +82,7 @@
 }
 .cd-streams__pill a:hover { color: #fff; background: rgba(255,255,255,.1); }
 .cd-streams__pill em { font-weight: 700; color: #004a33; background: #fff; }
+.cd-streams__pill .cd-streams__soon { color: rgba(227,243,234,.45); cursor: default; }
 
 /* ── Sticky section tabs ── */
 .cd-tabs { position: sticky; top: var(--cd-top); z-index: 40; background: #fff; border-bottom: 1px solid #dfeae3; }

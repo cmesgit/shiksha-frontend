@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ScribbleIcon from './icons/ScribbleIcon';
 import { resolveCourseVideo } from '../utils/courseVideo';
 import coverPlaceholder from '../assets/course-cover-placeholder.png';
+import { getPublicCatalog } from '../api/coursesApi';
 
 import '../css/SubjectList.css';
 
@@ -13,6 +14,8 @@ const SECTIONS = [
   { id: 'curriculum', label: 'Curriculum' },
   { id: 'included', label: "What's included" },
 ];
+const STREAM_LABELS = { SCIENCE: 'Science', COMMERCE: 'Commerce', ARTS: 'Arts' };
+const STREAM_ORDER = ['SCIENCE', 'COMMERCE', 'ARTS'];
 
 const monogram = (name = '') => {
   const words = name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
@@ -22,11 +25,43 @@ const monogram = (name = '') => {
 const pad = (n) => String(n).padStart(2, '0');
 const linesOf = (text) => (text || '').split('\n').map((l) => l.trim()).filter(Boolean);
 
-// Group a subject's chapters by textbook. The API currently gives one textbook
-// per subject; this keeps the shape ready for several.
-const booksOf = (topic) => [{ name: topic.textbook || topic.title, chapters: topic.chapters || [] }];
+// A trailing "(Something)" on a subject name is a textbook/component label,
+// not part of the subject's own identity — "English ( Hornbill)" and
+// "English ( Snapshots)" are the same subject, two different textbooks.
+// Mirrors the backend's own `_SUBJECT_TRAILING_PAREN_RE` convention
+// (courses/views.py normalize_subject_label) for the same raw data, just
+// kept as groups here instead of being collapsed to one label — the detail
+// page wants to show every textbook, not just the "real" subject name.
+const TRAILING_PAREN_RE = /^(.*?)\s*\(([^()]*)\)\s*$/;
 
-const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
+// Chapterless subjects (a textbook stub nobody has filled in yet) have
+// nothing to show a learner, so they're dropped rather than rendered as an
+// empty tab — matches how a board with no real content for a stream never
+// pretends it has a tab either.
+const groupTopics = (topics) => {
+  const groups = [];
+  const byTitle = new Map();
+  topics
+    .filter((t) => (t.chapters?.length || 0) > 0)
+    .forEach((t) => {
+      const m = TRAILING_PAREN_RE.exec(t.title || '');
+      const base = (m ? m[1] : t.title || '').trim() || t.title;
+      const bookName = (m ? m[2] : '').trim() || t.textbook || t.title;
+      let g = byTitle.get(base);
+      if (!g) {
+        g = { title: base, books: [] };
+        byTitle.set(base, g);
+        groups.push(g);
+      }
+      g.books.push({ name: bookName, chapters: t.chapters || [] });
+    });
+  return groups.map((g) => ({
+    ...g,
+    chapterCount: g.books.reduce((n, b) => n + b.chapters.length, 0),
+  }));
+};
+
+const SubjectList = ({ course, board, selectedClass, onBack, onEnroll, onSwitchCourse }) => {
   const [selected, setSelected] = useState(0);
   const [activeSection, setActiveSection] = useState('overview');
   const [pastHero, setPastHero] = useState(false);
@@ -34,8 +69,34 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
     typeof window !== 'undefined' ? window.innerWidth < 1000 : false
   );
   const [playDemo, setPlayDemo] = useState(false);
+  const [streamSiblings, setStreamSiblings] = useState(null);
   const heroRef = useRef(null);
   const demoVideo = resolveCourseVideo(course?.promoVideoUrl);
+  const boardId = course?.boardId;
+  const classLevel = course?.classLevel;
+  const streamName = course?.streamName;
+
+  // Science/Commerce/Arts switcher — real sibling courses only (same board +
+  // class level, a different stream), never invented. A board/class with no
+  // sibling in a given stream just doesn't light that tab up.
+  useEffect(() => {
+    setStreamSiblings(null);
+    if (!boardId || classLevel == null || !streamName) return undefined;
+    let cancelled = false;
+    getPublicCatalog({ board: boardId }).then((rows) => {
+      if (cancelled) return;
+      const byStream = {};
+      rows.forEach((r) => {
+        if (r.class_level === classLevel && r.stream_name) {
+          byStream[r.stream_name] = { id: r.id, slug: r.slug };
+        }
+      });
+      setStreamSiblings(byStream);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [boardId, classLevel, streamName]);
 
   const onScroll = useCallback(() => {
     const hero = heroRef.current;
@@ -66,7 +127,8 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
   const boardName = board || 'CBSE';
   const isMbse = boardName.toLowerCase() === 'mbse';
   const topics = course.topics;
-  const chapterTotal = topics.reduce((n, t) => n + (t.chapters?.length || 0), 0);
+  const groups = groupTopics(topics);
+  const chapterTotal = groups.reduce((n, g) => n + g.chapterCount, 0);
 
   const summaryText = course.desc?.trim() || (isMbse
     ? `${courseName} complete curriculum for ${boardName} with subject-wise structured coverage, chapter breakdown, and board-aligned academic preparation.`
@@ -83,7 +145,7 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
     isMbse ? 'Learn from MBSE / textbook-aligned curriculum' : 'Learn from textbook-aligned curriculum',
   ];
   const generatedIncludes = [
-    `${topics.length} subject sections included in this course`,
+    `${groups.length} subject sections included in this course`,
     'Live interactive sessions + recorded access',
     'Lifetime access after course completion',
     'Private session support with educators',
@@ -94,8 +156,8 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
   const learnItems = linesOf(course.highlights).length ? linesOf(course.highlights) : generatedLearn;
   const includeItems = linesOf(course.includes).length ? linesOf(course.includes) : generatedIncludes;
 
-  const idx = Math.min(selected, Math.max(topics.length - 1, 0));
-  const cur = topics[idx];
+  const idx = Math.min(selected, Math.max(groups.length - 1, 0));
+  const cur = groups[idx];
   const colorOf = (i) => PALETTE[i % PALETTE.length];
 
   const goTo = (id) => {
@@ -129,10 +191,41 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
           </div>
           <div className="cd-facts">
             <div className="cd-facts__list">
-              <div><b>{topics.length}</b><small>Subjects</small></div>
+              <div><b>{groups.length}</b><small>Subjects</small></div>
               <div><b>{chapterTotal}</b><small>Chapters</small></div>
               <div><b>12</b><small>Months, live + recorded</small></div>
             </div>
+            {streamName && (
+              <div className="cd-streams">
+                <span>Stream</span>
+                <div className="cd-streams__pill">
+                  {STREAM_ORDER.map((key) => {
+                    const label = STREAM_LABELS[key];
+                    if (key === streamName) return <em key={key}>{label}</em>;
+                    const sib = streamSiblings?.[key];
+                    if (sib) {
+                      return (
+                        <a
+                          key={key}
+                          href={`/courses/${sib.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onSwitchCourse?.(sib.id);
+                          }}
+                        >
+                          {label}
+                        </a>
+                      );
+                    }
+                    return (
+                      <span key={key} className="cd-streams__soon" title={`${label} not offered for this board/class yet`}>
+                        {label}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -211,25 +304,25 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
                 <span className="cd-eyebrow">Curriculum</span>
                 <h2 className="cd-h2">Course contents</h2>
               </div>
-              <span>{topics.length} subjects · {chapterTotal} chapters</span>
+              <span>{groups.length} subjects · {chapterTotal} chapters</span>
             </div>
 
             {cur && (
               <div className="cd-split">
                 <div className="cd-rail" role="tablist" aria-label="Subjects">
-                  {topics.map((t, i) => (
+                  {groups.map((g, i) => (
                     <button
-                      key={i}
+                      key={g.title}
                       type="button"
                       role="tab"
                       aria-selected={i === idx}
                       className={`cd-rail__btn${i === idx ? ' is-sel' : ''}`}
                       onClick={() => setSelected(i)}
                     >
-                      <span className="cd-mono" style={{ background: colorOf(i) }}>{monogram(t.title)}</span>
+                      <span className="cd-mono" style={{ background: colorOf(i) }}>{monogram(g.title)}</span>
                       <span className="cd-rail__t">
-                        <b>{t.title}</b>
-                        <small>{t.chapters?.length || 0} chapters</small>
+                        <b>{g.title}</b>
+                        <small>{g.chapterCount} chapters</small>
                       </span>
                     </button>
                   ))}
@@ -240,25 +333,32 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
                     <span className="cd-mono cd-mono--lg" style={{ background: colorOf(idx) }}>{monogram(cur.title)}</span>
                     <div>
                       <h3>{cur.title}</h3>
-                      <span>{cur.chapters?.length || 0} chapters · {booksOf(cur).length} textbook{booksOf(cur).length === 1 ? '' : 's'}</span>
+                      <span>{cur.chapterCount} chapters · {cur.books.length} textbook{cur.books.length === 1 ? '' : 's'}</span>
                     </div>
                   </div>
-                  {booksOf(cur).map((b, bi) => (
-                    <div key={bi}>
-                      <p className="cd-book"><ScribbleIcon name="book" className="cd-ico" />Textbook · {b.name}</p>
-                      <ol className="cd-chapters">
-                        {b.chapters.map((ch, ci) => (
-                          <li key={ci}><b>{pad(ci + 1)}</b><span>{ch}</span></li>
-                        ))}
-                      </ol>
-                    </div>
-                  ))}
+                  {(() => {
+                    let n = 0;
+                    const showBookLabel = cur.books.length > 1 || cur.books[0]?.name?.toLowerCase() !== cur.title.toLowerCase();
+                    return cur.books.map((b, bi) => (
+                      <div key={bi}>
+                        {showBookLabel && (
+                          <p className="cd-book"><ScribbleIcon name="book" className="cd-ico" />Textbook · {b.name}</p>
+                        )}
+                        <ol className="cd-chapters">
+                          {b.chapters.map((ch, ci) => {
+                            n += 1;
+                            return <li key={ci}><b>{pad(n)}</b><span>{ch}</span></li>;
+                          })}
+                        </ol>
+                      </div>
+                    ));
+                  })()}
                   <div className="cd-panel__nav">
                     <button type="button" className="cd-pill" disabled={idx === 0} onClick={() => setSelected(idx - 1)}>
-                      <ScribbleIcon name="arrow-left" className="cd-ico" />{idx > 0 ? topics[idx - 1].title : 'Previous'}
+                      <ScribbleIcon name="arrow-left" className="cd-ico" />{idx > 0 ? groups[idx - 1].title : 'Previous'}
                     </button>
-                    <button type="button" className="cd-pill" disabled={idx === topics.length - 1} onClick={() => setSelected(idx + 1)}>
-                      {idx < topics.length - 1 ? topics[idx + 1].title : 'Next'}<ScribbleIcon name="arrow-right" className="cd-ico" />
+                    <button type="button" className="cd-pill" disabled={idx === groups.length - 1} onClick={() => setSelected(idx + 1)}>
+                      {idx < groups.length - 1 ? groups[idx + 1].title : 'Next'}<ScribbleIcon name="arrow-right" className="cd-ico" />
                     </button>
                   </div>
                 </div>
@@ -294,7 +394,7 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll }) => {
             <ul>
               <li><ScribbleIcon name="check" className="cd-ico" />Duration: 12 months</li>
               <li><ScribbleIcon name="check" className="cd-ico" />Lifetime access after course completion</li>
-              <li><ScribbleIcon name="check" className="cd-ico" />Access to all {topics.length} subjects</li>
+              <li><ScribbleIcon name="check" className="cd-ico" />Access to all {groups.length} subjects</li>
             </ul>
           </div>
         </aside>
