@@ -3,6 +3,7 @@ import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
 import { sanitizeInline } from "../../utils/sanitizeInline";
 import learnerPhoto from "../../assets/home/learners.jpg";
+import useTiltCard from "../../hooks/useTiltCard";
 
 /* design_handoff_homepage_v5 §3.3: the old symmetric "teach vs learn" duo
    became a single wide learner card — teaching moved to the header nav
@@ -19,7 +20,7 @@ import learnerPhoto from "../../assets/home/learners.jpg";
    its own rounded corners + shadow directly, rather than being clipped by
    a shared card border. */
 const css = `.lc-sec{background:var(--sk-mint);padding:64px 0}
-.lc-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.lc-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:48px;align-items:center;perspective:1600px}
 .lc-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .lc-pill{padding:5px 10px;background:#fff;border:1px solid var(--sk-line-2);border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-green-deep)}
 .lc-text h2{margin:0;font-family:var(--sk-font);font-size:31px;line-height:1.25;font-weight:700;color:var(--sk-green-deep)}
@@ -32,10 +33,22 @@ const css = `.lc-sec{background:var(--sk-mint);padding:64px 0}
 .lc-btn-primary:hover{background:var(--sk-green-deep);transform:translateY(-1px)}
 .lc-btn-secondary{background:#fff;color:var(--sk-green-deep);border:1.5px solid var(--sk-green-dark);font-weight:500}
 .lc-btn-secondary:hover{background:var(--sk-paper)}
-.lc-photo{flex:1 1 460px;min-width:0;height:412px;object-fit:cover;display:block;border-radius:24px;box-shadow:var(--sk-sh)}
+/* Mouse-tilt, ported from "Parallax Depth Cards" (codepen.io/andymerskin/pen/XNMWvQ)
+   — same technique as the featured-courses rail (useTiltCard + FeaturedCourses.css),
+   resized here for one big photo instead of a grid of small cards: JS only ever
+   writes --tilt-x/--tilt-y, the rotation/lag/return is plain CSS. */
+.lc-photo{--tilt-x:0deg;--tilt-y:0deg;flex:1 1 460px;min-width:0;height:412px;object-fit:cover;
+  display:block;border-radius:24px;box-shadow:var(--sk-sh);will-change:transform;
+  transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:transform 1s cubic-bezier(.445,.05,.55,.95),box-shadow .3s ease}
+.lc-photo.is-tilting{transition:transform .6s cubic-bezier(.23,1,.32,1),box-shadow .3s ease;
+  box-shadow:0 34px 60px -14px rgba(11,46,32,.32)}
 @media (max-width:620px){
   .lc-sec{padding:48px 0}
   .lc-photo{height:240px}
+}
+@media (prefers-reduced-motion: reduce){
+  .lc-photo,.lc-photo.is-tilting{transition:none;transform:none}
 }`;
 
 // Same "replace-if-present" convention as every other home section: this is
@@ -59,6 +72,7 @@ export default function TeachersStudents() {
   const allItems = homeCollection(block, "items", items, DEFAULT_ITEMS);
   const learner = allItems.find((it) => it.icon === "book") || DEFAULT_ITEMS[1];
   const pills = learner.pills?.length ? learner.pills : DEFAULT_ITEMS[1].pills;
+  const tilt = useTiltCard(6);
 
   return (
     <>
@@ -88,6 +102,9 @@ export default function TeachersStudents() {
             className="lc-photo"
             src={learnerPhoto}
             alt="Teacher presenting a lesson on a smart board"
+            ref={tilt.ref}
+            onMouseMove={tilt.handleMouseMove}
+            onMouseLeave={tilt.handleMouseLeave}
           />
         </div>
       </section>

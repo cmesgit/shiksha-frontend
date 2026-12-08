@@ -1,5 +1,6 @@
 import CtaLink from "./CtaLink";
 import skillPhoto from "../../assets/it.jpeg";
+import useTiltCard from "../../hooks/useTiltCard";
 
 /* design_handoff_homepage_v5 §3.4 — new section, key `skill_dev`.
    Static copy, not CMS-driven: "The band's copy is static in Phase 1-5
@@ -18,8 +19,15 @@ import skillPhoto from "../../assets/it.jpeg";
    green band with the learners row — no section-level background of its
    own, no card border/radius, so the two rows share one unbroken rectangle. */
 const css = `.sdb-sec{background:var(--sk-mint);padding:0 0 64px}
-.sdb-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap-reverse;gap:48px;align-items:center}
-.sdb-photo{flex:1 1 460px;min-width:0;height:412px;object-fit:cover;display:block;border-radius:24px;box-shadow:var(--sk-sh)}
+.sdb-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap-reverse;gap:48px;align-items:center;perspective:1600px}
+/* Mouse-tilt, ported from "Parallax Depth Cards" (codepen.io/andymerskin/pen/XNMWvQ)
+   — same technique as TeachersStudents.jsx's .lc-photo right above this band. */
+.sdb-photo{--tilt-x:0deg;--tilt-y:0deg;flex:1 1 460px;min-width:0;height:412px;object-fit:cover;
+  display:block;border-radius:24px;box-shadow:var(--sk-sh);will-change:transform;
+  transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:transform 1s cubic-bezier(.445,.05,.55,.95),box-shadow .3s ease}
+.sdb-photo.is-tilting{transition:transform .6s cubic-bezier(.23,1,.32,1),box-shadow .3s ease;
+  box-shadow:0 34px 60px -14px rgba(11,46,32,.32)}
 .sdb-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .sdb-pill{padding:5px 10px;background:#fff;border:1px solid var(--sk-line-2);border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-gold-deep)}
 .sdb-text h2{margin:0;font-family:var(--sk-font);font-size:31px;line-height:1.25;font-weight:700;color:var(--sk-green-deep)}
@@ -35,9 +43,13 @@ const css = `.sdb-sec{background:var(--sk-mint);padding:0 0 64px}
 @media (max-width:620px){
   .sdb-sec{padding:0 0 48px}
   .sdb-photo{height:220px}
+}
+@media (prefers-reduced-motion: reduce){
+  .sdb-photo,.sdb-photo.is-tilting{transition:none;transform:none}
 }`;
 
 export default function SkillDevBand() {
+  const tilt = useTiltCard(6);
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
@@ -47,6 +59,9 @@ export default function SkillDevBand() {
             className="sdb-photo"
             src={skillPhoto}
             alt="Learners practising a skill together at a ShikshaCom centre"
+            ref={tilt.ref}
+            onMouseMove={tilt.handleMouseMove}
+            onMouseLeave={tilt.handleMouseLeave}
           />
           <div className="sdb-text">
             <span className="sdb-pill">SKILL DEV · BEYOND THE SYLLABUS</span>
