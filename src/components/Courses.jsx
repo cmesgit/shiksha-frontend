@@ -366,6 +366,22 @@ const Courses = () => {
     saveLastBoard(slug);
   };
 
+  // "Browse Categories" in the hero used to do exactly what "Explore Courses"
+  // does (scroll to the catalog). It now opens these: every board that really
+  // has published courses, plus the competitive-exam axis — each one filters
+  // the catalog to that category and scrolls to it. Built from live data so a
+  // board appears the day its first course is published.
+  const heroCategories = useMemo(() => {
+    if (!boards) return [];
+    return [
+      { key: ALL_BOARDS_KEY, label: 'All courses' },
+      ...boards
+        .filter((b) => b.has_published_courses)
+        .map((b) => ({ key: b.slug, label: b.name.split(' · ')[0], hint: b.board_type === 'STATE' ? 'State board' : 'National board' })),
+      { key: COMPETITIVE_KEY, label: 'Competitive exams', hint: 'NEET, JEE, UPSC & more' },
+    ];
+  }, [boards]);
+
   const handleToggleExpand = (id, forceOpen = false) => {
     setExpandedClassId((prev) => (forceOpen ? id : prev === id ? null : id));
   };
@@ -556,14 +572,19 @@ const Courses = () => {
     <section className="courses-page">
       <CoursesHero
         onBrowse={() => catalogRef.current?.scrollIntoView({ behavior: 'smooth' })}
-        onBrowseCategories={() => catalogRef.current?.scrollIntoView({ behavior: 'smooth' })}
+        categories={heroCategories}
+        activeCategory={selectedBoard}
+        onPickCategory={(slug) => {
+          handleSelectBoard(slug);
+          catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }}
       />
       {/* Not .courses-container (legacy wrapper, own 28/18/14px responsive
           padding scheme) — .wrap is the real site-wide gutter (ShikshaHome.css)
           the hero/programs tiles above and the reused Faq section below
           all share, so the catalog's edges line up with them at every
           viewport width instead of drifting. */}
-      <div className="wrap" ref={catalogRef}>
+      <div className="wrap" ref={catalogRef} style={{ scrollMarginTop: 96 }}>
         <UnifiedCatalog
           boards={boards}
           selectedBoard={selectedBoard}

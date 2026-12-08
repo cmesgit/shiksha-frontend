@@ -1,4 +1,4 @@
-import { homeField, homeCollection } from "../../content/homeDisplay";
+import { homeField } from "../../content/homeDisplay";
 // PLACEMENT: src/components/courses/CoursesHero.jsx
 //
 // Originally the two-column hero from ShikshaCourses.html/.jsx (`.chero`), rebuilt as a
@@ -23,6 +23,7 @@ import { homeField, homeCollection } from "../../content/homeDisplay";
 // Class names are prefixed `ch-` and animations `chBob`/`chRise` so nothing
 // collides if ShikshaCourses.jsx is still mounted elsewhere in the app.
 
+import { useState } from 'react';
 import { useHomeContent } from '../../hooks/useHomeContent';
 import ScribbleIcon from '../icons/ScribbleIcon';
 // Unsplash License (Ivan Aleksic, PDRFeeDniCk) — no attribution required.
@@ -130,6 +131,25 @@ const css = `
   .ch-feat-detail{grid-template-rows:1fr;opacity:1;margin-top:8px}
 }
 
+/* "Browse Categories" opens a row of real categories under the CTAs. */
+.ch-caret{display:inline-grid;transition:transform .25s}
+.ch-cta.is-open .ch-caret{transform:rotate(180deg)}
+.ch-cta--ghost.is-open{background:var(--sk-green,#0F9D6B);color:#fff}
+.ch-cats{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s ease,opacity .25s ease,margin .32s ease}
+.ch-cats.is-open{grid-template-rows:1fr;opacity:1;margin-top:16px}
+.ch-cats-in{overflow:hidden;display:flex;flex-wrap:wrap;gap:8px}
+.ch-cat{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 16px;border-radius:14px;
+  background:rgba(255,255,255,.9);border:1px solid rgba(15,157,107,.22);cursor:pointer;text-align:left;
+  font-family:var(--sk-font,'Poppins',system-ui,sans-serif);transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.ch-cat b{font-size:13.5px;font-weight:700;color:var(--sk-ink,#0B2E20)}
+.ch-cat span{font-size:11.5px;color:var(--sk-body,#5E7469)}
+.ch-cat:hover{transform:translateY(-2px);border-color:var(--sk-green,#0F9D6B);box-shadow:0 10px 24px rgba(11,46,32,.1)}
+.ch-cat:focus-visible{outline:3px solid var(--sk-green,#0F9D6B);outline-offset:2px}
+.ch-cat.is-active{background:var(--sk-green,#0F9D6B);border-color:var(--sk-green,#0F9D6B)}
+.ch-cat.is-active b,.ch-cat.is-active span{color:#fff}
+@media(max-width:760px){.ch-cat{flex:1 1 calc(50% - 8px)}}
+@media(prefers-reduced-motion:reduce){.ch-cats,.ch-caret,.ch-cat{transition:none}}
+
 @keyframes chRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
 @media(max-width:980px){
@@ -149,8 +169,9 @@ const css = `
 
 const ArrowIcon = () => <ScribbleIcon name="arrow-right" />;
 
-export default function CoursesHero({ onBrowse, onBrowseCategories }) {
+export default function CoursesHero({ onBrowse, categories = [], activeCategory, onPickCategory }) {
   const { block } = useHomeContent('courses_hero');
+  const [catsOpen, setCatsOpen] = useState(false);
 
   const eyebrow = homeField("courses_hero", block, "eyebrow");
   const heading = homeField("courses_hero", block, "heading");
@@ -182,10 +203,34 @@ export default function CoursesHero({ onBrowse, onBrowseCategories }) {
               {(ctaPrimaryLabel) && (<button type="button" className="ch-cta ch-cta--primary" onClick={onBrowse}>
                 {ctaPrimaryLabel} <ArrowIcon />
               </button>)}
-              {(ctaSecondaryLabel) && (<button type="button" className="ch-cta ch-cta--ghost" onClick={onBrowseCategories}>
-                {ctaSecondaryLabel}
+              {(ctaSecondaryLabel && categories.length > 0) && (<button
+                type="button"
+                className={`ch-cta ch-cta--ghost${catsOpen ? ' is-open' : ''}`}
+                aria-expanded={catsOpen}
+                aria-controls="ch-cats"
+                onClick={() => setCatsOpen((o) => !o)}
+              >
+                {ctaSecondaryLabel} <span className="ch-caret" aria-hidden="true"><ScribbleIcon name="chevron-down" size={14} /></span>
               </button>)}
             </div>
+
+            {categories.length > 0 && (
+              <div id="ch-cats" className={`ch-cats${catsOpen ? ' is-open' : ''}`} inert={!catsOpen}>
+                <div className="ch-cats-in">
+                  {categories.map((c) => (
+                    <button
+                      type="button"
+                      key={c.key}
+                      className={`ch-cat${c.key === activeCategory ? ' is-active' : ''}`}
+                      onClick={() => onPickCategory?.(c.key)}
+                    >
+                      <b>{c.label}</b>
+                      {c.hint && <span>{c.hint}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {FACTS.length > 0 && (
               <div className="ch-facts">
