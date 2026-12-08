@@ -942,14 +942,9 @@ const Navbar = () => {
                 squeezing Log in/Sign up toward the edge of the viewport. They
                 reappear the moment search collapses again. */}
             {!searchOpen && (
-              <>
-                <Link to="/skill/browse" className="skn-toplink" onClick={closeAll}>
-                  Skill Dev
-                </Link>
-                <Link to="/become-faculty" className="skn-toplink" onClick={closeAll}>
-                  Teach on ShikshaCom
-                </Link>
-              </>
+              <Link to="/become-faculty" className="skn-toplink" onClick={closeAll}>
+                Teach on ShikshaCom
+              </Link>
             )}
 
             {!loading &&
@@ -1081,13 +1076,6 @@ const Navbar = () => {
         <div className="skn-drawer-body">
           <Link to="/live" className="skn-mlink skn-strong" onClick={closeAll}>
             <span>Collab</span>
-          </Link>
-          {/* design_handoff_homepage_v5 §3.0: desktop's dedicated "Skill Dev"
-              link, mirrored here. The drawer already had a browse link under
-              Courses ▸ Skill & Career, but buried one level deep — this gives
-              it the same top-level billing it has on desktop. */}
-          <Link to="/skill/browse" className="skn-mlink skn-strong" onClick={closeAll}>
-            <span>Skill Dev</span>
           </Link>
           <DrawerAccordion
             title="Courses"
