@@ -76,6 +76,26 @@
   gap: 14px;
 }
 .bc-card.is-flipped .bc-mask { padding: 44px 52px 44px 16px; }
+/* The same faint brand mark the mint bands have always carried, kept on the
+   panel rather than the card: over the photo it would fight the picture, and
+   the panel is the one surface quiet enough to hold it. It sits on the edge
+   away from the diagonal, and the card's own overflow:hidden crops it. */
+.bc-mask::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: -38px;
+  bottom: -38px;
+  width: clamp(170px, 19vw, 280px);
+  height: clamp(170px, 19vw, 280px);
+  background: url('/Shiksha.png') center/contain no-repeat;
+  opacity: .085;
+  pointer-events: none;
+}
+.bc-card.is-flipped .bc-mask::after { left: auto; right: -38px; }
+/* The copy has to stay above it: in-flow children paint below a positioned
+   pseudo-element otherwise. */
+.bc-mask > * { position: relative; z-index: 1; }
 
 /* The pen's diagonal cut: a hard split, half panel colour and half nothing. */
 .bc-wedge {
