@@ -28,7 +28,7 @@ export function HeroDeco() {
    Photos: assets/hero/*.webp, free images under the Pexels License (free
    commercial use, no attribution required) — blogs: pexels.com/photo/1766604,
    explore: /590493, forum: /6684550, quiz: /6684265,
-   current affairs: /18807133. */
+   current affairs: /7870693. */
 export function HeroPhoto({ src }) {
   return (
     <div className="fh-photo" aria-hidden="true">
