@@ -18,7 +18,7 @@ import useTiltCard from "../../hooks/useTiltCard";
    separate rectangle sitting on the white page, instead of one continuous
    green band with the learners row — no section-level background of its
    own, no card border/radius, so the two rows share one unbroken rectangle. */
-const css = `.sdb-sec{background:var(--sk-mint);padding:0 0 64px}
+const css = `.sdb-sec{position:relative;overflow:hidden;background:var(--sk-mint);padding:0 0 64px}
 .sdb-wrap{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap-reverse;gap:48px;align-items:center;perspective:1600px}
 /* Mouse-tilt, ported from "Parallax Depth Cards" (codepen.io/andymerskin/pen/XNMWvQ)
    — same technique as TeachersStudents.jsx's .lc-photo right above this band. */
@@ -28,7 +28,15 @@ const css = `.sdb-sec{background:var(--sk-mint);padding:0 0 64px}
   transition:transform 1s cubic-bezier(.445,.05,.55,.95),box-shadow .3s ease}
 .sdb-photo.is-tilting{transition:transform .6s cubic-bezier(.23,1,.32,1),box-shadow .3s ease;
   box-shadow:0 34px 60px -14px rgba(11,46,32,.32)}
-.sdb-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.sdb-text{position:relative;flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+/* Same low-opacity brand mark as Hero/TeachersStudents's mint bands — anchored
+   to the copy column itself, not the row: wrap-reverse puts it on top when
+   the row stacks on a narrower screen, and it's on the right in the 2-col
+   layout — the photo is on the left in this band (opposite of
+   TeachersStudents) and would paint straight over a row-anchored mark. */
+.sdb-text::before{content:"";position:absolute;right:-40px;bottom:-40px;
+  width:clamp(180px,22vw,300px);height:clamp(180px,22vw,300px);
+  background:url('/Shiksha.png') center/contain no-repeat;opacity:.08;pointer-events:none}
 .sdb-pill{padding:5px 10px;background:#fff;border:1px solid var(--sk-line-2);border-radius:999px;font-family:var(--sk-font);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--sk-gold-deep)}
 .sdb-text h2{margin:0;font-family:var(--sk-font);font-size:31px;line-height:1.25;font-weight:700;color:var(--sk-green-deep)}
 .sdb-text p{margin:0;font-size:15.5px;line-height:1.65;color:var(--sk-body)}

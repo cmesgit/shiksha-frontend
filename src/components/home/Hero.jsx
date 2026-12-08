@@ -60,7 +60,7 @@ const css = `.sh-hero{
     --wrap:1440px;
   }
 .sh-hero{
-    position:relative;isolation:isolate;
+    position:relative;isolation:isolate;overflow:hidden;
     background:var(--sk-mint);
     padding-bottom:40px;
   }
@@ -73,6 +73,22 @@ const css = `.sh-hero{
     padding-top:clamp(48px,7vh,64px);
   }
 .sh-hero-copy{min-width:0;position:relative}
+/* Low-opacity brand mark, confined to this section's own mint tint. Anchored
+   to the copy column itself (not the grid/wrap) — it's first in both the
+   2-col layout (desktop) and the stacked 1-col layout (<=980px, the photo
+   drops to order:2 below it), so this corner is never the one the opaque
+   photo lands on, at any width. Left side in the 2-col layout, where the
+   photo sits to the right. */
+.sh-hero-copy::before{
+    content:"";
+    position:absolute;
+    left:-40px;bottom:-40px;
+    width:clamp(180px,22vw,300px);
+    height:clamp(180px,22vw,300px);
+    background:url('/Shiksha.png') center/contain no-repeat;
+    opacity:.08;
+    pointer-events:none;
+  }
 .sh-hero-copy-content{transition:opacity .2s ease}
 .sh-hero-copy[aria-busy="true"] .sh-hero-copy-content{opacity:0}
 .sh-hero-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;pointer-events:none}
