@@ -70,6 +70,10 @@ export async function submitAssessment(appointmentId) {
   return (await api.post(`/counseling/appointments/${appointmentId}/assessment/submit/`)).data;
 }
 
+export async function getCounsellorReviews(id) {
+  return (await api.get(`/counseling/counselors/${id}/reviews/`)).data;
+}
+
 export async function getMyReports() {
   return (await api.get("/counseling/reports/")).data;
 }

@@ -10,7 +10,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import { bookAppointment, getCounsellor, getSlots } from "../api/counselling";
+import { bookAppointment, getCounsellor, getCounsellorReviews, getSlots } from "../api/counselling";
+import { APP_URL } from "../config/urls";
 import CounsellingShell, { initialsOf, gradOf, EXPERIENCE_LABELS } from "./CounsellingShell";
 
 const dayKey = (iso) => iso.slice(0, 10);
@@ -34,10 +35,12 @@ export default function CounsellorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [booked, setBooked] = useState(null); // appointment after success
+  const [reviews, setReviews] = useState([]);
 
   const load = () => {
     getCounsellor(id).then(setC).catch(() => setError("Counsellor not found."));
     getSlots(id, 14).then((d) => setSlots(d.slots || [])).catch(() => setSlots([]));
+    getCounsellorReviews(id).then((d) => setReviews(d.results || [])).catch(() => setReviews([]));
   };
   useEffect(load, [id]);
 
@@ -86,17 +89,24 @@ export default function CounsellorPage() {
 
   /* ── CONFIRMATION view ── */
   if (booked) {
+    // The server decides: with booking approval on, this is a REQUEST the
+    // counsellor still has to accept, and calling it "confirmed" promised a
+    // session that might be declined.
+    const pending = booked.status === "pending";
+    const when = new Date(booked.scheduled_at).toLocaleString("en-IN", {
+      weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true,
+    });
+    const mySession = `${APP_URL}/counseling/appointments`;
     return (
-      <CounsellingShell crumb=" / Booking confirmed" step="book">
+      <CounsellingShell crumb={pending ? " / Session requested" : " / Booking confirmed"} step="book">
         <div className="sc-card sc-confirm">
-          <div className="tick">✓</div>
-          <h1 className="sc-h1" style={{ fontSize: 24 }}>Booking confirmed</h1>
+          <div className="tick">{pending ? "…" : "✓"}</div>
+          <h1 className="sc-h1" style={{ fontSize: 24 }}>{pending ? "Session requested" : "Booking confirmed"}</h1>
           <p className="sc-sub" style={{ margin: "6px auto 18px" }}>
-            {booked.counselor?.display_name} · {new Date(booked.scheduled_at).toLocaleString("en-IN", {
-              weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true,
-            })} · {booked.duration_minutes} minutes. A confirmation is in your
-            notifications and email; the meeting link appears here once your
-            counsellor adds it.
+            {booked.counselor?.display_name} · {when} · {booked.duration_minutes} minutes.{" "}
+            {pending
+              ? "Your counsellor will accept or decline it soon — we'll notify you either way. You can follow it, or withdraw it, from My sessions."
+              : "A confirmation is in your notifications and email. Join from My sessions when it's time."}
           </p>
           <div className="sc-card" style={{ textAlign: "left", background: "rgba(27,156,133,.06)", borderColor: "rgba(27,156,133,.3)" }}>
             <div style={{ font: "700 13.5px 'Montserrat',sans-serif", color: "#0e1c0f", marginBottom: 5 }}>
@@ -112,7 +122,7 @@ export default function CounsellorPage() {
             <Link className="sc-btn" to={`/counselling/appointments/${booked.id}/assessment`}>
               Fill the assessment →
             </Link>
-            <Link className="sc-btn ghost" to="/counselling/counsellors">Return to matches</Link>
+            <a className="sc-btn ghost" href={mySession}>Go to my sessions</a>
           </div>
         </div>
       </CounsellingShell>
@@ -149,6 +159,18 @@ export default function CounsellorPage() {
             {c.qualifications && (<><SectionLabel>Qualifications</SectionLabel><P>{c.qualifications}</P></>)}
             {c.certifications && (<><SectionLabel>Certifications</SectionLabel><P>{c.certifications}</P></>)}
             {c.approach && (<><SectionLabel>Counselling approach</SectionLabel><P>{c.approach}</P></>)}
+            {reviews.length > 0 && (
+              <>
+                <SectionLabel>What students say</SectionLabel>
+                {reviews.slice(0, 5).map((r) => (
+                  <div key={r.id} className="sc-avail-row" style={{ display: "block" }}>
+                    <b>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</b>{" "}
+                    <span>{r.student_name}</span>
+                    {r.comment && <P>{r.comment}</P>}
+                  </div>
+                ))}
+              </>
+            )}
             <SectionLabel>Weekly availability</SectionLabel>
             {(c.availability || []).length === 0 ? (
               <P>No regular hours published yet.</P>

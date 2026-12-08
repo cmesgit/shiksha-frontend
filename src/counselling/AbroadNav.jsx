@@ -51,6 +51,7 @@
 // second, unguarded entrance.
 
 import React, { useState } from "react";
+import useCounsellorCtaAction from "./useCounsellorCtaAction";
 import { Link } from "react-router-dom";
 import AdmissionHelpModal from "./AdmissionHelpModal";
 
@@ -69,6 +70,7 @@ export default function AbroadNav({ current = "" }) {
   // a study abroad counsellor" when reached from here with no
   // university context. See AdmissionHelpModal.jsx.
   const [helpOpen, setHelpOpen] = useState(false);
+  const talkToCounsellor = useCounsellorCtaAction(() => setHelpOpen(true));
 
   return (
     <nav className="ab-nav" aria-label="Admission Abroad">
@@ -95,7 +97,7 @@ export default function AbroadNav({ current = "" }) {
           );
         })}
       </div>
-      <button className="ab-nav-cta" onClick={() => setHelpOpen(true)}>
+      <button className="ab-nav-cta" onClick={talkToCounsellor}>
         Talk to counsellor
       </button>
       <AdmissionHelpModal

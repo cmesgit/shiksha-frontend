@@ -17,7 +17,8 @@
 // a programme filter already answers that question).
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import CounsellorCta from "./CounsellorCta";
+import { Link, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import {
   INSTITUTIONS, INSTITUTION_TYPES, PROGRAMS, EXAMS, STATES, TYPE_MONOGRAM,
@@ -57,7 +58,7 @@ function FilterGroup({ title, options, selected, onToggle }) {
   );
 }
 
-function DetailDrawer({ row, onClose, onBookCounsellor }) {
+function DetailDrawer({ row, onClose }) {
   useEffect(() => {
     if (!row) return undefined;
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -97,9 +98,9 @@ function DetailDrawer({ row, onClose, onBookCounsellor }) {
               <div className="sc-tags">{row.exams.map((e) => <span key={e} className="sc-chip">{e}</span>)}</div>
             </section>
           )}
-          <button className="sc-btn green cf-drawer-cta" onClick={onBookCounsellor}>
+          <CounsellorCta className="sc-btn green cf-drawer-cta">
             Talk to a counsellor about this →
-          </button>
+          </CounsellorCta>
         </div>
       </aside>
     </div>
@@ -107,7 +108,6 @@ function DetailDrawer({ row, onClose, onBookCounsellor }) {
 }
 
 export default function AdmissionIndiaPage() {
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [detail, setDetail] = useState(null);
 
@@ -170,7 +170,6 @@ export default function AdmissionIndiaPage() {
   ];
 
   const clearAll = () => setParams(new URLSearchParams(), { replace: true });
-  const bookCounsellor = () => navigate("/counselling/counsellors");
 
   return (
     // Crumb names the Engineering list specifically: both India screens used
@@ -316,7 +315,7 @@ export default function AdmissionIndiaPage() {
                 cutoffs, eligibility and deadlines on official admission sites.
               </p>
             </div>
-            <Link className="sc-btn green" to="/counselling/counsellors">Book a counsellor →</Link>
+            <CounsellorCta as="link" className="sc-btn green">Book a counsellor →</CounsellorCta>
           </div>
 
           <p className="sc-note ai-foot">
@@ -327,7 +326,7 @@ export default function AdmissionIndiaPage() {
         </div>
       </div>
 
-      <DetailDrawer row={detail} onClose={() => setDetail(null)} onBookCounsellor={bookCounsellor} />
+      <DetailDrawer row={detail} onClose={() => setDetail(null)} />
     </CounsellingShell>
   );
 }

@@ -28,6 +28,7 @@
 // guidance card and the checklist — follows the artboard.
 
 import React, { useMemo, useState } from "react";
+import useCounsellorCtaAction from "./useCounsellorCtaAction";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import AdmissionHelpModal from "./AdmissionHelpModal";
@@ -122,6 +123,7 @@ export default function AdmissionIndiaOverview() {
   const [q, setQ] = useState("");
   const [stream, setStream] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
+  const talkToCounsellor = useCounsellorCtaAction(() => setHelpOpen(true));
 
   const facets = useMemo(() => {
     const tally = (fn) => {
@@ -400,7 +402,7 @@ export default function AdmissionIndiaOverview() {
             <li>Exam &amp; counselling support</li>
             <li>Shortlist based on your rank</li>
           </ul>
-          <button className="sc-btn green" onClick={() => setHelpOpen(true)}>Talk to a counsellor →</button>
+          <button className="sc-btn green" onClick={talkToCounsellor}>Talk to a counsellor →</button>
         </div>
 
         <div>
