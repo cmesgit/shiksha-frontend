@@ -178,32 +178,30 @@ const css = `.sh-hero{
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
 
-/* Photo-card + hover-reveal, adapted from "FlexBox Exercise #4 - Same
-   height cards" (codepen.io/veronicadev/pen/WJyOwG): that pen grows a
-   background photo to fill the card and fades supporting info in on
-   hover. There's no real per-item photo for a teacher/course/material/
-   quiz row (none of these feed types carries one), so the "photo" band
-   is the same cycling flat tint FeaturedCourses already uses instead of
-   a fabricated stock image, and it's the band's height (not an
-   image-over-text crossfade) that grows on hover. The reveal-on-hover
-   piece is the arrow nudging forward — not hidden by default the way
-   the pen's info is, since that would remove the only "this opens
-   something" cue for anyone on a touch device, which never hovers. */
-.sh-update-row{display:flex;flex-wrap:wrap;gap:20px;margin-top:44px}
+/* "Collapsing Cards" accordion, re-skinned from cuedesign.space's
+   cue115 "collapsing-cards-accordion": hovering a card grows it (flex)
+   while the rest collapse to a narrow column showing a vertical label,
+   then expand back on request. Two swaps from the original: (1) its
+   five cards each show a real background photo; none of these feed
+   types (teacher/course/material/quiz) carries one, so the expanding
+   panel is the same flat tint FeaturedCourses already uses, not a
+   fabricated stock image. (2) its dark, near-black theme is replaced
+   with the site's own white cards + --sk-* tokens. Which card is
+   "active" is React state (activeIdx below), not pure :hover — a
+   sibling can't shrink in response to another sibling's :hover without
+   either JS or :has(), and the original component itself uses state for
+   the same reason. */
+.sh-update-row{display:flex;gap:10px;height:188px;margin-top:44px}
 .sh-update-card{
-    flex:1 1 300px;min-width:0;display:flex;flex-direction:column;
+    position:relative;flex:0.7 1 0;min-width:88px;overflow:hidden;
     background:#fff;border:1px solid var(--sk-line-2);border-radius:18px;
-    overflow:hidden;color:var(--sk-ink);
-    box-shadow:0 10px 24px -16px rgba(11,46,32,.16);
-    transition:transform .35s cubic-bezier(.175,.885,.32,1),box-shadow .35s ease;
+    color:var(--sk-ink);box-shadow:0 10px 24px -16px rgba(11,46,32,.16);
+    transition:flex .6s cubic-bezier(.175,.885,.32,1),box-shadow .35s ease;
   }
-a.sh-update-card:hover{transform:translateY(-5px);box-shadow:0 26px 40px -16px rgba(11,46,32,.26)}
-.sh-update-photo{
-    position:relative;height:104px;display:flex;align-items:center;justify-content:center;
-    transition:height .35s cubic-bezier(.175,.885,.32,1);
-  }
-a.sh-update-card:hover .sh-update-photo{height:130px}
-.sh-update-photo-ic svg{width:32px;height:32px}
+.sh-update-card.is-active{flex:2.4 1 0;box-shadow:0 26px 40px -16px rgba(11,46,32,.24)}
+.sh-update-photo{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:26px}
+.sh-update-photo-ic svg{width:28px;height:28px;transition:transform .5s cubic-bezier(.175,.885,.32,1)}
+.sh-update-card.is-active .sh-update-photo-ic svg{transform:scale(1.2) translateY(-4px)}
 .sh-update-photo.sh-tag-g{background:var(--sk-mint)}
 .sh-update-photo.sh-tag-g .sh-update-photo-ic{color:var(--sk-green)}
 .sh-update-photo.sh-tag-b{background:var(--sk-tint-sky)}
@@ -212,21 +210,24 @@ a.sh-update-card:hover .sh-update-photo{height:130px}
 .sh-update-photo.sh-tag-o .sh-update-photo-ic{color:var(--sk-gold-deep)}
 .sh-update-photo.sh-tag-v{background:var(--sk-tint-lavender)}
 .sh-update-photo.sh-tag-v .sh-update-photo-ic{color:var(--sk-violet)}
-.sh-update-info{position:relative;flex:1;display:flex;flex-direction:column;gap:6px;padding:16px 42px 18px 18px}
+.sh-update-vtitle{
+    position:absolute;left:18px;bottom:18px;writing-mode:vertical-rl;transform:rotate(180deg);
+    font-family:var(--sk-font);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--sk-ink-2);white-space:nowrap;transition:opacity .25s ease;
+  }
+.sh-update-card.is-active .sh-update-vtitle{opacity:0}
+.sh-update-info{
+    position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:6px;
+    padding:18px 20px;opacity:0;transform:translateY(6px);min-width:260px;
+    transition:opacity .35s ease .1s,transform .45s cubic-bezier(.175,.885,.32,1) .1s;
+  }
+.sh-update-card.is-active .sh-update-info{opacity:1;transform:none}
 .sh-update-tag{align-self:flex-start;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.sh-update-meta{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sh-update-body{min-width:0;display:flex;flex-direction:column;gap:2px}
 .sh-update-title{font-family:var(--sk-font);font-size:15px;font-weight:600;line-height:1.35}
 .sh-update-desc{font-size:13px;color:var(--sk-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-update-arrow{
-    position:absolute;right:16px;bottom:17px;width:16px;height:16px;color:var(--sk-green);
-    transition:opacity .25s ease,transform .3s cubic-bezier(.175,.885,.32,1);
-  }
-/* Hover-only on a device that actually has hover — a touchscreen never
-   fires :hover, so hiding it there with no fallback would remove the
-   only "this opens something" cue those visitors get. */
-@media (hover:hover){
-  .sh-update-arrow{opacity:0;transform:translateX(-4px)}
-}
-a.sh-update-card:hover .sh-update-arrow{opacity:1;transform:translateX(4px)}
+.sh-update-arrow{flex:none;width:16px;height:16px;color:var(--sk-green)}
 
 .sh-tag-g{background:var(--sk-mint);color:var(--sk-green)}
 .sh-tag-b{background:var(--sk-tint-sky);color:var(--sk-blue)}
@@ -266,9 +267,16 @@ a.sh-update-card:hover .sh-update-arrow{opacity:1;transform:translateX(4px)}
   .sh-hero-visual{margin-top:clamp(6px,1.6vh,14px)}
   .sh-cta-row .sh-btn{flex:1 1 auto;min-width:210px}
   .sh-photo{height:240px}
-  .sh-update-photo,a.sh-update-card:hover .sh-update-photo{height:84px}
-  .sh-update-info{padding:14px 36px 16px 16px}
-  .sh-update-arrow{right:14px;bottom:15px}
+  /* Same column fallback the original cue115 component uses below its own
+     640px breakpoint: a vertical accordion reads naturally as a stack of
+     expanding bars instead of squeezed-down side columns, and the vertical
+     wordmark goes back to horizontal text once it's a short strip instead
+     of a tall column. */
+  .sh-update-row{flex-direction:column;height:380px;gap:8px}
+  .sh-update-vtitle{writing-mode:horizontal-tb;transform:none;left:18px;bottom:auto;top:16px}
+  .sh-update-photo{align-items:center;justify-content:flex-start;padding:0 0 0 18px}
+  .sh-update-photo-ic svg{width:24px;height:24px}
+  .sh-update-info{padding:14px 16px}
 }
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}
@@ -343,6 +351,11 @@ export default function Hero() {
   // overlay card on the photo; that overlay is gone now, so the row picks
   // up at index 0 again instead of silently dropping the first item.
   const updateItems = feed.slice(0, 3);
+
+  // Which update card the accordion holds open — defaults to the first,
+  // like cue115's own activeIdx default, and moves on hover/keyboard focus
+  // of any other card (see the cardProps spread below).
+  const [activeUpdateIdx, setActiveUpdateIdx] = useState(0);
 
   /* "Watch the 53s sign up demo". The seconds come from Bunny via
      duration_seconds — the design mockup hardcoded "40s" for a clip that is
@@ -422,23 +435,34 @@ export default function Hero() {
           {updateItems.length > 0 && (
             <div className="sh-update-row">
               {updateItems.map((item, i) => {
+                const isActive = activeUpdateIdx === i;
                 const content = (
                   <>
                     <div className={`sh-update-photo sh-tag-${item.tagClass}`}>
                       <span className="sh-update-photo-ic" aria-hidden="true">{FEED_ICONS[item.icon]}</span>
                     </div>
+                    <span className="sh-update-vtitle">{item.tag}</span>
                     <div className="sh-update-info">
                       <span className={`sh-update-tag sh-tag-${item.tagClass}`}>{item.tag}</span>
-                      <span className="sh-update-title">{item.title}</span>
-                      <span className="sh-update-desc">{item.sub}</span>
-                      <ScribbleIcon name="arrow-right" className="sh-update-arrow" />
+                      <div className="sh-update-meta">
+                        <span className="sh-update-body">
+                          <span className="sh-update-title">{item.title}</span>
+                          <span className="sh-update-desc">{item.sub}</span>
+                        </span>
+                        <ScribbleIcon name="arrow-right" className="sh-update-arrow" />
+                      </div>
                     </div>
                   </>
                 );
+                const cardProps = {
+                  className: `sh-update-card${isActive ? " is-active" : ""}`,
+                  onMouseEnter: () => setActiveUpdateIdx(i),
+                  onFocus: () => setActiveUpdateIdx(i),
+                };
                 return item.href ? (
-                  <CtaLink className="sh-update-card" to={item.href} key={i}>{content}</CtaLink>
+                  <CtaLink to={item.href} key={i} {...cardProps}>{content}</CtaLink>
                 ) : (
-                  <div className="sh-update-card" key={i}>{content}</div>
+                  <div key={i} {...cardProps}>{content}</div>
                 );
               })}
             </div>
