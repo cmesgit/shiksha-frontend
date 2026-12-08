@@ -114,10 +114,11 @@ const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
    FAQ pattern), so answers no longer run the full 1400px. Collapses to one
    column below 900px. */
 @media (min-width:900px){
-  .hm-main #faq > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);column-gap:clamp(40px,5vw,80px);align-items:start}
+  .hm-main #faq > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);column-gap:clamp(40px,5vw,80px);align-items:start;grid-template-rows:auto auto auto 1fr}
   .hm-main #faq .faq-compact-kicker{grid-column:1;grid-row:1}
   .hm-main #faq .faq-compact-head{grid-column:1;grid-row:2}
-  .hm-main #faq .faq-compact{grid-column:2;grid-row:1 / span 3;margin-top:0}
+  .hm-main #faq .faq-compact{grid-column:2;grid-row:1 / -1;margin-top:0}
+  .hm-main #faq > div > :not(.faq-compact-kicker):not(.faq-compact-head):not(.faq-compact){grid-column:1}
 }
 
 /* More on ShikshaCom: a 3-up grid, so six cards make two even rows instead
