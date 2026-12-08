@@ -14,14 +14,12 @@ import "./bandCard.css";
    so explicitly), so this uses "independent experts" instead.
 
    Same band card as TeachersStudents right above it (bandCard.css, ported
-   from codepen.io/rabakilgur/pen/RYpVQz), photo on the left so the two bands
-   alternate sides the way the pen's own cards do, and on gold rather than
-   green so Skill Dev still reads as its own track. Both bands sit on one
+   from codepen.io/tterb/pen/YJjxya), with the copy panel on the right so the
+   photo reads from the left — the mirror of the band above — and on gold
+   rather than green so Skill Dev still reads as its own track. Both bands sit on one
    unbroken mint rectangle — no section background of their own. */
 const css = `.sdb-sec{padding:28px 0 64px}
 .sdb-sec .bc-card{--bc-accent:var(--sk-gold-deep)}
-.sdb-sec .bc-tag{background:var(--sk-tint-cream);color:var(--sk-gold-deep)}
-.sdb-sec .bc-tag::after{border-left-color:var(--sk-tint-cream)}
 @media (max-width:620px){.sdb-sec{padding:24px 0 48px}}`;
 
 export default function SkillDevBand() {
@@ -30,30 +28,28 @@ export default function SkillDevBand() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="bc-sec sdb-sec">
         <div className="bc-wrap">
-          <article className="bc-card">
-            <div className="bc-media">
-              <img src={skillPhoto} alt="Learners practising a skill together at a ShikshaCom centre" />
-            </div>
-            <div className="bc-body">
-              <span className="bc-pill">SKILL DEV · BEYOND THE SYLLABUS</span>
+          <article className="bc-card is-flipped">
+            <img className="bc-photo" src={skillPhoto} alt="Learners practising a skill together at a ShikshaCom centre" />
+            <div className="bc-mask">
+              <span className="bc-cat">SKILL DEV · BEYOND THE SYLLABUS</span>
               <h2 className="bc-title">Learn a skill from someone who does it</h2>
-              <div className="bc-bar" />
               <p className="bc-desc">
                 Find independent experts from across India for languages, music,
                 coding, trades and more — online, at their place, or at yours.
                 Browsing is free; book a 60-minute session at the teacher&rsquo;s
                 own price.
               </p>
-              <div className="bc-tags">
-                <span className="bc-tag">Languages · Music · Coding · Trades</span>
-                <span className="bc-tag">Online or in person</span>
-                <span className="bc-tag">Any age</span>
+              <div className="bc-meta">
+                <span className="bc-meta-item">Languages · Music · Coding · Trades</span>
+                <span className="bc-meta-item">Online or in person</span>
+                <span className="bc-meta-item">Any age</span>
               </div>
               <div className="bc-actions">
                 <CtaLink className="bc-btn-primary" to="/skill/browse">Find a teacher</CtaLink>
                 <CtaLink className="bc-btn-secondary" to="/become-faculty?track=skill">Teach a skill</CtaLink>
               </div>
             </div>
+            <div className="bc-wedge" />
           </article>
         </div>
       </section>

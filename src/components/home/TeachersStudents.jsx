@@ -15,12 +15,13 @@ import "./bandCard.css";
    renders here.
 
    Restyled onto the shared band card ported from
-   codepen.io/rabakilgur/pen/RYpVQz — see bandCard.css for what that port
-   keeps and what it deliberately leaves behind. Photo stays on the right
-   (`is-flipped`), as it was; SkillDevBand right below keeps it on the left,
-   so the two bands alternate the way the pen's own cards do. The per-photo
-   mouse tilt (useTiltCard) is gone here: the photo now lives inside the
-   card, and the card has its own hover lift. */
+   codepen.io/tterb/pen/YJjxya — see bandCard.css for what that port keeps
+   and what it deliberately leaves behind. The photo now fills the whole
+   card with a translucent panel over it; the panel sits on the left here, so
+   the photo still reads from the right as it did, and SkillDevBand right
+   below mirrors it with `is-flipped`. The per-photo mouse tilt (useTiltCard) is gone here: the
+   photo is the card's own background now, and the card has its own hover
+   lift. */
 const css = `.lc-sec{padding:64px 0 0}
 .lc-sec .bc-card{--bc-accent:var(--sk-green-dark)}
 @media (max-width:620px){.lc-sec{padding:48px 0 0}}`;
@@ -52,18 +53,15 @@ export default function TeachersStudents() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="bc-sec lc-sec">
         <div className="bc-wrap">
-          <article className="bc-card is-flipped">
-            <div className="bc-media">
-              <img src={learnerPhoto} alt="Teacher presenting a lesson on a smart board" />
-            </div>
-            <div className="bc-body">
-              <span className="bc-pill">FOR LEARNERS</span>
+          <article className="bc-card">
+            <img className="bc-photo" src={learnerPhoto} alt="Teacher presenting a lesson on a smart board" />
+            <div className="bc-mask">
+              <span className="bc-cat">FOR LEARNERS</span>
               <h2 className="bc-title">{learner.title}</h2>
-              <div className="bc-bar" />
               <p className="bc-desc" dangerouslySetInnerHTML={{ __html: sanitizeInline(learner.body) }} />
-              <div className="bc-tags">
+              <div className="bc-meta">
                 {pills.map((p) => (
-                  <span className="bc-tag" key={p}>{p}</span>
+                  <span className="bc-meta-item" key={p}>{p}</span>
                 ))}
               </div>
               <div className="bc-actions">
@@ -76,6 +74,7 @@ export default function TeachersStudents() {
                 <CtaLink className="bc-btn-secondary" to="#faq">How it works</CtaLink>
               </div>
             </div>
+            <div className="bc-wedge" />
           </article>
         </div>
       </section>
