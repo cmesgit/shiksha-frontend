@@ -358,7 +358,7 @@ export default function UploadPage() {
       <div className="exp-wrap exp-upload exp-in">
         <button className="exp-back" onClick={() => nav(-1)}><Icon.back /> Back</button>
         <p className="exp-eyebrow">Contribute</p>
-        <h1 style={{ font: "800 26px Montserrat, sans-serif", color: "var(--forest)", marginBottom: 6 }}>Upload to the library</h1>
+        <h1 style={{ font: "800 26px var(--sk-font)", color: "var(--forest)", marginBottom: 6 }}>Upload to the library</h1>
         <p className="exp-sub" style={{ marginBottom: 22 }}>Share notes, slides or question papers with other learners. Add one or more files as a set, then tag every topic they belong to. Research papers go through <button type="button" className="exp-inlinelink" onClick={() => nav("/explore/research")}>Research Hub</button> for review.</p>
 
         {/* One page with three numbered sections, not a wizard. The design

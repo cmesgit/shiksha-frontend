@@ -1,8 +1,10 @@
 .blogs-list-page {
-  --blogs-ink: #183b32;
-  --blogs-muted: #587068;
-  --blogs-accent: #087958;
-  --blogs-border: #dce9e3;
+  /* The site's tokens (css/theme.css), not a near-miss green of this page's
+     own: --blogs-accent used to be #087958 against the homepage's #0f9d6b. */
+  --blogs-ink: var(--sk-ink);
+  --blogs-muted: var(--sk-body);
+  --blogs-accent: var(--sk-green);
+  --blogs-border: var(--sk-line-2);
   max-width: 1248px;
   margin: 0 auto;
   padding: 40px 24px 64px;
@@ -13,14 +15,14 @@
 .blogs-list-badge { display: inline-flex; align-items: center; gap: 8px; color: var(--blogs-accent); font-size: 13px; font-weight: 700; }
 .blogs-list-header h1 { margin: 12px 0; font-size: clamp(28px, 3.3vw, 42px); line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
 .blogs-list-header p { margin: 0; max-width: 660px; color: var(--blogs-muted); font-size: 15px; line-height: 1.75; }
-.blogs-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; padding: 20px; border: 1px solid var(--blogs-border); background: #f5faf7; border-radius: 18px; }
+.blogs-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; padding: 20px; border: 1px solid var(--blogs-border); background: var(--sk-paper); border-radius: 18px; }
 .blogs-search-field { flex: 2 1 300px; min-width: 0; }
 .blogs-filter-field { flex: 1 1 150px; min-width: 0; }
 .blogs-filters label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 600; }
-.blogs-search-box { display: flex; align-items: center; gap: 10px; padding-left: 12px; background: #fff; border: 1px solid #c7d9d0; border-radius: 10px; color: var(--blogs-muted); }
+.blogs-search-box { display: flex; align-items: center; gap: 10px; padding-left: 12px; background: #fff; border: 1px solid var(--sk-line-2); border-radius: 10px; color: var(--blogs-muted); }
 .blogs-search-box input { width: 100%; min-width: 0; height: 46px; padding: 10px 8px 10px 0; border: 0; border-radius: 10px; outline: none; background: transparent; color: var(--blogs-ink); font: inherit; font-size: 14px; }
 .blogs-search-box input::-webkit-search-cancel-button { display: none; }
-.blogs-filters select { width: 100%; height: 48px; padding: 10px 30px 10px 12px; border: 1px solid #c7d9d0; border-radius: 10px; background: #fff; color: var(--blogs-ink); font: inherit; font-size: 14px; }
+.blogs-filters select { width: 100%; height: 48px; padding: 10px 30px 10px 12px; border: 1px solid var(--sk-line-2); border-radius: 10px; background: #fff; color: var(--blogs-ink); font: inherit; font-size: 14px; }
 .blogs-search-box:focus-within { outline: 2px solid var(--blogs-accent); outline-offset: 2px; }
 .blogs-clear-search { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; background: transparent; border: 0; border-radius: 8px; color: var(--blogs-ink); cursor: pointer; }
 .blogs-reset { min-height: 48px; padding: 10px 8px; border: 0; background: transparent; color: var(--blogs-accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -30,7 +32,7 @@
 .blogs-results-bar p { margin: 0; font-size: 13px; color: var(--blogs-muted); overflow-wrap: anywhere; }
 .study-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .study-card { --study-cover-h: 214px; position: relative; min-width: 0; border: 1px solid var(--blogs-border); background: #fff; border-radius: 16px; overflow: hidden; transition: border-color .18s, box-shadow .18s; }
-.study-card:hover { border-color: #8eb7a5; box-shadow: 0 8px 24px #153d2f0d; }
+.study-card:hover { border-color: #8eb7a5; box-shadow: 0 8px 24px var(--sk-green-deep)0d; }
 .study-card-link { position: relative; display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
 /* .study-card-cover is an in-flow spacer; .study-card-media is the picture,
    absolutely placed over it at the same fixed height so on hover it can grow
@@ -41,7 +43,7 @@
 .study-card-media { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: var(--study-cover-h); overflow: hidden; background: #e9f3ed; transition: height .3s ease-out, opacity .3s ease-out; }
 .study-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .study-card-hoverbar { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: flex-end; padding: 14px; opacity: 0; transition: opacity .25s ease-out; pointer-events: none; }
-.study-card-clock { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: #fff; color: var(--blogs-accent); font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px #153d2f1f; }
+.study-card-clock { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: #fff; color: var(--blogs-accent); font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px var(--sk-green-deep)1f; }
 .study-card:is(:hover, :focus-within) .study-card-media { height: 100%; opacity: .22; }
 .study-card:is(:hover, :focus-within) .study-card-body { background-color: transparent; }
 .study-card:is(:hover, :focus-within) .study-card-hoverbar { opacity: 1; }
@@ -117,8 +119,8 @@
 .blogs-page .blogs-results-bar p { font-size: 13.5px; color: var(--body); }
 
 /* cards */
-.blogs-page .study-card { border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 13px 10px -7px #153d2f1a; transition: transform .4s cubic-bezier(.175, .885, 0, 1), box-shadow .4s cubic-bezier(.175, .885, 0, 1), border-color .18s; }
-.blogs-page .study-card:is(:hover, :focus-within) { border-color: #BFE3D0; box-shadow: 0 30px 18px -8px #153d2f1f; transform: scale(1.04); z-index: 1; }
+.blogs-page .study-card { border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 13px 10px -7px var(--sk-green-deep)1a; transition: transform .4s cubic-bezier(.175, .885, 0, 1), box-shadow .4s cubic-bezier(.175, .885, 0, 1), border-color .18s; }
+.blogs-page .study-card:is(:hover, :focus-within) { border-color: #BFE3D0; box-shadow: 0 30px 18px -8px var(--sk-green-deep)1f; transform: scale(1.04); z-index: 1; }
 .blogs-page .study-card-media { background: var(--wash); }
 .blogs-page .study-card-placeholder { background: linear-gradient(150deg, var(--wash) 5%, var(--wash-2) 95%); color: var(--brand-deep); font-family: var(--display); }
 .blogs-page .study-card-meta { font: 600 11.5px var(--sans); }
@@ -143,7 +145,14 @@
 @media (max-width: 640px) {
   .blogs-page .blogs-list-page { padding-top: 18px; }
   .blogs-page .blogs-filters { border-radius: var(--r-card); padding: 12px; }
-  .blogs-page .blogs-filter-field { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 6px; }
+  /* flex:1 1 0 split the three filters into ~100px columns on a phone, so
+     every <select> showed "All s" / "All c" / "New" and you could not read
+     which filter was applied. A 140px basis wraps them two-up instead. */
+  .blogs-page .blogs-filter-field { flex: 1 1 140px; flex-direction: column; align-items: stretch; gap: 6px; }
   .blogs-page .blogs-filters label { margin: 0 0 0 4px; }
   .blogs-page .blogs-reset { flex: 0 0 100%; margin: 0; text-align: center; }
 }
+
+/* Form controls do not inherit the page font, so any button or select here
+   that does not set its own `font` shorthand falls back to the UA's Arial. */
+.blogs-page button,.blogs-page input,.blogs-page select,.blogs-page textarea{font-family:inherit}

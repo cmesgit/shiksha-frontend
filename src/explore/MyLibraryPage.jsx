@@ -147,7 +147,7 @@ export default function MyLibraryPage() {
   // needed on top of it.
   const [cols, setCols] = useState(null);
   const [colsFailed, setColsFailed] = useState(false);
-  const [collForm, setCollForm] = useState({ title: "", description: "", color: "#125027", visibility: "public" });
+  const [collForm, setCollForm] = useState({ title: "", description: "", color: "var(--sk-green-dark)", visibility: "public" });
   const [collBusy, setCollBusy] = useState(false);
   const [collError, setCollError] = useState("");
 
@@ -176,7 +176,7 @@ export default function MyLibraryPage() {
         visibility: collForm.visibility,
       });
       setCols((c) => [created, ...(c || [])]);
-      setCollForm({ title: "", description: "", color: "#125027", visibility: "public" });
+      setCollForm({ title: "", description: "", color: "var(--sk-green-dark)", visibility: "public" });
     } catch {
       setCollError("Couldn't create the collection. Try again.");
     } finally {
