@@ -11,11 +11,14 @@ import Resources from "./Resources";
 import Collaborate from "./Collaborate";
 import Faq from "./Faq";
 import Cta from "./Cta";
-import TickerBand from "./TickerBand";
 import DownloadAppHome from "./DownloadAppHome";
 import { getHomeSectionOrder } from "../../api/contentApi";
 
-// Keys match content.HomeSection on the backend exactly.
+// Keys match content.HomeSection on the backend exactly. A section with no
+// entry here never renders, whatever the CMS order says — that is how the
+// "What's new on the noticeboard" band (ticker_band) was retired on
+// 2026-12-08 at the product owner's request. The backend enum value and its
+// HomeSectionOrder row stay; they are simply ignored here.
 const SECTION_COMPONENTS = {
   hero: Hero,
   why_shiksha: WhyShiksha,
@@ -28,7 +31,6 @@ const SECTION_COMPONENTS = {
   collaborate: Collaborate,
   faq: Faq,
   cta: Cta,
-  ticker_band: TickerBand,
   download_app: DownloadAppHome,
 };
 
@@ -53,14 +55,9 @@ const DEFAULT_ORDER = [
   // download_app) is Phase 9's job, done on the live HomeSectionOrder CMS
   // table, not this fallback array.
   "hero", "teachers_students", "skill_dev", "collaborate", "featured_courses",
-  // The noticeboard sits where visitors are already choosing what to open —
-  // right after the course cards — not after the closing CTA (see
-  // placeTickerBand below for the same rule applied to the CMS order).
-  "ticker_band",
   "browse_categories", "resources", "why_choose", "why_shiksha", "faq", "cta",
-  // Same "append last" reasoning as ticker_band above (see content/00XX's
-  // migration docstring) — an admin can drag it anywhere else via the
-  // Content Studio page editor once it exists.
+  // Appended last by its migration — an admin can drag it anywhere else via
+  // the Content Studio page editor.
   "download_app",
 ];
 
@@ -89,16 +86,13 @@ const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
 .hm-main .sec{padding:var(--hm-sec-y) 0}
 .hm-main .sec-head{margin-bottom:var(--hm-head-gap)}
 .hm-main .sec-head h2,
-.hm-main .faq-compact-head h2,
-.hm-main .announce-section .an-title{font-size:var(--hm-h2);line-height:1.15;letter-spacing:-.015em}
+.hm-main .faq-compact-head h2{font-size:var(--hm-h2);line-height:1.15;letter-spacing:-.015em}
 .hm-main .lc-sec{padding-top:var(--hm-sec-y)}
 .hm-main .sdb-sec{padding-bottom:var(--hm-sec-y)}
 .hm-main .hm-stack-sec{padding:var(--hm-sec-y) 0}
 .hm-main .hm-stack-wrap + .hm-stack-wrap{margin-top:var(--hm-sec-y);padding-top:var(--hm-sec-y);border-top:1px solid var(--sk-line-2)}
 .hm-main .res-sec{padding:clamp(48px,5.5vw,72px) 0}
 .hm-main .cta2-sec{padding:var(--hm-sec-y) 0}
-.hm-main .announce-section{padding:var(--hm-sec-y) 0}
-.hm-main .announce-section .an-wrap{max-width:1440px}
 
 /* FAQ: heading on the left, questions on the right (the common two-column
    FAQ pattern), so answers no longer run the full 1400px. Collapses to one
@@ -121,24 +115,6 @@ const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
 .hm-main .res-item--feature .res-title{font-size:15px}
 @media (max-width:980px){.hm-main .res-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.hm-main .res-row{grid-template-columns:1fr}}`;
-
-/* The closing CTA ("Your learning starts here") is the page's last word
-   before the footer. content/0039 appended the ticker_band HomeSectionOrder
-   row LAST, so on both boxes the noticeboard rendered after it — a second
-   board straight on top of the footer's "Latest updates". If the CMS order
-   puts the band after the CTA, it is moved to just after the course cards
-   (or just before the CTA when there are none). Any position an admin picks
-   BEFORE the CTA is left exactly as arranged. */
-function placeTickerBand(order) {
-  const band = order.indexOf("ticker_band");
-  const cta = order.indexOf("cta");
-  if (band < 0 || cta < 0 || band < cta) return order;
-  const rest = order.filter((s) => s !== "ticker_band");
-  const featured = rest.indexOf("featured_courses");
-  const at = featured >= 0 ? featured + 1 : rest.indexOf("cta");
-  rest.splice(at, 0, "ticker_band");
-  return rest;
-}
 
 function renderSections(order) {
   const nodes = [];
@@ -177,7 +153,7 @@ export default function ShikshaHome() {
       const sections = (rows || [])
         .map((r) => r.section)
         .filter((section) => SECTION_COMPONENTS[section]);
-      if (sections.length) setOrder(placeTickerBand(sections));
+      if (sections.length) setOrder(sections);
     });
     return () => {
       alive = false;
