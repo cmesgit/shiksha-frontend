@@ -114,7 +114,7 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:560px){
   .wcx-stats{grid-template-columns:1fr}
-  .wcx-stat{min-height:0;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .wcx-stat{min-height:0;flex-direction:row;justify-content:flex-start;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:16px 18px}
   .wcx-stat::before{display:none}
   .wcx-cta{width:100%;justify-content:center}
 }
