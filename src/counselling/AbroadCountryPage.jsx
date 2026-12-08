@@ -37,6 +37,7 @@
 //    rail links to the chapter rather than faking a per-country index.
 
 import React, { useMemo, useState } from "react";
+import useCounsellorCtaAction from "./useCounsellorCtaAction";
 import { Link, Navigate, useParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
@@ -83,6 +84,7 @@ const FACTS = [
 export default function AbroadCountryPage() {
   const { slug } = useParams();
   const [helpOpen, setHelpOpen] = useState(false);
+  const talkToCounsellor = useCounsellorCtaAction(() => setHelpOpen(true));
 
   const country = useMemo(
     () => ABROAD_COUNTRIES.find((c) => countrySlug(c) === slug),
@@ -129,7 +131,7 @@ export default function AbroadCountryPage() {
           <h1 className="abc-h1">Study in {country.name}</h1>
           {country.blurb && <p className="abc-blurb">{country.blurb}</p>}
         </div>
-        <button className="abc-cta" onClick={() => setHelpOpen(true)}>Talk to a counsellor</button>
+        <button className="abc-cta" onClick={talkToCounsellor}>Talk to a counsellor</button>
       </header>
 
       <AdmissionHelpModal

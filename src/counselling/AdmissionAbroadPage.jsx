@@ -33,6 +33,7 @@
 // (?q= ?country= ?region= ?subject=) are forwarded there whole.
 
 import React, { useEffect, useMemo, useState } from "react";
+import CounsellorCta from "./CounsellorCta";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
@@ -481,7 +482,7 @@ export default function AdmissionAbroadPage() {
             <li>SOP, LOR &amp; document review</li>
             <li>Visa timeline planning</li>
           </ul>
-          <Link className="sc-btn green" to="/counselling/counsellors">Talk to a counsellor →</Link>
+          <CounsellorCta as="link" className="sc-btn green" title="Talk to a study abroad counsellor" domain="abroad">Talk to a counsellor →</CounsellorCta>
         </div>
 
         <div>
