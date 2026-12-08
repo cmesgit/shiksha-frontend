@@ -17,7 +17,7 @@ import heroBg4 from "../../assets/home/hero-bg-4.jpg";
 const HERO_BG_PHOTOS = [heroBg1, heroBg2, heroBg3, heroBg4];
 const HERO_BG_SECONDS = 8;
 
-/* The row under the hero: four fixed "discover" cards, each a real public
+/* The row under the hero: five fixed "discover" cards, each a real public
    section of the site. Replaced the "just published" feed accordion
    (GET /content/home/hero-highlights/), which in practice showed three
    near-identical "New quiz" cards and collapsed two of them to thin strips.
@@ -44,6 +44,11 @@ const DISCOVER_CARDS = [
     key: "forum", href: "/forum", tint: "b", title: "Forum",
     desc: "Ask doubts, help other learners",
     icon: <svg {...ICON_ATTRS}><path d="M20.5 14.5a2 2 0 0 1-2 2H8l-4.5 3.5V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" /><path d="M8 9h8M8 12.5h5" /></svg>,
+  },
+  {
+    key: "app", href: "/download-app", tint: "g", title: "Get the app",
+    desc: "Learn on the go with Android",
+    icon: <svg {...ICON_ATTRS}><rect x="6.5" y="2.6" width="11" height="18.8" rx="2.6" /><path d="M11 18h2" /></svg>,
   },
 ];
 
@@ -196,9 +201,11 @@ const css = `.sh-hero{
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
 
-/* Discover row: four equal link cards (Explore / Blogs / Quizzes / Forum).
-   Fixed equal widths — no collapsing — 4-up on desktop, 2x2 below 980px. */
-.sh-discover{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+/* Discover row: five equal link cards (Explore / Blogs / Quizzes / Forum /
+   App). Fixed equal widths — no collapsing — 5-up on desktop; below 980px a
+   2-column grid with the App card spanning the last row, so nothing is
+   left as an orphan. */
+.sh-discover{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:44px}
 .sh-discover-card{
     position:relative;display:flex;align-items:center;gap:16px;min-width:0;
     padding:20px 20px 20px 18px;border-radius:18px;
@@ -258,8 +265,14 @@ const css = `.sh-hero{
   .sh-cta-row .sh-btn{flex:1 1 auto;min-width:210px}
   .sh-photo{height:240px}
 }
+@media (min-width:981px) and (max-width:1240px){
+  .sh-discover{gap:12px}
+  .sh-discover-card{flex-direction:column;align-items:flex-start;gap:12px;padding:18px 16px}
+  .sh-discover-arrow{position:absolute;top:20px;right:16px}
+}
 @media (max-width:980px){
   .sh-discover{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:32px}
+  .sh-discover-card:last-child{grid-column:1 / -1}
 }
 @media (max-width:560px){
   .sh-discover-card{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}
@@ -268,6 +281,8 @@ const css = `.sh-hero{
   .sh-discover-title{font-size:15px}
   .sh-discover-desc{font-size:12.5px}
   .sh-discover-arrow{position:absolute;top:18px;right:16px}
+  .sh-discover-card:last-child{flex-direction:row;align-items:center}
+  .sh-discover-card:last-child .sh-discover-arrow{position:static}
 }
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}
