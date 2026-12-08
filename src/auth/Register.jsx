@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthShell } from "./AuthKit";
 import AuthForm from "./AuthForm";
 
@@ -31,7 +31,7 @@ import AuthForm from "./AuthForm";
    being dropped on a learner dashboard.
 
    2026-12-08: the form is now AuthForm, shared with the sign-up popup
-   (AuthModal), so the page gets the same flow — password strength, an
+   (AuthModal) AND with /login, so all three get the same flow — password strength, an
    in-place "check your inbox" with Open-my-inbox and resend, a resend for
    "registered but never verified", and the Google consent step. The brand
    panel shows a crossfade of real photos (AuthPhotoFade) and NO promotions:
@@ -40,6 +40,7 @@ import AuthForm from "./AuthForm";
 
 export default function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const qs = params.toString();
 
@@ -48,11 +49,20 @@ export default function Register() {
       <div className="sam-scope sam-page">
         <AuthForm
           variant="page"
+          initialMode="signup"
+          initialEmail={location.state?.email || ""}
           next={params.get("next") || ""}
           intent={params.get("intent") || ""}
           track={params.get("track") || ""}
           titleId="register-title"
           loginHref={`/login${qs ? `?${qs}` : ""}`}
+          // "Log in" is the sibling PAGE, not a tab: hop, keeping ?next= and
+          // whatever address was already typed.
+          onModeChange={(mode, { email }) => {
+            if (mode === "login") {
+              navigate(`/login${qs ? `?${qs}` : ""}`, { state: { email } });
+            }
+          }}
           // Signed in through Google. App.jsx's /login route owns where to land.
           onSignedIn={() => navigate("/login", { replace: true })}
         />

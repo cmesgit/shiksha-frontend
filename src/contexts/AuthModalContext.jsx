@@ -22,10 +22,10 @@ import { useAuth } from "./AuthContext";
    the post-login redirect with it. Mounted here it survives; the page under
    it remounts at the same URL, which is harmless.
 
-   LINKS TO /register (and the retired /signup) open it too
-   ─────────────────────────────────────────────────────────
+   LINKS TO /register, /login (and the retired /signup) open it too
+   ─────────────────────────────────────────────────────────────────
    A capture-phase click listener turns any same-site <a href="/register…">
-   into openAuth() for a signed-out visitor — the navbar, footer, homepage and
+   or <a href="/login…"> into openAuth() for a signed-out visitor — the navbar, footer, homepage and
    About CTAs, and any CMS-edited href, without touching each one. It runs
    before React Router's <Link> handler, which skips navigation once
    defaultPrevented is set, while the link's own onClick (closing the mobile
@@ -65,13 +65,14 @@ export function AuthModalProvider({ children }) {
       let url;
       try { url = new URL(a.getAttribute("href"), window.location.href); } catch { return; }
       if (url.origin !== window.location.origin) return;
-      if (!/^\/(register|signup)\/?$/.test(url.pathname)) return;
+      const wantsLogin = /^\/login\/?$/.test(url.pathname);
+      if (!wantsLogin && !/^\/(register|signup)\/?$/.test(url.pathname)) return;
       if (/^\/(login|register|signup|forgot-password|reset-password|verify-email|resend-verification)(\/|$)/.test(window.location.pathname)) return;
       e.preventDefault();
       const q = url.searchParams;
       const teach = q.get("intent") === "teach" || q.get("role") === "teacher";
       openAuth({
-        mode: "signup",
+        mode: wantsLogin ? "login" : "signup",
         reason: teach ? "teach" : "default",
         ...(teach ? { intent: "teach" } : {}),
         ...(q.get("track") ? { track: q.get("track") } : {}),

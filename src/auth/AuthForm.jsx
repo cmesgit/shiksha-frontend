@@ -26,9 +26,18 @@ import "./AuthModal.css";
    (post_auth_redirect, post_verify_intent, post_verify_track) so the emailed
    verification link lands where the visitor was heading.
 
-   variant="modal"  tabs between Create account / Log in
-   variant="page"   sign-up only; "Log in" links to /login (which keeps its
-                    own two-step page)
+   variant="modal"  tabs between Create account / Log in, switched in place
+   variant="page"   the same two tabs, but switching navigates between
+                    /register and /login so the URL keeps telling the truth
+                    for bookmarks, the back button and emailed links. The
+                    caller passes onModeChange to do that hop (carrying the
+                    typed email across) — without it the page switches in
+                    place like the popup.
+
+   2026-12-08: /login no longer has a form of its own. Login.jsx, Register.jsx
+   and AuthModal.jsx all render THIS component, so the password-strength
+   meter, the "registered but never verified" resend, the Google consent step
+   and the "check your inbox" screen exist once, not three times.
 ════════════════════════════════════════════════════════════════ */
 
 const NEXT_KEY = "post_auth_redirect";
@@ -66,12 +75,16 @@ function inboxUrlFor(address) {
 export default function AuthForm({
   variant = "modal",
   initialMode = "signup",
+  initialEmail = "",
   next,
   intent = "",
   track = "",
   titleId,
   loginHref = "/login",
+  signupHref = "/register",
   onSignedIn,
+  onModeChange, // page variant: hop to the other route instead of swapping in place
+
   onBusyChange,
   onLeave, // the popup closes itself before following an in-app link
 }) {
@@ -80,8 +93,8 @@ export default function AuthForm({
 
   // view: "form" | "sent" | "consent"
   const [view, setView] = useState("form");
-  const [mode, setMode] = useState(!isPage && initialMode === "login" ? "login" : "signup");
-  const [email, setEmail] = useState("");
+  const [mode, setMode] = useState(initialMode === "login" ? "login" : "signup");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [terms, setTerms] = useState(false);
@@ -110,6 +123,7 @@ export default function AuthForm({
 
   const switchMode = (m) => {
     if (busy || m === mode) return;
+    if (onModeChange) { onModeChange(m, { email }); return; }
     setMode(m);
     setError(""); setErrorKind("");
   };
@@ -313,8 +327,7 @@ export default function AuthForm({
 
   return (
     <div className="sam-view" key={`form-${mode}`}>
-      {!isPage && (
-        <div className="sam-tabs" role="tablist" aria-label="Account">
+      <div className="sam-tabs" role="tablist" aria-label="Account">
           <span className={`sam-tabs__pill${mode === "login" ? " is-right" : ""}`} aria-hidden="true" />
           <button
             type="button" role="tab" aria-selected={mode === "signup"}
@@ -325,13 +338,14 @@ export default function AuthForm({
             type="button" role="tab" aria-selected={mode === "login"}
             className={mode === "login" ? "is-active" : ""}
             onClick={() => switchMode("login")}
-          >Log in</button>
-        </div>
-      )}
+        >Log in</button>
+      </div>
 
       {isPage
         ? <h1 className="sam-heading sam-heading--page" id={titleId}>
-            {intent === "teach" ? "First, your account" : "Create your free account"}
+            {mode === "login"
+              ? "Welcome back"
+              : intent === "teach" ? "First, your account" : "Create your free account"}
           </h1>
         : <h3 className="sam-heading" id={titleId}>
             {mode === "signup" ? "Create your free account" : "Welcome back"}
@@ -448,7 +462,9 @@ export default function AuthForm({
 
       <p className="sam-switch">
         {isPage ? (
-          <>Already have an account? <Link className="sam-link" to={loginHref}>Log in</Link></>
+          mode === "signup"
+            ? <>Already have an account? <Link className="sam-link" to={loginHref}>Log in</Link></>
+            : <>New to ShikshaCom? <Link className="sam-link" to={signupHref}>Create a free account</Link></>
         ) : mode === "signup" ? (
           <>Already have an account?{" "}
             <button type="button" className="sam-link" onClick={() => switchMode("login")}>Log in</button></>

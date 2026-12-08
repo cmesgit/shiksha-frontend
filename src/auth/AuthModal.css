@@ -47,6 +47,10 @@
 
 /* /register: the shared form inside AuthShell's form column. */
 .sam-page { width: 100%; max-width: 440px; margin: 0 auto; }
+/* The 48px gutter on .sam-tabs clears the modal's close button; the page has
+   none, so the segmented control spans the column. */
+.sam-page .sam-tabs { margin-right: 0; }
+.sam-note--top { margin: 0 0 14px; }
 .sam-heading--page { font-size: clamp(26px, 2.4vw, 32px); }
 
 .sam-dialog {
