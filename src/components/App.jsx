@@ -589,10 +589,11 @@ function App() {
           `${HOME_URL}/expert-apply`). Those routes lived nowhere on this app,
           so the redirect landed on "No routes matched location".
 
-          • /become-faculty → the FacultyIntro landing page. It explains the
-            Faculty track and routes into the add-a-track signup
-            (?add_track=academy). It renders WITHOUT the marketing <Page>
-            chrome — it ships its own nav (see FacultyIntro.jsx).
+          • /become-faculty → "Teach on ShikshaCom", the combined track
+            chooser (FacultyIntro.jsx): Skill Dev and Academy faculty, with
+            counsellor shown as coming soon. ?track=skill|faculty picks the
+            track, faculty by default. Since 2026-12-08 it renders INSIDE the
+            marketing <Page> chrome (site Navbar + Footer).
           • /become-expert → the SkillIntro landing page, the mirror of the
             above. Added 2026-09-09; until then Skill Dev had NO landing page
             and no public entry point at all, while Academy had both plus a
@@ -607,7 +608,7 @@ function App() {
             (The Faculty→Skill policy block referred to in the old comment
             here was removed on 2026-09-06 — both directions work now.)
         */}
-        <Route path="/become-faculty" element={<FacultyIntro />} />
+        <Route path="/become-faculty" element={<Page><FacultyIntro /></Page>} />
         <Route path="/become-expert"  element={<SkillIntro />} />
         <Route path="/expert-apply"   element={<Navigate to="/become-expert" replace />} />
         {/* The third provider track's door, added for the same reason the two
