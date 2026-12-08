@@ -1153,6 +1153,27 @@
    Sign up free, 1270px is the first width with zero overflow. 1270px below,
    not 1180px, is therefore the real "the drawer takes over" line — same
    kind of correction as README §6.3's phone H1 measurement. */
+/* 1271-1399px (1280 and 1366 are common laptop widths): brand, nav pill,
+   "Teach on ShikshaCom" and Log in/Sign up are all fixed-width, so search
+   sat on its 150px floor and its input got 45px of the 112px "Search
+   courses…" needs — it read "Searc". Dropping the Ctrl K hint (decorative;
+   the shortcut itself still works) frees 50px, trimming the nav buttons'
+   side padding 18→12px another 48px and the bar gap 16→12px another 8px,
+   all of which lands on search. Measured on the live build with these rules
+   injected: input ≥120px from 1271px up; 1366px read 109px with the hint
+   still showing, hence 1399 rather than 1365. */
+@media (max-width: 1399px) {
+  .skn-bar {
+    gap: 12px;
+  }
+  .skn-search kbd {
+    display: none;
+  }
+  .skn-navbtn {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
 @media (max-width: 1270px) {
   .skn-pillnav {
     display: none;
