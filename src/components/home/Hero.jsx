@@ -26,8 +26,12 @@ const HERO_BG_SECONDS = 8;
    of the site, in the "expanding flex cards" pattern (codepen.io/z-/pen/
    OBPJKK): one card is open and shows its artwork + title, the rest collapse
    to slim strips. First click on a strip opens it; a click on the open card
-   follows its link. The artwork (assets/home/discover-*.webp) is original,
-   drawn for these cards. Replaced the "just published" feed accordion
+   follows its link.
+   Images (assets/home/discover-*.webp, cropped to 900x525): four free photos
+   from Pexels under the Pexels License (free commercial use, no attribution
+   required) — explore: pexels.com/photo/37669187, blogs: /1766604,
+   quiz: /6684265, forum: /6684550. The app card keeps an original
+   illustration drawn for it. Replaced the "just published" feed accordion
    (GET /content/home/hero-highlights/), which in practice showed three
    near-identical "New quiz" cards and collapsed two of them to thin strips.
    The endpoint and getHeroHighlights() still exist; nothing here calls them. */
