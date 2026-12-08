@@ -38,6 +38,7 @@
 // direction, not a bug to chase; see AbroadCountryPage's header comment.
 
 import React, { useMemo, useState } from "react";
+import CounsellorCta from "./CounsellorCta";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
@@ -278,7 +279,7 @@ export default function AbroadUniversityDetailPage() {
           <div className="abu-sidecard abu-sidecard-cta">
             <b>Need help applying here?</b>
             <p>A ShikshaCom counsellor can review your profile, documents, tests and visa timeline.</p>
-            <Link className="sc-btn white" to="/counselling/counsellors">Talk to counsellor</Link>
+            <CounsellorCta as="link" className="sc-btn white" title="Talk to a study abroad counsellor" domain="abroad" defaultCountry={row.country}>Talk to counsellor</CounsellorCta>
           </div>
 
           {country && (

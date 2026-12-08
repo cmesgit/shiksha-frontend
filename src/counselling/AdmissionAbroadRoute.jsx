@@ -26,6 +26,7 @@
  * Mirrors components/QuizRoute.jsx, which gates the Quiz Hub the same way.
  */
 import React, { Suspense, lazy, useEffect, useState } from "react";
+import CounsellorCta from "./CounsellorCta";
 import { Link } from "react-router-dom";
 import { getPublicConfig } from "../api/publicConfig";
 import { AbroadCompareProvider } from "./AbroadCompareContext";
@@ -71,7 +72,7 @@ function AbroadNotLive() {
         <p className="sc-sub">In the meantime:</p>
         <div className="ai-journey-links" style={{ marginTop: 14 }}>
           <Link to="/admission/india/all">Browse colleges in India →</Link>
-          <Link to="/counselling/counsellors">Talk to a counsellor →</Link>
+          <CounsellorCta as="link">Talk to a counsellor →</CounsellorCta>
         </div>
       </div>
     </main>

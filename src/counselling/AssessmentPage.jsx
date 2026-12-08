@@ -12,6 +12,12 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { getAssessment, saveAssessment, submitAssessment } from "../api/counselling";
 import CounsellingShell from "./CounsellingShell";
+import { APP_URL } from "../config/urls";
+
+// Where every session lives after booking — the student dashboard. The
+// public site has no bookings view, so ending here at "matches" left the
+// student nowhere to find their session, its link or its status.
+const MY_SESSIONS = `${APP_URL}/counseling/appointments`;
 
 export default function AssessmentPage() {
   const { id } = useParams();
@@ -94,7 +100,7 @@ export default function AssessmentPage() {
             Your counsellor can now read your answers and will come to the
             session prepared. See you there!
           </p>
-          <Link className="sc-btn ghost" to="/counselling/counsellors">Return to matches</Link>
+          <a className="sc-btn ghost" href={MY_SESSIONS}>Go to my sessions</a>
         </div>
       </CounsellingShell>
     );
@@ -140,7 +146,7 @@ export default function AssessmentPage() {
         ))}
 
         <div className="sc-wiznav">
-          <Link className="sc-btn ghost" to="/counselling/counsellors">Finish later</Link>
+          <a className="sc-btn ghost" href={MY_SESSIONS}>Finish later</a>
           <button className="sc-btn" disabled={busy} onClick={submit}>
             {busy ? "Submitting…" : "Submit to my counsellor →"}
           </button>

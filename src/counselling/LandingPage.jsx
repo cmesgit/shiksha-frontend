@@ -23,7 +23,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuthModal } from "../contexts/AuthModalContext";
-import { getCounsellors } from "../api/counselling";
+import { getCounsellors, getSlots } from "../api/counselling";
 import { getPublicConfig } from "../api/publicConfig";
 import { AUDIENCES } from "./wizardSteps";
 import ExampleReportCard from "./ExampleReportCard";
@@ -63,6 +63,10 @@ export default function LandingPage() {
   const { live: counsellorsLive } = useCounsellorsLive();
   const [q, setQ] = useState("");
   const [featured, setFeatured] = useState(null);
+  // First bookable time per featured counsellor. The card used to say
+  // "Available" unconditionally, then the profile said "No open slots in the
+  // next two weeks" — the badge now reports what the slots endpoint says.
+  const [nextFree, setNextFree] = useState({});
   // null until known. The "Study abroad" card must follow the same public
   // flag the navbar entry and /admission/abroad itself follow, or the
   // landing page becomes a fourth, unguarded way into a gated screen.
@@ -70,7 +74,14 @@ export default function LandingPage() {
 
   useEffect(() => {
     let live = true;
-    getCounsellors().then((d) => live && setFeatured((d.results || []).slice(0, 3)))
+    getCounsellors().then((d) => {
+      if (!live) return;
+      const top = (d.results || []).slice(0, 3);
+      setFeatured(top);
+      top.forEach((c) => getSlots(c.id, 7)
+        .then((r) => live && setNextFree((m) => ({ ...m, [c.id]: (r.slots || [])[0] || false })))
+        .catch(() => {}));
+    })
       .catch(() => live && setFeatured([]));
     return () => { live = false; };
   }, []);
@@ -349,9 +360,13 @@ export default function LandingPage() {
                           <div className="mt">{c.qualifications || "Counsellor"}</div>
                         </div>
                       </div>
-                      <span style={{ font: "600 10.5px Poppins, sans-serif", color: "#0d7a67", background: "rgba(13,122,103,.09)", borderRadius: 100, padding: "3px 9px", whiteSpace: "nowrap", flex: "0 0 auto" }}>
-                        Available
-                      </span>
+                      {nextFree[c.id] !== undefined && (
+                        <span style={{ font: "600 10.5px Poppins, sans-serif", color: nextFree[c.id] ? "#0d7a67" : "#8a9e82", background: nextFree[c.id] ? "rgba(13,122,103,.09)" : "rgba(18,45,30,.05)", borderRadius: 100, padding: "3px 9px", whiteSpace: "nowrap", flex: "0 0 auto" }}>
+                          {nextFree[c.id]
+                            ? `Next: ${new Date(nextFree[c.id]).toLocaleString("en-IN", { weekday: "short", hour: "numeric", minute: "2-digit", hour12: true })}`
+                            : "Booked up this week"}
+                        </span>
+                      )}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 0", borderTop: "1px solid rgba(18,45,30,.07)", borderBottom: "1px solid rgba(18,45,30,.07)" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
