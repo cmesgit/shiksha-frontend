@@ -119,17 +119,17 @@
   border:1px solid rgba(15,157,107,.16);border-radius:999px;padding:7px 15px}
 .contact-page .cp-fact svg{width:14px;height:14px;color:var(--cp-emerald);flex:none}
 
-/* --- hero visual: soft disc + floating chips (same as Home / Courses / About) --- */
+/* --- hero visual: full-bleed photo card + floating chips --- */
 .contact-page .cp-eco{position:relative;display:grid;place-items:center;min-width:0}
-.contact-page .cp-eco-disc{position:relative;width:min(430px,100%);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 50% 44%,var(--cp-emerald-soft),var(--cp-peach) 72%);
+/* Was a circular disc (soft gradient + dashed ring) around a circle-cropped
+   photo. Rebuilt as a plain rounded-rect photo card to match the site's
+   other real-photo sections (home/TeachersStudents.jsx, SkillDevBand.jsx) —
+   a photo reads as a photograph in a rectangle, not a portrait medallion. */
+.contact-page .cp-eco-disc{position:relative;width:min(460px,100%);aspect-ratio:4/3;
   display:grid;place-items:center}
-.contact-page .cp-eco-disc::before{content:"";position:absolute;inset:5%;border-radius:50%;
-  border:2px dashed rgba(15,157,107,.28)}
-/* artwork is square (500x500); 88% keeps it inside the dashed ring at inset:5% */
-.contact-page .cp-eco-art{position:relative;z-index:2;width:88%}
-.contact-page .cp-eco-art svg{width:100%;height:auto}
-.contact-page .cp-eco-art img{width:100%;height:auto;display:block;border-radius:50%;aspect-ratio:1;object-fit:cover}
+.contact-page .cp-eco-art{position:relative;z-index:2;width:100%;height:100%}
+.contact-page .cp-eco-art img{width:100%;height:100%;display:block;border-radius:24px;object-fit:cover;
+  box-shadow:var(--cp-sh-lg)}
 
 .contact-page .cp-chip{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;background:#fff;
   border-radius:14px;padding:10px 14px;box-shadow:var(--cp-sh-lg);

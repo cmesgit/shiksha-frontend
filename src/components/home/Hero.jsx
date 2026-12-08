@@ -328,7 +328,7 @@ export default function Hero() {
                     <ScribbleIcon name="arrow-right" color="#FFFFFF" />
                   </CtaLink>)}
                   {(ctaSecondaryLabel && ctaSecondaryHref) && (<CtaLink className="sh-btn sh-btn-ghost" to={ctaSecondaryHref}>
-                    <ScribbleIcon name="calendar" />
+                    <ScribbleIcon name="teacher" />
                     {ctaSecondaryLabel}
                   </CtaLink>)}
                 </div>

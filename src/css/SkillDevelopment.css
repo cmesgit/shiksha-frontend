@@ -165,15 +165,15 @@
 
 /* hero visual — disc + illustration + floating chips */
 .skills-page .sk-vis{position:relative;display:grid;place-items:center;min-height:440px;min-width:0}
-.skills-page .sk-disc{position:relative;width:min(452px,100%);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 50% 44%,var(--sk-emerald-soft),var(--sk-peach) 72%);
+/* Was a circular disc (soft gradient + dashed ring) around a circle-cropped
+   photo. Rebuilt as a plain rounded-rect photo card to match the site's
+   other real-photo sections (home/TeachersStudents.jsx, SkillDevBand.jsx). */
+.skills-page .sk-disc{position:relative;width:min(480px,100%);aspect-ratio:4/3;
   display:grid;place-items:center}
-.skills-page .sk-disc::before{content:"";position:absolute;inset:5%;border-radius:50%;
-  border:2px dashed rgba(15,157,107,.26)}
-.skills-page .sk-art{position:relative;z-index:2;width:86%;margin:0}
+.skills-page .sk-art{position:relative;z-index:2;width:100%;height:100%;margin:0}
 .skills-page .sk-art svg{width:100%;height:auto;filter:drop-shadow(0 16px 26px rgba(11,46,32,.10))}
-.skills-page .sk-art img{width:100%;height:auto;display:block;border-radius:50%;aspect-ratio:1;
-  object-fit:cover;filter:drop-shadow(0 16px 26px rgba(11,46,32,.10))}
+.skills-page .sk-art img{width:100%;height:100%;display:block;border-radius:24px;
+  object-fit:cover;box-shadow:var(--sk-sh-lg)}
 .skills-page .sk-fchip{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;background:#fff;
   border-radius:14px;padding:10px 14px;box-shadow:var(--sk-sh-lg);animation:sk-bob 5.4s ease-in-out infinite}
 .skills-page .sk-fchip b{display:block;font-weight:600;font-size:12.5px;line-height:1.2;color:var(--sk-ink)}
