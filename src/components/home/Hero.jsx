@@ -131,14 +131,13 @@ const css = `.sh-hero{
     opacity:.08;
     pointer-events:none;
   }
-.sh-hero-copy-content{transition:opacity .2s ease}
+/* Only a first-ever visit waits for the CMS copy (later visits render the
+   cached copy at once — see peekHomeContent). That wait used to show grey
+   placeholder bars, which read as a broken page; the space now just stays
+   quiet and the real copy fades in. */
+.sh-hero-copy-content{transition:opacity .35s ease}
 .sh-hero-copy[aria-busy="true"] .sh-hero-copy-content{opacity:0}
-.sh-hero-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;pointer-events:none}
-.sh-hero-placeholder span{height:32px;width:85%;border-radius:8px;background:var(--sk-line-2)}
-.sh-hero-placeholder span:first-child{height:20px;width:30%}
-.sh-hero-placeholder span:last-child{width:60%}
 .sh-hero-demo-slot{min-height:44px}
-@media(max-width:980px){.sh-hero-placeholder{align-items:center}}
 
 .sh-badge{
     display:inline-flex;align-items:center;gap:8px;
@@ -443,7 +442,6 @@ export default function Hero() {
         <div className="sh-wrap">
           <div className="sh-hero-grid">
             <div className="sh-hero-copy" aria-busy={copyLoading}>
-              {copyLoading && <div className="sh-hero-placeholder" aria-hidden="true"><span /><span /><span /></div>}
               <div className="sh-hero-copy-content" style={{ visibility: copyLoading ? "hidden" : undefined }}>
                 {(eyebrow) && (<p className="sh-badge">
                   <i aria-hidden="true"></i>

@@ -201,6 +201,41 @@ export async function getAnnouncements() {
 // All homepage sections share three collections. Fetch each collection once,
 // rather than issuing three requests for every rendered section.
 const homeCollections = new Map();
+
+/* Last-seen copy of each collection, kept in localStorage so a returning
+   visitor's first paint already has the CMS text. Without it the hero had to
+   hide its copy behind placeholder bars until the request landed (the CMS
+   copy differs from homeDefaults.json, so showing the defaults first would
+   visibly swap the text). The network still refreshes it on every load;
+   this only decides what shows in the meantime. Storage can throw (private
+   mode, blocked site data), so every access is guarded and failure just
+   means "no cache". */
+const HOME_CACHE_PREFIX = "sk-home-cache:";
+function readHomeCache(resource) {
+  try {
+    const rows = JSON.parse(window.localStorage.getItem(HOME_CACHE_PREFIX + resource));
+    return Array.isArray(rows) ? rows : null;
+  } catch {
+    return null;
+  }
+}
+function writeHomeCache(resource, rows) {
+  try {
+    window.localStorage.setItem(HOME_CACHE_PREFIX + resource, JSON.stringify(rows));
+  } catch {
+    /* quota or blocked storage: the cache is an optimisation only */
+  }
+}
+
+/* Synchronous peek for first render: the in-memory value if this page load
+   already fetched it, else the localStorage copy, else undefined (unknown —
+   as opposed to null, "fetched and the CMS has no row for this section"). */
+export function peekHomeContent(section) {
+  const rows = homeCollections.get("home-content")?.value ?? readHomeCache("home-content");
+  if (!rows) return undefined;
+  return rows.find((row) => row.section === section) || null;
+}
+
 function getHomeCollection(resource, { force = false } = {}) {
   const previous = homeCollections.get(resource);
   if (previous && (previous.pending || (!force && previous.expires > Date.now()))) return previous.request;
@@ -209,6 +244,7 @@ function getHomeCollection(resource, { force = false } = {}) {
     .then(({ data }) => {
       if (!Array.isArray(data)) throw new Error("Unexpected homepage response");
       entry.value = data;
+      writeHomeCache(resource, data);
       return data;
     })
     .catch(() => {

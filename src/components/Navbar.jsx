@@ -537,8 +537,33 @@ const readDismissedAnnouncements = () => {
   }
 };
 
+const SIGNED_IN_HINT_KEY = "sk-was-signed-in";
+
 const Navbar = () => {
   const { isAuthenticated, user, loading, isTeacherContext } = useAuth();
+  // Auth bootstrap for a logged-out visitor is two round trips (/me/ 401,
+  // then a refresh 401), and the account area used to render nothing until
+  // both landed — Log in/Sign up popped in late on every page load. Most
+  // visitors are logged out, so show the guest pair straight away unless this
+  // browser was signed in last time (a non-sensitive hint, only ever used to
+  // pick which placeholder to show; the real state still comes from /me/).
+  const [wasSignedIn] = useState(() => {
+    try {
+      return window.localStorage.getItem(SIGNED_IN_HINT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (loading) return;
+    try {
+      if (isAuthenticated && user) window.localStorage.setItem(SIGNED_IN_HINT_KEY, "1");
+      else window.localStorage.removeItem(SIGNED_IN_HINT_KEY);
+    } catch {
+      /* blocked storage: fall back to the guest pair while loading */
+    }
+  }, [loading, isAuthenticated, user]);
+  const showAccountArea = !loading || !wasSignedIn;
   // Forum & Explore moderation entries now live inside their own surfaces
   // (forum left sidebar / Explore toolbar), each gated there with its own RBAC
   // permission — no longer in the global top navbar.
@@ -945,7 +970,7 @@ const Navbar = () => {
               Teach on ShikshaCom
             </Link>
 
-            {!loading &&
+            {showAccountArea &&
               (isAuthenticated && user ? (
                 <div className="skn-authed">
                   <button
@@ -1149,7 +1174,7 @@ const Navbar = () => {
         </div>
 
         <div className="skn-drawer-cta">
-          {!loading &&
+          {showAccountArea &&
             (isAuthenticated && user ? (
               <>
                 {/* Forum & Explore Moderation moved into their own sections. */}
