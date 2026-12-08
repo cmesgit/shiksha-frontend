@@ -1,6 +1,6 @@
 import { homeField } from "../../content/homeDisplay";
 import { useEffect, useState } from "react";
-import { getDemoVideos, getHeroHighlights } from "../../api/contentApi";
+import { getDemoVideos } from "../../api/contentApi";
 import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
 import { PLAY_DEMO_EVENT } from "./DemoVideoButton";
@@ -17,43 +17,35 @@ import heroBg4 from "../../assets/home/hero-bg-4.jpg";
 const HERO_BG_PHOTOS = [heroBg1, heroBg2, heroBg3, heroBg4];
 const HERO_BG_SECONDS = 8;
 
-/* Hero visual v4 (photo + overlay + update cards, design_handoff_homepage_v5
-   §3.1) is wired to GET /content/home/hero-highlights/ — a real "just
-   published" feed, filtered server-side to public-facing rows (approved+
-   staffed teachers, published courses, course-wide assigned quizzes).
-   FALLBACK_FEED is what renders before that request resolves, and what
-   stays up if it fails outright — never a blank card on a network error.
-   A real response with zero items is different: that means "genuinely
-   nothing new" and hides the overlay card / update row rather than
-   padding them out with illustrative content (§3.1 "Removed vs live"). */
-const FALLBACK_FEED = [
-  { icon: "tutor", title: "Dr. Lalrinpuii joined", sub: "Physics · IIT-JEE & Class 12 mentor", tag: "New tutor", tagClass: "g" },
-  { icon: "course", title: "Class 10 Science — MBSE", sub: "Full syllabus · 84 lessons + 12 live", tag: "New course", tagClass: "g" },
-  { icon: "doc", title: "Trigonometry formula sheet", sub: "PDF · Class 11 Maths · 6 pages", tag: "Material", tagClass: "o" },
-  { icon: "quiz", title: "Organic Chemistry: Set 12", sub: "25 questions · 30 min · NEET", tag: "New quiz", tagClass: "v" },
-];
-
-// Maps the backend's semantic `type` onto this card's icon/label/colour —
-// presentation detail the API deliberately stays agnostic of. Tint classes
-// per README §3.1: practice/quiz -> violet, new course -> mint, material ->
-// gold; tutor/live reuse the mint tint (no case in the spec for either).
-const FEED_TYPE_META = {
-  new_teacher: { icon: "tutor", tag: "New tutor", tagClass: "g" },
-  new_course: { icon: "course", tag: "New course", tagClass: "g" },
-  new_material: { icon: "doc", tag: "Material", tagClass: "o" },
-  new_quiz: { icon: "quiz", tag: "New quiz", tagClass: "v" },
-  live_session: { icon: "live", tag: "Live", tagClass: "g" },
-};
-
+/* The row under the hero: four fixed "discover" cards, each a real public
+   section of the site. Replaced the "just published" feed accordion
+   (GET /content/home/hero-highlights/), which in practice showed three
+   near-identical "New quiz" cards and collapsed two of them to thin strips.
+   The endpoint and getHeroHighlights() still exist; nothing here calls them. */
 const ICON_ATTRS = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" };
 
-const FEED_ICONS = {
-  tutor: <svg {...ICON_ATTRS}><path d="M15 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20" /><circle cx="8.5" cy="7" r="3.6" /><path d="M19 8v6M22 11h-6" /></svg>,
-  course: <svg {...ICON_ATTRS}><rect x="2.6" y="4.4" width="18.8" height="15.2" rx="3" /><path d="m10.2 9.4 4.6 2.6-4.6 2.6Z" /></svg>,
-  doc: <svg {...ICON_ATTRS}><path d="M14 2.6H7a2 2 0 0 0-2 2v14.8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.6Z" /><path d="M14 2.6v5h5" /><path d="M9 13h6M9 17h4" /></svg>,
-  quiz: <svg {...ICON_ATTRS}><circle cx="12" cy="12" r="9.2" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.4" /><path d="M12 17.2h.01" /></svg>,
-  live: <svg {...ICON_ATTRS}><path d="M15 10.2 20.4 7.4a.8.8 0 0 1 1.2.7v7.8a.8.8 0 0 1-1.2.7L15 13.8" /><rect x="2.4" y="5.6" width="12.6" height="12.8" rx="2.6" /></svg>,
-};
+const DISCOVER_CARDS = [
+  {
+    key: "explore", href: "/explore", tint: "g", title: "Explore",
+    desc: "Free notes, papers and study material",
+    icon: <svg {...ICON_ATTRS}><circle cx="12" cy="12" r="9.2" /><path d="m15.4 8.6-2 4.8-4.8 2 2-4.8z" /></svg>,
+  },
+  {
+    key: "blogs", href: "/blogs", tint: "o", title: "Blogs",
+    desc: "Study tips, exam news and guides",
+    icon: <svg {...ICON_ATTRS}><path d="M4 20h4L19.2 8.8a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>,
+  },
+  {
+    key: "quiz", href: "/quiz", tint: "v", title: "Quizzes",
+    desc: "Practice sets with instant results",
+    icon: <svg {...ICON_ATTRS}><circle cx="12" cy="12" r="9.2" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.4" /><path d="M12 17.2h.01" /></svg>,
+  },
+  {
+    key: "forum", href: "/forum", tint: "b", title: "Forum",
+    desc: "Ask doubts, help other learners",
+    icon: <svg {...ICON_ATTRS}><path d="M20.5 14.5a2 2 0 0 1-2 2H8l-4.5 3.5V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" /><path d="M8 9h8M8 12.5h5" /></svg>,
+  },
+];
 
 /* Section-scoped styles. design_handoff_homepage_v5 §3.1/§4: resolve every
    colour through the sitewide --sk-* tokens in src/css/theme.css (no local
@@ -187,10 +179,9 @@ const css = `.sh-hero{
 .sh-btn:focus-visible{outline:3px solid rgba(15,157,107,.45);outline-offset:3px}
 
 /* ============================================================
-   Hero visual v4 — live-class photo, LIVE pill, overlay card
-   (newest feed item) + a three-card update row below (next three
-   feed items). Real, server-fetched data — see the FALLBACK_FEED
-   comment above. No stats panel, no orbit ring (§3.1 "Removed vs live"). */
+   Hero visual v4 — live-class photo and LIVE pill, with the four-card
+   discover row below the grid (see DISCOVER_CARDS above). No stats panel,
+   no orbit ring (§3.1 "Removed vs live"). */
 .sh-hero-visual{position:relative;min-width:0}
 .sh-photo-wrap{position:relative}
 .sh-photo{
@@ -205,56 +196,28 @@ const css = `.sh-hero{
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
 
-/* "Collapsing Cards" accordion, re-skinned from cuedesign.space's
-   cue115 "collapsing-cards-accordion": hovering a card grows it (flex)
-   while the rest collapse to a narrow column showing a vertical label,
-   then expand back on request. Two swaps from the original: (1) its
-   five cards each show a real background photo; none of these feed
-   types (teacher/course/material/quiz) carries one, so the expanding
-   panel is the same flat tint FeaturedCourses already uses, not a
-   fabricated stock image. (2) its dark, near-black theme is replaced
-   with the site's own white cards + --sk-* tokens. Which card is
-   "active" is React state (activeIdx below), not pure :hover — a
-   sibling can't shrink in response to another sibling's :hover without
-   either JS or :has(), and the original component itself uses state for
-   the same reason. */
-.sh-update-row{display:flex;gap:10px;height:188px;margin-top:44px}
-.sh-update-card{
-    position:relative;flex:0.7 1 0;min-width:88px;overflow:hidden;
-    background:#fff;border:1px solid var(--sk-line-2);border-radius:18px;
-    color:var(--sk-ink);box-shadow:0 10px 24px -16px rgba(11,46,32,.16);
-    transition:flex .6s cubic-bezier(.175,.885,.32,1),box-shadow .35s ease;
+/* Discover row: four equal link cards (Explore / Blogs / Quizzes / Forum).
+   Fixed equal widths — no collapsing — 4-up on desktop, 2x2 below 980px. */
+.sh-discover{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+.sh-discover-card{
+    position:relative;display:flex;align-items:center;gap:16px;min-width:0;
+    padding:20px 20px 20px 18px;border-radius:18px;
+    background:color-mix(in srgb,#fff 88%,transparent);border:1px solid var(--sk-line-2);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    color:var(--sk-ink);text-decoration:none;font-family:var(--sk-font);
+    box-shadow:0 10px 24px -18px rgba(11,46,32,.25);
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background .25s ease;
   }
-.sh-update-card.is-active{flex:2.4 1 0;box-shadow:0 26px 40px -16px rgba(11,46,32,.24)}
-.sh-update-photo{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:26px}
-.sh-update-photo-ic svg{width:28px;height:28px;transition:transform .5s cubic-bezier(.175,.885,.32,1)}
-.sh-update-card.is-active .sh-update-photo-ic svg{transform:scale(1.2) translateY(-4px)}
-.sh-update-photo.sh-tag-g{background:var(--sk-mint)}
-.sh-update-photo.sh-tag-g .sh-update-photo-ic{color:var(--sk-green)}
-.sh-update-photo.sh-tag-b{background:var(--sk-tint-sky)}
-.sh-update-photo.sh-tag-b .sh-update-photo-ic{color:var(--sk-blue)}
-.sh-update-photo.sh-tag-o{background:var(--sk-tint-cream)}
-.sh-update-photo.sh-tag-o .sh-update-photo-ic{color:var(--sk-gold-deep)}
-.sh-update-photo.sh-tag-v{background:var(--sk-tint-lavender)}
-.sh-update-photo.sh-tag-v .sh-update-photo-ic{color:var(--sk-violet)}
-.sh-update-vtitle{
-    position:absolute;left:18px;bottom:18px;writing-mode:vertical-rl;transform:rotate(180deg);
-    font-family:var(--sk-font);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--sk-ink-2);white-space:nowrap;transition:opacity .25s ease;
-  }
-.sh-update-card.is-active .sh-update-vtitle{opacity:0}
-.sh-update-info{
-    position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:6px;
-    padding:18px 20px;opacity:0;transform:translateY(6px);min-width:260px;
-    transition:opacity .35s ease .1s,transform .45s cubic-bezier(.175,.885,.32,1) .1s;
-  }
-.sh-update-card.is-active .sh-update-info{opacity:1;transform:none}
-.sh-update-tag{align-self:flex-start;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
-.sh-update-meta{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.sh-update-body{min-width:0;display:flex;flex-direction:column;gap:2px}
-.sh-update-title{font-family:var(--sk-font);font-size:15px;font-weight:600;line-height:1.35}
-.sh-update-desc{font-size:13px;color:var(--sk-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-update-arrow{flex:none;width:16px;height:16px;color:var(--sk-green)}
+.sh-discover-card:hover{transform:translateY(-4px);background:#fff;border-color:transparent;box-shadow:0 22px 36px -18px rgba(11,46,32,.32)}
+.sh-discover-card:focus-visible{outline:3px solid rgba(15,157,107,.45);outline-offset:3px}
+.sh-discover-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;transition:transform .3s ease}
+.sh-discover-ic svg{width:24px;height:24px}
+.sh-discover-card:hover .sh-discover-ic{transform:rotate(-6deg) scale(1.06)}
+.sh-discover-text{min-width:0;display:flex;flex-direction:column;gap:3px}
+.sh-discover-title{font-size:16.5px;font-weight:700;line-height:1.25;color:var(--sk-green-deep)}
+.sh-discover-desc{font-size:13px;line-height:1.45;color:var(--sk-body)}
+.sh-discover-arrow{flex:none;margin-left:auto;width:18px;height:18px;color:var(--sk-green);transition:transform .25s ease}
+.sh-discover-card:hover .sh-discover-arrow{transform:translateX(4px)}
 
 .sh-tag-g{background:var(--sk-mint);color:var(--sk-green)}
 .sh-tag-b{background:var(--sk-tint-sky);color:var(--sk-blue)}
@@ -294,16 +257,17 @@ const css = `.sh-hero{
   .sh-hero-visual{margin-top:clamp(6px,1.6vh,14px)}
   .sh-cta-row .sh-btn{flex:1 1 auto;min-width:210px}
   .sh-photo{height:240px}
-  /* Same column fallback the original cue115 component uses below its own
-     640px breakpoint: a vertical accordion reads naturally as a stack of
-     expanding bars instead of squeezed-down side columns, and the vertical
-     wordmark goes back to horizontal text once it's a short strip instead
-     of a tall column. */
-  .sh-update-row{flex-direction:column;height:380px;gap:8px}
-  .sh-update-vtitle{writing-mode:horizontal-tb;transform:none;left:18px;bottom:auto;top:16px}
-  .sh-update-photo{align-items:center;justify-content:flex-start;padding:0 0 0 18px}
-  .sh-update-photo-ic svg{width:24px;height:24px}
-  .sh-update-info{padding:14px 16px}
+}
+@media (max-width:980px){
+  .sh-discover{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:32px}
+}
+@media (max-width:560px){
+  .sh-discover-card{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}
+  .sh-discover-ic{width:44px;height:44px;border-radius:12px}
+  .sh-discover-ic svg{width:21px;height:21px}
+  .sh-discover-title{font-size:15px}
+  .sh-discover-desc{font-size:12.5px}
+  .sh-discover-arrow{position:absolute;top:18px;right:16px}
 }
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}
@@ -344,47 +308,6 @@ export default function Hero() {
     return () => { alive = false; };
   }, []);
 
-  // Real feed. null (not an array yet) means "request still in flight" and
-  // renders the illustrative fallback; a real [] means "nothing new" and
-  // hides the overlay card + update row rather than padding them out.
-  const [highlights, setHighlights] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    getHeroHighlights().then((data) => { if (alive) setHighlights(data); });
-    return () => { alive = false; };
-  }, []);
-
-  // course_slug is the link target for everything that IS tied to a course:
-  // no anonymous page exists for an individual material or a quizzes.Quiz
-  // row (no "Guest Preview" despite the marketing copy — it was never
-  // built), so those fall back to the parent course page rather than a
-  // fabricated per-item link. A Public Quiz Hub practice_set_slug is the one
-  // exception — it DOES have a real anonymous detail page (the Hub's own
-  // `/quiz?set=<slug>` deep link), so it's checked first. new_teacher has
-  // neither — it isn't tied to one course, and there's no public teacher
-  // profile page to send it to regardless. Illustrative FALLBACK_FEED cards
-  // never get an href — they don't correspond to anything real to link to.
-  const realFeed = Array.isArray(highlights?.feed) ? highlights.feed : null;
-  const feed = realFeed === null
-    ? FALLBACK_FEED
-    : realFeed.map((item) => ({
-      ...FEED_TYPE_META[item.type],
-      title: item.title,
-      sub: item.subtitle,
-      href: item.practice_set_slug
-        ? `/quiz?set=${item.practice_set_slug}`
-        : item.course_slug ? `/courses/${item.course_slug}` : null,
-    }));
-
-  // Was feed.slice(1,4) when feed[0] rendered separately as a floating
-  // overlay card on the photo; that overlay is gone now, so the row picks
-  // up at index 0 again instead of silently dropping the first item.
-  const updateItems = feed.slice(0, 3);
-
-  // Which update card the accordion holds open — defaults to the first,
-  // like cue115's own activeIdx default, and moves on hover/keyboard focus
-  // of any other card (see the cardProps spread below).
-  const [activeUpdateIdx, setActiveUpdateIdx] = useState(0);
 
   /* "Watch the 53s sign up demo". The seconds come from Bunny via
      duration_seconds — the design mockup hardcoded "40s" for a clip that is
@@ -477,41 +400,18 @@ export default function Hero() {
             </div>
           </div>
 
-          {updateItems.length > 0 && (
-            <div className="sh-update-row">
-              {updateItems.map((item, i) => {
-                const isActive = activeUpdateIdx === i;
-                const content = (
-                  <>
-                    <div className={`sh-update-photo sh-tag-${item.tagClass}`}>
-                      <span className="sh-update-photo-ic" aria-hidden="true">{FEED_ICONS[item.icon]}</span>
-                    </div>
-                    <span className="sh-update-vtitle">{item.tag}</span>
-                    <div className="sh-update-info">
-                      <span className={`sh-update-tag sh-tag-${item.tagClass}`}>{item.tag}</span>
-                      <div className="sh-update-meta">
-                        <span className="sh-update-body">
-                          <span className="sh-update-title">{item.title}</span>
-                          <span className="sh-update-desc">{item.sub}</span>
-                        </span>
-                        <ScribbleIcon name="arrow-right" className="sh-update-arrow" />
-                      </div>
-                    </div>
-                  </>
-                );
-                const cardProps = {
-                  className: `sh-update-card${isActive ? " is-active" : ""}`,
-                  onMouseEnter: () => setActiveUpdateIdx(i),
-                  onFocus: () => setActiveUpdateIdx(i),
-                };
-                return item.href ? (
-                  <CtaLink to={item.href} key={i} {...cardProps}>{content}</CtaLink>
-                ) : (
-                  <div key={i} {...cardProps}>{content}</div>
-                );
-              })}
-            </div>
-          )}
+          <nav className="sh-discover" aria-label="Discover ShikshaCom">
+            {DISCOVER_CARDS.map((c) => (
+              <CtaLink className="sh-discover-card" to={c.href} key={c.key}>
+                <span className={`sh-discover-ic sh-tag-${c.tint}`} aria-hidden="true">{c.icon}</span>
+                <span className="sh-discover-text">
+                  <span className="sh-discover-title">{c.title}</span>
+                  <span className="sh-discover-desc">{c.desc}</span>
+                </span>
+                <ScribbleIcon name="arrow-right" className="sh-discover-arrow" />
+              </CtaLink>
+            ))}
+          </nav>
         </div>
       </section>
     </>
