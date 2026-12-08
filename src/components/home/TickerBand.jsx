@@ -17,8 +17,19 @@ import AnnouncementStack from "../ticker/AnnouncementStack";
  * dashboard rail still use the original TickerCards paged grid — they were
  * out of scope for this pass.
  */
+// The homepage hero stopped rendering the `hero` slot in the 2026-12 hero
+// redesign, but admins still publish to it (7 live items on prod), so those
+// notices were reaching nobody. They are folded into this band instead —
+// home_band first, then any hero item not already in it.
+const MAX_ITEMS = 8;
+
 export default function TickerBand() {
-  const { items } = useTickerSlot("home_band");
+  const { items: band } = useTickerSlot("home_band");
+  const { items: hero } = useTickerSlot("hero");
+  const seen = new Set();
+  const items = [...band, ...hero]
+    .filter((it) => it && !seen.has(it.id) && seen.add(it.id))
+    .slice(0, MAX_ITEMS);
   if (!items.length) return null;
 
   return <AnnouncementStack items={items} />;

@@ -6,7 +6,8 @@
    Development) re-point --sk-green to orange. */
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
-.sam-root {
+.sam-root,
+.sam-scope {
   --sam-green: #0f9d6b;
   --sam-green-2: #12b57c;
   --sam-green-dark: #0b5b3e;
@@ -20,7 +21,10 @@
   --sam-danger: #c2412d;
   --sam-danger-soft: #fdf0ed;
   --sam-radius: 26px;
-
+  font-family: "Plus Jakarta Sans", "Poppins", system-ui, sans-serif;
+  color: var(--sam-ink);
+}
+.sam-root {
   position: fixed;
   inset: 0;
   z-index: 10050;
@@ -38,7 +42,12 @@
 .sam-root.is-closing { animation: sam-fade-out 0.22s ease both; }
 .sam-root.is-closing .sam-dialog { animation: sam-pop-out 0.22s ease both; }
 
-.sam-root *, .sam-root *::before, .sam-root *::after { box-sizing: border-box; }
+.sam-root *, .sam-root *::before, .sam-root *::after,
+.sam-scope *, .sam-scope *::before, .sam-scope *::after { box-sizing: border-box; }
+
+/* /register: the shared form inside AuthShell's form column. */
+.sam-page { width: 100%; max-width: 440px; margin: 0 auto; }
+.sam-heading--page { font-size: clamp(26px, 2.4vw, 32px); }
 
 .sam-dialog {
   position: relative;
@@ -647,7 +656,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sam-root, .sam-root * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .sam-root, .sam-root *, .sam-scope * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 /* ════════════ Keyframes ════════════ */

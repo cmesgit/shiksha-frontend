@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../css/Ticker.css";
 import { KIND_LABEL } from "./tickerKinds";
+import TickerImg from "./TickerImg";
 
 /* Open item #7, settled 2026-09-10: 5s, the design's own `rotationSeconds`
  * default. The site's two existing hand-rolled rotators use 3200ms, but they
@@ -123,7 +124,7 @@ export function TickerCard({ item, tone = "light" }) {
           decorative beside it — alt={item.message} would make a screen
           reader announce the same sentence twice. Same reasoning as the
           header/footer logos, which the site audit also flagged. */}
-      {item.img && <img className="tk-card__img" src={item.img} alt="" loading="lazy" />}
+      {item.img && <TickerImg className="tk-card__img" src={item.img} width="400" height="225" />}
       {item.metric && (
         <span className="tk-card__metric">
           <b>{item.metric.value}</b> <small>{item.metric.label}</small>

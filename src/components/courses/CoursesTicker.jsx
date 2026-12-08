@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useTickerSlot from "../ticker/useTickerSlot";
+import TickerImg from "../ticker/TickerImg";
 import "../../css/Ticker.css";
 
 /* "Happening on ShikshaCom" — the courses-page ticker (slot 4, Phase 8).
@@ -61,7 +62,8 @@ export default function CoursesTicker() {
   const inner = (
     <>
       {it.img
-        ? <img className="ck__thumb" src={it.img} alt="" />
+        ? <TickerImg className="ck__thumb" src={it.img} width="64" height="64" eager
+            fallback={<span className="ck__thumb ck__thumb--empty" aria-hidden="true" />} />
         : it.metric
           ? <span className={`ck__metric ck__metric--${TONE[it.kind] || "brand"}`}>
               <b>{it.metric.value}</b>

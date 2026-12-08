@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import GoogleButton, { googleSignInConfigured } from "./GoogleButton";
 import { AuthShell, Field, PasswordField, FooterLink } from "./AuthKit";
-import { AuthFormUpdates } from "./AuthTicker";
 
 /* ════════════════════════════════════════════════════════════════
    Login — CLEAN single-account model (Netflix flow)
@@ -142,7 +141,7 @@ export default function Login() {
   const signupHref = `/register${location.search}`;
 
   return (
-    <AuthShell role="student" flowLabel="Log in" loginIntro entry formUpdates stepKey={step} dir={dir}>
+    <AuthShell role="student" flowLabel="Log in" loginIntro entry stepKey={step} dir={dir}>
 
 
 
@@ -181,8 +180,7 @@ export default function Login() {
             </div>
           </form>
           <FooterLink>Don't have an account? <Link to={signupHref}>Create one</Link></FooterLink>
-        
-          <AuthFormUpdates slot="auth_login" />
+
         </>
       )}
 
@@ -217,7 +215,6 @@ export default function Login() {
           </form>
           <FooterLink>Don't have an account? <Link to={signupHref}>Create one</Link></FooterLink>
 
-          <AuthFormUpdates slot="auth_login" />
         </>
       )}
 

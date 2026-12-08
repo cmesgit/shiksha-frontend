@@ -115,7 +115,9 @@
 .announce-section .an-nav:active { transform: translateY(0); }
 .announce-section .an-nav svg { width: 19px; height: 19px; }
 
-.announce-section .an-marks { display: flex; align-items: center; gap: 9px; margin-left: 4px; }
+.announce-section .an-marks { display: flex; align-items: center; gap: 9px; margin-left: 4px; min-width: 0; }
+/* With 7–8 notices the bars shrink rather than push the counter onto 3 lines. */
+.announce-section .an-marks .an-mark:not(.is-on) { flex: 0 1 26px; min-width: 10px; }
 .announce-section .an-mark {
   position: relative;
   height: 6px;
@@ -149,6 +151,8 @@
 
 .announce-section .an-count {
   margin-left: auto;
+  white-space: nowrap;
+  flex: none;
   font-size: 13px;
   font-weight: 600;
   color: var(--sk-body);
@@ -200,6 +204,26 @@
 .announce-section .an-card h3 { font-size: clamp(21px, 2.35vw, 27px); font-weight: 800; letter-spacing: -0.022em; max-width: 22ch; }
 .announce-section .an-card p { margin-top: 12px; color: var(--sk-body); font-size: 15px; max-width: 46ch; }
 
+/* Card picture (item.img). The noticeboard used to drop it entirely, so
+   every course thumbnail an admin uploaded never reached the homepage. It
+   sits top-right, opposite the kind label, at a fixed square size so the
+   card never reflows while it loads; the headline keeps clear of it. */
+.announce-section .an-thumb {
+  position: absolute;
+  top: clamp(26px, 2.9vw, 36px);
+  right: clamp(26px, 2.9vw, 36px);
+  width: clamp(92px, 10vw, 140px);
+  height: clamp(92px, 10vw, 140px);
+  border-radius: 18px;
+  object-fit: cover;
+  background: #fff;
+  border: 1px solid var(--an-rule, var(--sk-line));
+  box-shadow: var(--sk-sh);
+  pointer-events: none;
+  user-select: none;
+}
+.announce-section .an-card--img .an-kind { padding-right: clamp(110px, 12vw, 160px); }
+
 .announce-section .an-go {
   display: inline-flex;
   align-items: center;
@@ -224,13 +248,18 @@
 .announce-section :focus-visible { outline: 3px solid var(--sk-green); outline-offset: 3px; border-radius: 8px; }
 
 @media (max-width: 900px) {
-  .announce-section .an-grid { grid-template-columns: 1fr; gap: 30px; }
+  /* minmax(0,…): a plain 1fr track grows to its widest child (the row of
+     progress bars), which pushed the whole board off a phone screen. */
+  .announce-section .an-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .announce-section .an-grid > * { min-width: 0; }
   .announce-section .an-lede { max-width: none; }
   .announce-section .an-stack { height: clamp(320px, 58vw, 370px); }
   .announce-section::after { right: -30%; top: 72%; }
 }
 @media (max-width: 520px) {
   .announce-section .an-card h3 { max-width: none; }
+  .announce-section .an-thumb { width: 72px; height: 72px; border-radius: 14px; }
+  .announce-section .an-card--img .an-kind { padding-right: 86px; }
   .announce-section .an-mark.is-on { width: 46px; }
   .announce-section .an-nav { width: 42px; height: 42px; }
 }

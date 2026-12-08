@@ -53,12 +53,11 @@ const DEFAULT_ORDER = [
   // download_app) is Phase 9's job, done on the live HomeSectionOrder CMS
   // table, not this fallback array.
   "hero", "teachers_students", "skill_dev", "collaborate", "featured_courses",
-  "browse_categories", "resources", "why_choose", "why_shiksha", "faq", "cta",
-  // Appended last for the same reason content/0039 appends its
-  // HomeSectionOrder row: this fallback must not reshuffle a homepage an
-  // admin has already arranged. The band renders null when empty, so its
-  // position only matters once there is something in it.
+  // The noticeboard sits where visitors are already choosing what to open —
+  // right after the course cards — not after the closing CTA (see
+  // placeTickerBand below for the same rule applied to the CMS order).
   "ticker_band",
+  "browse_categories", "resources", "why_choose", "why_shiksha", "faq", "cta",
   // Same "append last" reasoning as ticker_band above (see content/00XX's
   // migration docstring) — an admin can drag it anywhere else via the
   // Content Studio page editor once it exists.
@@ -123,6 +122,24 @@ const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
 @media (max-width:980px){.hm-main .res-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.hm-main .res-row{grid-template-columns:1fr}}`;
 
+/* The closing CTA ("Your learning starts here") is the page's last word
+   before the footer. content/0039 appended the ticker_band HomeSectionOrder
+   row LAST, so on both boxes the noticeboard rendered after it — a second
+   board straight on top of the footer's "Latest updates". If the CMS order
+   puts the band after the CTA, it is moved to just after the course cards
+   (or just before the CTA when there are none). Any position an admin picks
+   BEFORE the CTA is left exactly as arranged. */
+function placeTickerBand(order) {
+  const band = order.indexOf("ticker_band");
+  const cta = order.indexOf("cta");
+  if (band < 0 || cta < 0 || band < cta) return order;
+  const rest = order.filter((s) => s !== "ticker_band");
+  const featured = rest.indexOf("featured_courses");
+  const at = featured >= 0 ? featured + 1 : rest.indexOf("cta");
+  rest.splice(at, 0, "ticker_band");
+  return rest;
+}
+
 function renderSections(order) {
   const nodes = [];
   for (let i = 0; i < order.length; i++) {
@@ -160,7 +177,7 @@ export default function ShikshaHome() {
       const sections = (rows || [])
         .map((r) => r.section)
         .filter((section) => SECTION_COMPONENTS[section]);
-      if (sections.length) setOrder(sections);
+      if (sections.length) setOrder(placeTickerBand(sections));
     });
     return () => {
       alive = false;

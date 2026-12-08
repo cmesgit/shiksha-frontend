@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { KIND_LABEL } from "./tickerKinds";
+import TickerImg from "./TickerImg";
 import "../../css/AnnouncementStack.css";
 
 /* The homepage "noticeboard" — a draggable stack of announcement cards
@@ -242,6 +243,7 @@ export default function AnnouncementStack({ items }) {
 
               const cls = [
                 "an-card",
+                item.img && "an-card--img",
                 isFront && "is-front",
                 isDragging && "is-dragging",
                 isGone && "is-gone",
@@ -266,6 +268,9 @@ export default function AnnouncementStack({ items }) {
                   onPointerUp={isFront ? () => endDrag(item) : undefined}
                   onPointerCancel={isFront ? () => endDrag(item) : undefined}
                 >
+                  {item.img && (
+                    <TickerImg className="an-thumb" src={item.img} width="148" height="148" eager={depth === 0} />
+                  )}
                   <Kind item={item} />
                   <h3>{item.message}</h3>
                   {item.body && <p>{item.body}</p>}
