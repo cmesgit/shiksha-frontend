@@ -62,6 +62,20 @@ const TRACKS = {
       { h: "Tell learners what you teach", p: "Your subject, the languages you teach in, a short introduction, and whether you teach online or in person." },
       { h: "Your listing goes live", p: "Learners can find you once your profile is complete — an incomplete profile stays hidden, and we show you exactly what's missing." },
     ],
+    bestFor: "Tutors, artists, coders, coaches and anyone with a skill worth paying for.",
+    needs: [
+      "Your name, date of birth, phone number and a profile photo",
+      "What you teach and the languages you teach in",
+      "A short introduction about yourself",
+      "Whether you teach online, in person, or both",
+    ],
+    needsNote: "No degree, documents or approval needed.",
+    tools: [
+      { icon: "user", t: "A public expert profile with your skills, pricing and reviews" },
+      { icon: "calendar", t: "Weekly availability that learners book straight into" },
+      { icon: "courses", t: "Your own courses and one-to-one sessions, priced by you" },
+      { icon: "message", t: "Messages from learners before and after they book" },
+    ],
     cta: "Start teaching on Skill Dev",
     note: null,
   },
@@ -71,14 +85,14 @@ const TRACKS = {
     icon: "graduation-cap",
     eyebrow: "ShikshaCom Academy",
     title: "Academy faculty",
-    lead: "Join the academy's roster and teach board-aligned subjects to school students in Classes 8–12.",
+    lead: "Join the academy's roster and teach CBSE and MBSE subjects to school students in Classes 8–12.",
     facts: [
       { k: "You teach", v: "Class 8–12 students" },
       { k: "You earn", v: "Monthly faculty salary" },
       { k: "You start", v: "After a 1–3 day review" },
     ],
     features: [
-      { icon: "file-text", title: "Curriculum-based teaching", body: "Teach assigned subjects following the board syllabus — CBSE, ICSE or State boards." },
+      { icon: "file-text", title: "Curriculum-based teaching", body: "Teach assigned subjects that follow the board syllabus — CBSE and MBSE (Mizoram Board)." },
       { icon: "live", title: "Scheduled live classes", body: "Teach live on a fixed timetable. The academy handles scheduling and student management." },
       { icon: "calendar", title: "Stable monthly earnings", body: "A reliable monthly income — no need to find students, the academy brings them to you." },
       { icon: "certificate", title: "Verified faculty badge", body: "A verified Faculty badge on your profile builds trust with students and parents." },
@@ -92,6 +106,20 @@ const TRACKS = {
       { h: "Apply for the Faculty track", p: "Add a Faculty application to your account. If you already teach on Skill Dev, that listing stays live." },
       { h: "Admin review", p: "The academy team verifies your qualifications within 1–3 working days. You'll be notified by email." },
       { h: "Get approved & start teaching", p: "Once approved you're assigned classes, your faculty dashboard is activated and you can start teaching." },
+    ],
+    bestFor: "Qualified school teachers and subject specialists who want a steady, structured role.",
+    needs: [
+      "Your highest degree, field of study and year of completion",
+      "Your teaching experience (certifications like B.Ed or CTET help)",
+      "The subject, classes and streams you want to teach",
+      "The faculty agreement — download it, sign it and upload it",
+    ],
+    needsNote: "A government ID can be added at sign-up or later, during review.",
+    tools: [
+      { icon: "live", t: "Live classes with your batch, recorded for students to rewatch" },
+      { icon: "notebook", t: "Study materials you upload chapter by chapter" },
+      { icon: "edit", t: "Assignments you set, collect and grade with feedback" },
+      { icon: "quiz", t: "Quizzes that students take and that mark themselves" },
     ],
     cta: "Apply as faculty",
     note: "If you don't log in to your faculty account within 3 days of approval, the approval expires — keep an eye on your email.",
@@ -107,7 +135,7 @@ const COUNSELLOR = {
 
 const CMP = [
   { k: "Who you teach", skill: "Anyone, any age", faculty: "Class 8–12 students" },
-  { k: "What you teach", skill: "Your own course or 1-on-1", faculty: "Board-aligned syllabus" },
+  { k: "What you teach", skill: "Your own course or 1-on-1", faculty: "CBSE / MBSE syllabus" },
   { k: "Schedule", skill: "You set your own slots", faculty: "Academy assigns a timetable" },
   { k: "Payment", skill: "Per session / course", faculty: "Monthly faculty salary" },
   { k: "Screening", skill: "Open — no review", faculty: "Admin review · 1–3 days" },
@@ -118,7 +146,7 @@ const FAQS = [
   { t: "both", q: "Can I teach on Skill Dev and in the Academy?", a: "Yes, both ways round, on one account. You switch between them with the Academy / Skill Dev toggle in your teaching dashboard. Adding one never affects the other." },
   { t: "skill", q: "Do I need a degree or teaching certificate for Skill Dev?", a: "No. Skill Dev is open — there is no qualification check and no admin review. That's the Academy faculty track, which does need documents and an approval." },
   { t: "skill", q: "Why can't learners find me yet?", a: "Almost always an incomplete profile. Your listing becomes visible once your profile is complete — name, date of birth, phone number and photo as well as what you teach. Your profile page lists whatever is still missing." },
-  { t: "faculty", q: "What subjects can faculty teach?", a: "Mathematics, Science, English, Social Studies and other core board subjects for Classes 8–12. The academy matches you to your area of expertise." },
+  { t: "faculty", q: "What subjects can faculty teach?", a: "Core CBSE and MBSE subjects for Classes 8–12 — Mathematics, Science, English, Social Science, Hindi and more — plus competitive exam courses. The academy matches you to your area of expertise." },
   { t: "faculty", q: "How is faculty pay calculated?", a: "Pay is based on the number of classes conducted in a month, agreed during onboarding. The academy handles all collections from students." },
   { t: "faculty", q: "What if my faculty application is rejected?", a: "You'll be notified by email and can re-apply with updated credentials. Any Skill Dev listing you have is never affected." },
   { t: "both", q: "When can I become a career counsellor?", a: "Counselling opens to new applicants soon. Once it does, you'll be able to add it to the same account from this page." },
@@ -197,6 +225,7 @@ export default function FacultyIntro() {
                   <span className="ti-track__eyebrow">{t.eyebrow}</span>
                   <span className="ti-track__title">{t.title}</span>
                   <span className="ti-track__lead">{t.lead}</span>
+                  <span className="ti-track__best"><strong>Best for:</strong> {t.bestFor}</span>
                   <span className="ti-track__facts">
                     {t.facts.map((f) => (
                       <span className="ti-fact" key={f.k}>
@@ -260,6 +289,26 @@ export default function FacultyIntro() {
                     <p>{f.body}</p>
                   </div>
                 ))}
+              </div>
+
+              <div className="ti-lists">
+                <div className="ti-list">
+                  <h3>What you'll need</h3>
+                  <ul>
+                    {track.needs.map((n) => (
+                      <li key={n}><span className="ti-list__tick"><ScribbleIcon name="check" size={13} /></span>{n}</li>
+                    ))}
+                  </ul>
+                  <p className="ti-list__note">{track.needsNote}</p>
+                </div>
+                <div className="ti-list">
+                  <h3>Your teaching tools</h3>
+                  <ul>
+                    {track.tools.map((x) => (
+                      <li key={x.t}><span className="ti-list__ic"><ScribbleIcon name={x.icon} size={16} /></span>{x.t}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
 

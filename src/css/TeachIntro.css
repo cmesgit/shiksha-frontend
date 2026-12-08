@@ -109,6 +109,11 @@
 .ti-track__title { font-size: 22px; font-weight: 800; margin: 4px 0 8px; letter-spacing: -.01em; }
 .ti-track__lead { font-size: 14px; color: var(--sk-body); line-height: 1.55; }
 
+.ti-track__best {
+  margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--ti-accent-soft);
+  font-size: 13px; color: var(--sk-ink-2); line-height: 1.5;
+}
+.ti-track__best strong { color: var(--ti-accent); font-weight: 700; }
 .ti-track__facts { display: flex; flex-direction: column; margin: 18px 0 18px; border-top: 1px solid var(--sk-line); }
 .ti-fact { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--sk-line); font-size: 13.5px; }
 .ti-fact__k { color: var(--sk-body); }
@@ -165,6 +170,20 @@
 .ti-feat h3 { font-size: 16px; margin-bottom: 6px; }
 .ti-feat p { font-size: 13.5px; color: var(--sk-body); line-height: 1.55; }
 
+.ti-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.ti-list { background: var(--sk-paper); border: 1px solid var(--sk-line-2); border-radius: 18px; padding: 20px; }
+.ti-list h3 { font-size: 16px; margin-bottom: 14px; }
+.ti-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+.ti-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--sk-ink-2); line-height: 1.5; }
+.ti-list__tick {
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px;
+  background: var(--ti-accent); color: #fff;
+}
+.ti-list__ic {
+  width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; margin-top: -3px;
+  background: #fff; color: var(--ti-accent); border: 1px solid var(--sk-line-2);
+}
+.ti-page .ti-list__note { margin-top: 14px; font-size: 12.5px; color: var(--sk-body); font-style: italic; }
 .ti-apply {
   position: sticky; top: 96px; background: #fff; border-radius: 22px; padding: 26px;
   border: 1px solid var(--sk-line-2); box-shadow: var(--sk-sh); border-top: 5px solid var(--ti-accent);
@@ -238,7 +257,7 @@
 }
 @media (max-width: 640px) {
   .ti-tracks { grid-template-columns: 1fr; }
-  .ti-feats { grid-template-columns: 1fr; }
+  .ti-feats, .ti-lists { grid-template-columns: 1fr; }
   .ti-switch { width: 100%; }
   .ti-switch__btn { flex: 1; justify-content: center; padding: 10px 12px; font-size: 13px; }
   .ti-cmp__row { grid-template-columns: 1fr 1fr; }
