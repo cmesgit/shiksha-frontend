@@ -218,9 +218,15 @@ a.sh-update-card:hover .sh-update-photo{height:130px}
 .sh-update-desc{font-size:13px;color:var(--sk-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh-update-arrow{
     position:absolute;right:16px;bottom:17px;width:16px;height:16px;color:var(--sk-green);
-    transition:transform .3s cubic-bezier(.175,.885,.32,1);
+    transition:opacity .25s ease,transform .3s cubic-bezier(.175,.885,.32,1);
   }
-a.sh-update-card:hover .sh-update-arrow{transform:translateX(4px)}
+/* Hover-only on a device that actually has hover — a touchscreen never
+   fires :hover, so hiding it there with no fallback would remove the
+   only "this opens something" cue those visitors get. */
+@media (hover:hover){
+  .sh-update-arrow{opacity:0;transform:translateX(-4px)}
+}
+a.sh-update-card:hover .sh-update-arrow{opacity:1;transform:translateX(4px)}
 
 .sh-tag-g{background:var(--sk-mint);color:var(--sk-green)}
 .sh-tag-b{background:var(--sk-tint-sky);color:var(--sk-blue)}
