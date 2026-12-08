@@ -16,8 +16,9 @@
  * default because the teacher app's TrackSwitcher sends a Skill expert who
  * taps the locked Academy tab to this exact URL with no query string.
  *
- * Routing on "Apply" is unchanged from the two old intro pages — keep it in
- * step with SkillIntro.jsx (/become-expert) and BecomeTeacher.jsx:
+ * Routing on "Apply" is unchanged from the two old intro pages (SkillIntro,
+ * now removed — /become-expert redirects here) — keep it in step with
+ * BecomeTeacher.jsx:
  *   faculty, signed out → /faculty/signup (account-creating wizard)
  *   faculty, signed in  → /become-a-teacher?track=academy (add-a-track)
  *   skill,   signed out → auth modal with intent=teach, track=skill
@@ -146,6 +147,8 @@ const FAQS = [
   { t: "both", q: "Can I teach on Skill Dev and in the Academy?", a: "Yes, both ways round, on one account. You switch between them with the Academy / Skill Dev toggle in your teaching dashboard. Adding one never affects the other." },
   { t: "skill", q: "Do I need a degree or teaching certificate for Skill Dev?", a: "No. Skill Dev is open — there is no qualification check and no admin review. That's the Academy faculty track, which does need documents and an approval." },
   { t: "skill", q: "Why can't learners find me yet?", a: "Almost always an incomplete profile. Your listing becomes visible once your profile is complete — name, date of birth, phone number and photo as well as what you teach. Your profile page lists whatever is still missing." },
+  { t: "skill", q: "What does it cost me to list?", a: "Nothing. You keep your learning account and your student profiles exactly as they are." },
+  { t: "skill", q: "Can I change my mind later?", a: "Yes. You can edit or empty your profile at any time, which takes your listing back out of search." },
   { t: "faculty", q: "What subjects can faculty teach?", a: "Core CBSE and MBSE subjects for Classes 8–12 — Mathematics, Science, English, Social Science, Hindi and more — plus competitive exam courses. The academy matches you to your area of expertise." },
   { t: "faculty", q: "How is faculty pay calculated?", a: "Pay is based on the number of classes conducted in a month, agreed during onboarding. The academy handles all collections from students." },
   { t: "faculty", q: "What if my faculty application is rejected?", a: "You'll be notified by email and can re-apply with updated credentials. Any Skill Dev listing you have is never affected." },

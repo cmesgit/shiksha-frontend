@@ -11,7 +11,7 @@
  * marketing surface can link to without knowing who is clicking it.
  *
  * The two destinations are the PUBLIC intro pages that already existed
- * (/become-faculty and /become-expert). Neither is a form — each explains its
+ * (/become-faculty?track=faculty|skill — one chooser page since 2026-12-08). Neither is a form — each explains its
  * track and starts the right application, so this screen only has to make the
  * choice legible, not re-explain either path.
  *
@@ -27,26 +27,26 @@ const TRACKS = [
   {
     key: "academy",
     title: "Faculty teacher",
-    lead: "Teach a full course to a batch of students, with a timetable, assignments and grading.",
+    lead: "Teach CBSE and MBSE subjects to a Class 8–12 batch, with a timetable, assignments and grading.",
     points: [
-      "Reviewed by our team before you start — this one takes a few days.",
-      "You'll need qualification documents and a signed agreement.",
-      "Best if you teach a school or competitive-exam syllabus.",
+      "Monthly faculty salary — the academy brings the students.",
+      "Reviewed by our team first — usually 1–3 working days.",
+      "You'll need your qualifications and a signed faculty agreement.",
     ],
     cta: "Apply as faculty",
-    to: "/become-faculty",
+    to: "/become-faculty?track=faculty",
   },
   {
     key: "skill",
     title: "Skill Dev tutor",
-    lead: "Offer one-off sessions in what you know — languages, music, coding, exam coaching.",
+    lead: "Teach what you know — languages, music, coding, trades, exam coaching — to learners of any age.",
     points: [
-      "Goes live as soon as you start — no review, no waiting.",
-      "You set your own availability and subjects.",
+      "No review and no documents — the track is added straight away.",
+      "You set your own hours and prices, per session or course.",
       "Your listing stays hidden until your profile is complete.",
     ],
     cta: "Start teaching on Skill Dev",
-    to: "/become-expert",
+    to: "/become-faculty?track=skill",
   },
 ];
 

@@ -87,7 +87,7 @@ export default function SkillDevBand() {
             </div>
             <div className="sdb-actions">
               <CtaLink className="sdb-btn-primary" to="/skill/browse">Find a teacher</CtaLink>
-              <CtaLink className="sdb-btn-secondary" to="/become-expert">Teach a skill</CtaLink>
+              <CtaLink className="sdb-btn-secondary" to="/become-faculty?track=skill">Teach a skill</CtaLink>
             </div>
           </div>
         </div>

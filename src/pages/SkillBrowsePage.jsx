@@ -704,7 +704,7 @@ export default function SkillBrowsePage() {
                   <div className="sk-promo__acts">
                     <CtaLink
                       className="sk-btn sk-btn--gold"
-                      /* /become-expert, not /become-a-teacher: this banner is
+                      /* The teach chooser (Skill track), not /become-a-teacher: this banner is
                          on a PUBLIC page, and /become-a-teacher is a
                          ProtectedRoute — a signed-out visitor clicking it was
                          bounced to /login with no explanation. The intro page
@@ -712,7 +712,7 @@ export default function SkillBrowsePage() {
                          ⚠ The CMS row may still hold the old URL; check
                          skill/marketing/'s teach_banner.cta_url on the live
                          site, since it overrides this fallback. */
-                      href={teachBanner?.cta_url || "/become-expert"}
+                      href={teachBanner?.cta_url || "/become-faculty?track=skill"}
                     >
                       {teachBanner?.cta_label || "I want to teach my craft"}
                       <ScribbleIcon name="arrow-right" />

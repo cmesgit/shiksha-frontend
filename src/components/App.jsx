@@ -106,7 +106,6 @@ const LiveSummary      = lazy(() => import("../pages/LiveSummary"));
 const GroupSessionLive = lazy(() => import("../pages/GroupSessionLive"));
 const ExpertProfilePage= lazy(() => import("../pages/ExpertProfilePage"));
 const FacultyIntro     = lazy(() => import("../pages/FacultyIntro"));
-const SkillIntro       = lazy(() => import("../pages/SkillIntro"));
 const CounsellorIntro  = lazy(() => import("../pages/CounsellorIntro"));
 const ModeratorPanel   = lazy(() => import("../moderator/ModeratorPanel"));
 const ExploreModeratorPanel = lazy(() => import("../exploreModerator/ExploreModeratorPanel"));
@@ -594,23 +593,24 @@ function App() {
             counsellor shown as coming soon. ?track=skill|faculty picks the
             track, faculty by default. Since 2026-12-08 it renders INSIDE the
             marketing <Page> chrome (site Navbar + Footer).
-          • /become-expert → the SkillIntro landing page, the mirror of the
-            above. Added 2026-09-09; until then Skill Dev had NO landing page
-            and no public entry point at all, while Academy had both plus a
-            standalone wizard. Same self-contained shape as FacultyIntro.
+          • /become-expert → redirects to the chooser with the Skill track
+            preselected. It was a separate SkillIntro page (2026-09-09); folded
+            into the chooser 2026-12-08 so the two tracks are described in one
+            place. Kept as a redirect because old links and the Skill browse
+            page's CMS teach banner may still point at it.
           • /expert-apply → kept as a permanent alias, because the teacher
             app's TrackSwitcher has been sending Faculty teachers here for a
             long time and those builds are already in the wild. It used to
             <Navigate> straight into /become-a-teacher, which is a
             ProtectedRoute — so a signed-out visitor was bounced to /login
             with nothing explaining what they were signing in FOR. It now
-            lands on the intro page, which routes correctly for both.
+            lands on the chooser's Skill track, which routes correctly for both.
             (The Faculty→Skill policy block referred to in the old comment
             here was removed on 2026-09-06 — both directions work now.)
         */}
         <Route path="/become-faculty" element={<Page><FacultyIntro /></Page>} />
-        <Route path="/become-expert"  element={<SkillIntro />} />
-        <Route path="/expert-apply"   element={<Navigate to="/become-expert" replace />} />
+        <Route path="/become-expert"  element={<Navigate to="/become-faculty?track=skill" replace />} />
+        <Route path="/expert-apply"   element={<Navigate to="/become-faculty?track=skill" replace />} />
         {/* The third provider track's door, added for the same reason the two
             above exist: the counsellor console had NO public entry point, so
             the only way in was already knowing the teacher-app URL. It is an
