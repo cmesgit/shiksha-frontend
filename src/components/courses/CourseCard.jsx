@@ -26,6 +26,7 @@
 //     never produced either.
 
 import { enrollLabelFor } from "../../hooks/useEnrollmentStatus";
+import useTiltCard from "../../hooks/useTiltCard";
 
 /* Per-variant class names. Everything else about the card is shared. */
 const V = {
@@ -135,6 +136,14 @@ export default function CourseCard({
   const { label: enrollLabel, isEnrolled, isPending } =
     enrollLabelFor(enrollmentStatus);
 
+  // The homepage rail only — design_handoff_homepage_v5's catalog grid (`uc-*`)
+  // keeps its existing flat hover. Scoped to `home` so this is additive, not a
+  // behaviour change for /courses.
+  const tilt = useTiltCard(7);
+  const tiltHandlers = variant === "home"
+    ? { onMouseMove: tilt.handleMouseMove, onMouseLeave: tilt.handleMouseLeave }
+    : {};
+
   // The thumbnail. A real picture wins; the gradient + icon are the fallback
   // for a card with no artwork. Never both: layering the brand gradient over a
   // photo at its own 0.72/0.88 alphas left ~27% of the artwork visible and made
@@ -167,6 +176,8 @@ export default function CourseCard({
       className={`${cls.card}${c.revealOnScroll ? " rv" : ""}`}
       data-cat={c.categories?.join(" ")}
       onClick={onOpen ? () => onOpen(c) : undefined}
+      ref={variant === "home" ? tilt.ref : undefined}
+      {...tiltHandlers}
     >
       <div className={thumbClass} style={thumbStyle}>
         {c.banner}

@@ -45,14 +45,31 @@
    some platforms) is hidden, and mandatory snap + a right-edge fade read as
    a deliberate card rail rather than an overflowed grid. */
 .fc-grid{display:flex;gap:16px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x mandatory;
-  scrollbar-width:none;-ms-overflow-style:none;
+  scrollbar-width:none;-ms-overflow-style:none;perspective:1200px;
   mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%);
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%)}
 .fc-grid::-webkit-scrollbar{display:none}
-.fc-card{flex:0 0 276px;scroll-snap-align:start;background:#fff;border:1px solid var(--sk-line-2);
+/* Ported from "Parallax Depth Cards" (codepen.io/andymerskin/pen/XNMWvQ):
+   JS (useTiltCard) only ever writes the --tilt-* custom properties on
+   mousemove/mouseleave; the rotation itself, its lag and its return-to-flat
+   are plain CSS, same as the pen split the math (JS) from the motion (CSS). */
+.fc-card{--tilt-x:0deg;--tilt-y:0deg;--tilt-px:0%;--tilt-py:0%;
+  flex:0 0 276px;scroll-snap-align:start;background:#fff;border:1px solid var(--sk-line-2);
   border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
-  transition:transform .2s ease,box-shadow .2s ease}
-.fc-card:hover{transform:translateY(-4px);box-shadow:var(--sk-sh)}
+  transform-style:preserve-3d;will-change:transform;
+  transform:translateY(0) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:transform 1s cubic-bezier(.445,.05,.55,.95),box-shadow .3s ease}
+.fc-card:hover{box-shadow:var(--sk-sh)}
+.fc-card.is-tilting{transform:translateY(-4px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:transform .6s cubic-bezier(.23,1,.32,1),box-shadow .3s ease;
+  box-shadow:0 30px 50px -12px rgba(11,46,32,.28),0 0 0 1px var(--sk-line-2)}
+/* The ribbon/pill/title "pop" forward in the card's own 3D space as it
+   tilts — the flat-tint equivalent of the pen's parallaxed card-bg image. */
+.fc-card.is-tilting .fc-ribbon,
+.fc-card.is-tilting .fc-lvl{transform:translateZ(22px)}
+.fc-card.is-tilting .fc-thumb-title{transform:translateZ(14px)}
+.fc-ribbon,.fc-lvl{transition:transform .6s cubic-bezier(.23,1,.32,1)}
+.fc-thumb-title{transition:transform .6s cubic-bezier(.23,1,.32,1)}
 
 .fc-thumb{position:relative;height:120px;padding:16px 18px;
   display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
@@ -110,6 +127,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc-card, .fc-tab, .fc-enroll, .fc-explore { transition: none; }
-  .fc-card:hover { transform: none; }
+  .fc-card, .fc-tab, .fc-enroll, .fc-explore,
+  .fc-ribbon, .fc-lvl, .fc-thumb-title { transition: none; }
+  .fc-card, .fc-card.is-tilting { transform: none; }
+  .fc-card.is-tilting .fc-ribbon,
+  .fc-card.is-tilting .fc-lvl,
+  .fc-card.is-tilting .fc-thumb-title { transform: none; }
 }
