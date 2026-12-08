@@ -90,7 +90,6 @@ const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
 .hm-main .sec{padding:var(--hm-sec-y) 0}
 .hm-main .sec-head{margin-bottom:var(--hm-head-gap)}
 .hm-main .sec-head h2,
-.hm-main .why-compact h2,
 .hm-main .faq-compact-head h2,
 .hm-main .announce-section .an-title{font-size:var(--hm-h2);line-height:1.15;letter-spacing:-.015em}
 .hm-main .lc-sec{padding-top:var(--hm-sec-y)}
@@ -101,14 +100,6 @@ const PAIR_CSS = `.hm-stack-sec{padding:80px 0}
 .hm-main .cta2-sec{padding:var(--hm-sec-y) 0}
 .hm-main .announce-section{padding:var(--hm-sec-y) 0}
 .hm-main .announce-section .an-wrap{max-width:1440px}
-
-/* Why choose: keep the intro to a readable line length, and lay the four
-   points out in one row on wide screens rather than a 2x2 that leaves half
-   the 1400px column empty. */
-.hm-main .why-compact h2{margin-top:16px}
-.hm-main .why-compact>p{margin-top:16px;max-width:720px}
-.hm-main .why-compact-grid{margin-top:var(--hm-head-gap)}
-@media (min-width:1100px){.hm-main .why-compact-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* FAQ: heading on the left, questions on the right (the common two-column
    FAQ pattern), so answers no longer run the full 1400px. Collapses to one

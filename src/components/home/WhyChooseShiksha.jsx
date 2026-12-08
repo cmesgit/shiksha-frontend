@@ -69,19 +69,65 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
    shared .wrap (ShikshaHome.css, 1180px/24px) that non-homepage pages also
    render through — matches the 1440px/16px width every other v5 homepage
    section uses. Widening .wrap itself would change those other pages too. */
-.why-wrap{max-width:1440px;margin:0 auto;padding:0 24px}`;
+.why-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+
+/* ── Homepage variant (compact): prod's content, no illustration or photo ──
+   Intro + CTA left, the three CMS stat badges as typographic tiles right,
+   the CMS checklist below as three numbered cards. Everything is text and
+   tokens — no artwork to load, nothing to go stale. */
+.wcx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,4vw,64px) clamp(32px,5vw,80px);align-items:end;font-family:var(--sk-font)}
+.wcx-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-green-dark)}
+.wcx-kicker::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--sk-green)}
+.wcx-intro h2{margin:16px 0 0;font-size:clamp(28px,3.1vw,40px);line-height:1.15;font-weight:700;letter-spacing:-.015em;color:var(--sk-green-deep)}
+.wcx-intro p{margin:16px 0 0;max-width:560px;font-size:16px;line-height:1.7;color:var(--sk-body)}
+.wcx-cta{display:inline-flex;align-items:center;gap:8px;margin-top:28px;height:48px;padding:0 24px;border-radius:999px;
+  background:var(--sk-green);color:#fff;font-size:15px;font-weight:600;text-decoration:none;
+  box-shadow:0 10px 22px color-mix(in srgb,var(--sk-green) 28%,transparent);transition:background .2s,transform .2s,box-shadow .2s}
+.wcx-cta:hover{background:var(--sk-green-dark);transform:translateY(-2px)}
+.wcx-cta:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px}
+.wcx-cta svg{width:16px;height:16px}
+
+.wcx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.wcx-stat{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:132px;padding:20px 18px;border-radius:18px;background:var(--wcx-tint)}
+.wcx-stat b{font-size:clamp(18px,1.6vw,22px);line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--sk-green-deep)}
+.wcx-stat span{font-size:13px;line-height:1.4;color:var(--sk-body)}
+.wcx-stat::before{content:"";width:28px;height:4px;border-radius:4px;background:var(--wcx-accent);margin-bottom:auto}
+
+.wcx-points{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none;counter-reset:wcx}
+.wcx-point{position:relative;padding:28px 24px 26px;border:1px solid var(--sk-line-2);border-radius:18px;background:#fff;
+  counter-increment:wcx;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;overflow:hidden}
+.wcx-point::before{content:counter(wcx,decimal-leading-zero);display:block;font-size:clamp(34px,3.2vw,44px);line-height:1;font-weight:800;
+  letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.5px var(--wcx-accent)}
+.wcx-point::after{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--wcx-accent);transform:scaleX(.18);transform-origin:left;transition:transform .35s ease}
+.wcx-point:hover{transform:translateY(-4px);box-shadow:var(--sk-sh);border-color:transparent}
+.wcx-point:hover::after{transform:scaleX(1)}
+.wcx-point h3{margin:18px 0 0;font-size:17px;line-height:1.35;font-weight:700;color:var(--sk-ink)}
+.wcx-point p{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--sk-body)}
+
+.wcx-t1{--wcx-tint:var(--sk-mint);--wcx-accent:var(--sk-green)}
+.wcx-t2{--wcx-tint:var(--sk-tint-cream);--wcx-accent:var(--sk-gold)}
+.wcx-t3{--wcx-tint:var(--sk-tint-lavender);--wcx-accent:var(--violet)}
+
+@media (max-width:980px){
+  .wcx{grid-template-columns:1fr;align-items:start}
+  .wcx-points{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wcx-stats{grid-template-columns:1fr}
+  .wcx-stat{min-height:0;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .wcx-stat::before{display:none}
+  .wcx-cta{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .wcx-point,.wcx-point::after,.wcx-cta{transition:none}
+  .wcx-point:hover{transform:none}
+}`;
 
 // §3.5's compact grid is static copy, not the CMS `items` collection the
 // full-width variant renders above (that's still 3 rows today, with
 // different body text) — the handoff's own spec gives these 4 titles and
 // says "copy in the reference" for the bodies, same static-copy treatment
 // as SkillDevBand.
-const COMPACT_POINTS = [
-  { title: "Structured, board-aligned learning", body: "Concept-clear courses for Classes 8–12, aligned to CBSE, NCERT and MBSE." },
-  { title: "Live classes with recorded revision", body: "Attend live, then revise with recordings at your own pace." },
-  { title: "Expert faculty", body: "Educators and subject mentors who know the syllabus inside out." },
-  { title: "Flexible learning", body: "Learn on the web or the Android app, wherever you are." },
-];
 
 // Checklist bullets all share the same checkmark glyph in the design handoff
 // (only the pill's background tint differs, coral/violet/green by item) —
@@ -195,22 +241,52 @@ export default function WhyChooseShiksha({ compact = false }) {
   // §3.7: in a paired row the wrapper (ShikshaHome.jsx) owns the section,
   // the grid and the background — this renders its copy column only, no
   // illustration/badges ("No illustration in this variant").
+  // Homepage variant: prod's "Why choose" content (CMS heading, body,
+  // checklist, stat badges and "More details" link), laid out with no
+  // illustration or photo — numbered cards and typographic stat tiles.
   if (compact) {
+    const stats = Object.entries(BADGE_SLOTS)
+      .map(([slot, def]) => {
+        const f = floaters[slot];
+        // Same rule as the full variant: once the CMS owns the badges, an
+        // absent one is hidden; before that, the defaults stand in.
+        if (cmsOwnsFloaters && !f) return null;
+        return { slot, label: f?.label || def.label, sublabel: f?.sublabel ?? def.sublabel };
+      })
+      .filter(Boolean);
     return (
       <>
         <style dangerouslySetInnerHTML={{ __html: css }} />
-        <div className="why-compact">
-          {eyebrow && <span className="why-compact-kicker">{eyebrow}</span>}
-          <h2>{heading}</h2>
-          {body && <p dangerouslySetInnerHTML={{ __html: sanitizeInline(body) }} />}
-          <div className="why-compact-grid">
-            {COMPACT_POINTS.map((p) => (
-              <div className="why-compact-item" key={p.title}>
-                <b>{p.title}</b>
-                <p>{p.body}</p>
-              </div>
-            ))}
+        <div className="wcx">
+          <div className="wcx-intro">
+            {eyebrow && <span className="wcx-kicker">{eyebrow}</span>}
+            <h2>{heading}</h2>
+            {body && <p dangerouslySetInnerHTML={{ __html: sanitizeInline(body) }} />}
+            {(ctaLabel && ctaHref) && (
+              <CtaLink className="wcx-cta" to={ctaHref}>
+                {ctaLabel}
+                <ScribbleIcon name="arrow-right" />
+              </CtaLink>
+            )}
           </div>
+          {stats.length > 0 && (
+            <ul className="wcx-stats">
+              {stats.map((st, i) => (
+                <li className={`wcx-stat wcx-t${(i % 3) + 1}`} key={st.slot}>
+                  <b>{st.label}</b>
+                  {st.sublabel ? <span>{st.sublabel}</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          <ol className="wcx-points">
+            {checks.map((c, i) => (
+              <li className={`wcx-point wcx-t${(i % 3) + 1}`} key={c.id ?? i}>
+                <h3>{c.title}</h3>
+                <p dangerouslySetInnerHTML={{ __html: sanitizeInline(c.body) }} />
+              </li>
+            ))}
+          </ol>
         </div>
       </>
     );
