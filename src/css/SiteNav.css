@@ -32,7 +32,12 @@
 }
 
 .skn-bar {
-  max-width: 1280px;
+  /* Matches the page body's own content width (Courses.css, MainGrid.css,
+     GeneralStudies.css all use 1400px) — was capped at 1280px, which is
+     narrower than the content it sits above and left .skn-search squeezed
+     to near its floor on every desktop width. The extra 120px goes entirely
+     to search, the one elastic control (see its own comment below). */
+  max-width: 1400px;
   margin: 0 auto;
   padding: 14px 24px;
   display: flex;
@@ -65,7 +70,7 @@
   background: #b45309;
 }
 .skn-annbar-inner {
-  max-width: 1280px;
+  max-width: 1400px;
   height: 100%;
   margin: 0 auto;
   padding: 0 24px;
@@ -293,11 +298,13 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  width: 250px;
+  width: 320px;
   /* The search box is the one genuinely elastic control in the bar — a
      narrower field still works, whereas the nav pill and the account cluster
      both have irreducible content. So it absorbs the squeeze, down to a floor
-     that keeps the placeholder readable, before anything else has to give. */
+     that keeps the placeholder readable, before anything else has to give —
+     and now that .skn-bar has the room (see its own comment), it's also the
+     one that gets to grow, rather than sitting near that floor by default. */
   flex: 1 1 auto;
   min-width: 150px;
   background: rgba(246, 250, 247, 0.9);
@@ -307,7 +314,7 @@
   transition: width 0.2s ease-out, background 0.2s ease, border-color 0.2s ease;
 }
 .skn-search:focus-within {
-  width: 300px;
+  width: 360px;
   background: #fff;
   border-color: var(--sk-green);
 }
@@ -1154,10 +1161,10 @@
     display: flex;
   }
   .skn-search {
-    width: 190px;
+    width: 220px;
   }
   .skn-search:focus-within {
-    width: 220px;
+    width: 260px;
   }
   /* The drawer carries both below this width (§3.0: "Skill Dev"/Collab and
      "Become a Faculty"/"Teach on Skill Dev" are already in it). */
