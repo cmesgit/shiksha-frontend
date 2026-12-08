@@ -161,6 +161,10 @@ const Courses = () => {
   // Stream-switch state (see switchToCourse below).
   const [switchingToId, setSwitchingToId] = useState(null);
   const skipScrollRef = useRef(false);
+  // Where the catalog was scrolled when a course was opened from it, so
+  // coming back (browser Back or the detail view's own back button) lands
+  // on the same card instead of the top of the page.
+  const returnYRef = useRef(null);
 
   // Real backend data: which boards currently have published courses (drives
   // "Coming Soon" locking) and the real course catalog for whichever board is
@@ -273,9 +277,21 @@ const Courses = () => {
     // swap read as a whole new page load.
     if (skipScrollRef.current) {
       skipScrollRef.current = false;
-      return;
+      return undefined;
+    }
+    // Back to the catalog: the catalog stayed mounted (hidden) the whole
+    // time, so it is already full height and the offset is reachable on the
+    // next frame. A frame, not now: on browser Back, ScrollToTop in App.jsx
+    // runs first and sends the page to the top, because the course URL was a
+    // raw pushState the router never saw.
+    if (!activeCourse && returnYRef.current != null) {
+      const y = returnYRef.current;
+      returnYRef.current = null;
+      const raf = requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+      return () => cancelAnimationFrame(raf);
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
+    return undefined;
   }, [activeCourse]);
 
   // Applies a given `location.state` payload at most once. Without this,
@@ -387,6 +403,7 @@ const Courses = () => {
   };
 
   const handleSyllabus = async (cls) => {
+    returnYRef.current = window.scrollY;
     setSelectedClass(cls);
     setActiveCourseLoading(true);
 
@@ -511,65 +528,61 @@ const Courses = () => {
     setEnrollModalCourseId(courseId);
   };
 
-  if (activeCourseLoading) {
-    return (
+  /* The course view and the catalog are both rendered; whichever is not in
+     use is hidden, not unmounted. Unmounting the catalog threw away its own
+     filters (class, stream, sort, open sections) and made the page one
+     screen tall, so Back from a course always landed at the top. */
+  const showDetail = Boolean(activeCourse) && !activeCourseLoading;
+
+  return (
+    <>
+    {activeCourseLoading && (
       <section className="courses-page">
         <div className="courses-container">
           <p className="courses-search-empty">Loading course…</p>
         </div>
       </section>
-    );
-  }
-
-  if (activeCourse) {
-    return (
-      <>
-        <SubjectList
-          key={activeCourseId}
-          course={activeCourse}
-          courseId={activeCourseId}
-          enrollmentStatus={enrollmentStatusByCourseId[activeCourseId]}
-          boardGroup={currentBoardGroupLabel}
-          board={currentBoard?.name}
-          onSwitchCourse={switchToCourse}
-          onPrefetchCourse={fetchCourseDetail}
-          switchingToId={switchingToId}
-          selectedClass={
-            selectedClass?.subtitle
-              ? `${selectedClass.title} (${selectedClass.subtitle})`
-              : selectedClass?.title
+    )}
+    {showDetail && (
+      <SubjectList
+        key={activeCourseId}
+        course={activeCourse}
+        courseId={activeCourseId}
+        enrollmentStatus={enrollmentStatusByCourseId[activeCourseId]}
+        boardGroup={currentBoardGroupLabel}
+        board={currentBoard?.name}
+        onSwitchCourse={switchToCourse}
+        onPrefetchCourse={fetchCourseDetail}
+        switchingToId={switchingToId}
+        selectedClass={
+          selectedClass?.subtitle
+            ? `${selectedClass.title} (${selectedClass.subtitle})`
+            : selectedClass?.title
+        }
+        onBack={() => {
+          // Clearing state alone isn't enough: on a direct /courses/:slug
+          // visit (or a courses/:slug entry reached via pushState from the
+          // catalog), the URL is still the slug route, so the slug-fetch
+          // effect above just refetches the same course and reopens this
+          // same view. Navigate off the slug route so it can't re-fire.
+          setActiveCourse(null);
+          setActiveCourseId(null);
+          navigate('/courses', { replace: true });
+        }}
+        onEnroll={() => {
+          if (!isAuthenticated) {
+            openAuth({ mode: 'signup', reason: 'enroll', subject: activeCourse?.title || '' });
+            return;
           }
-          onBack={() => {
-            // Clearing state alone isn't enough: on a direct /courses/:slug
-            // visit (or a courses/:slug entry reached via pushState from the
-            // catalog), the URL is still the slug route, so the slug-fetch
-            // effect above just refetches the same course and reopens this
-            // same view. Navigate off the slug route so it can't re-fire.
-            setActiveCourse(null);
-            setActiveCourseId(null);
-            navigate('/courses', { replace: true });
-          }}
-          onEnroll={() => {
-            if (!isAuthenticated) {
-              openAuth({ mode: 'signup', reason: 'enroll', subject: activeCourse?.title || '' });
-              return;
-            }
-            setEnrollModalCourseId(activeCourseId);
-          }}
-        />
-        {enrollModalCourseId && (
-          <EnrollModal
-            courseId={enrollModalCourseId}
-            onClose={() => setEnrollModalCourseId(null)}
-            onEnrolled={handleEnrolled}
-          />
-        )}
-      </>
-    );
-  }
-
-  return (
-    <section className="courses-page">
+          setEnrollModalCourseId(activeCourseId);
+        }}
+      />
+    )}
+    <section
+      className="courses-page"
+      style={activeCourse || activeCourseLoading ? { display: 'none' } : undefined}
+      aria-hidden={activeCourse || activeCourseLoading ? true : undefined}
+    >
       <CoursesHero
         onBrowse={() => catalogRef.current?.scrollIntoView({ behavior: 'smooth' })}
         categories={heroCategories}
@@ -603,14 +616,15 @@ const Courses = () => {
       <CoursesPromo onBrowse={() => catalogRef.current?.scrollIntoView({ behavior: 'smooth' })} />
       <Faq />
       <CoursesFinalCta onBrowse={() => catalogRef.current?.scrollIntoView({ behavior: 'smooth' })} />
-      {enrollModalCourseId && (
-        <EnrollModal
-          courseId={enrollModalCourseId}
-          onClose={() => setEnrollModalCourseId(null)}
-          onEnrolled={handleEnrolled}
-        />
-      )}
     </section>
+    {enrollModalCourseId && (
+      <EnrollModal
+        courseId={enrollModalCourseId}
+        onClose={() => setEnrollModalCourseId(null)}
+        onEnrolled={handleEnrolled}
+      />
+    )}
+    </>
   );
 };
 
