@@ -27,7 +27,7 @@
  *     filter. The rail cascades state -> district off this.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigationType, useSearchParams } from "react-router-dom";
 import api from "../api/apiClient";
 import {
   fetchMarketingBlocks, fetchDirectoryStats, fetchDirectoryLocations,
@@ -210,6 +210,19 @@ function FaqItem({ item, open, onToggle }) {
    Page
    ========================================================================== */
 
+/* The list as it stood when the visitor left the page, so BACK from a profile
+   returns to the same teachers instead of page 1. App.jsx's ScrollToTop
+   already restores the scroll offset on a POP, but it can only reach an
+   offset the page is tall enough for — with 20 cards instead of the 200 the
+   visitor had scrolled through, it clamped near the top.
+
+   Module memory, not sessionStorage: it only has to survive an in-app
+   navigation, and a reload SHOULD start fresh. Keyed by the query the list
+   was fetched for, so a different search or filter never gets someone
+   else's rows. */
+let savedList = null;
+const listSig = (filters, search, sort) => JSON.stringify(toParams(filters, search.trim(), sort));
+
 export default function SkillBrowsePage() {
   const rootRef = useRef(null);
   const [urlParams, setUrlParams] = useSearchParams();
@@ -217,12 +230,25 @@ export default function SkillBrowsePage() {
   const [filters, setFilters]   = useState(() => ({ ...DEFAULT_FILTERS, ...fromUrl(urlParams) }));
   const [search, setSearch]     = useState(urlParams.get("q") || "");
   const [sort, setSort]         = useState(urlParams.get("sort") || "recommended");
-  const [page, setPage]         = useState(1);
-  const [teachers, setTeachers] = useState([]);
-  const [count, setCount]       = useState(0);
-  const [hasNext, setHasNext]   = useState(false);
+  const navType = useNavigationType();
+  /* Read once, on mount: restore only on BACK/FORWARD, and only when the
+     query is the same one the saved rows were fetched for. */
+  const [restored] = useState(() => {
+    if (navType !== "POP" || !savedList) return null;
+    const f = { ...DEFAULT_FILTERS, ...fromUrl(urlParams) };
+    const sig = listSig(f, urlParams.get("q") || "", urlParams.get("sort") || "recommended");
+    return savedList.sig === sig ? savedList : null;
+  });
+  /* The fetch effect runs on mount with the restored `page`; this makes it
+     skip that one run, which would otherwise re-download the last page. */
+  const skipFetch = useRef(Boolean(restored));
+
+  const [page, setPage]         = useState(restored?.page ?? 1);
+  const [teachers, setTeachers] = useState(restored?.teachers ?? []);
+  const [count, setCount]       = useState(restored?.count ?? 0);
+  const [hasNext, setHasNext]   = useState(restored?.hasNext ?? false);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [loading, setLoading]   = useState(!restored);
   const [paging, setPaging]     = useState(false);
   const [error, setError]       = useState(null);
   const [marketing, setMarketing] = useState({});
@@ -252,6 +278,7 @@ export default function SkillBrowsePage() {
 
   // Debounced so typing in the hero search does not fire a request per key.
   useEffect(() => {
+    if (skipFetch.current) { skipFetch.current = false; return undefined; }
     const t = setTimeout(() => {
       const first = page === 1;
       if (first) setLoading(true); else setPaging(true);
@@ -276,10 +303,20 @@ export default function SkillBrowsePage() {
     return () => clearTimeout(t);
   }, [filters, search, sort, page, retryTick]);
 
+  /* Keep the snapshot current. Written only once a fetch has settled, so a
+     half-loaded list is never what BACK comes home to. */
+  useEffect(() => {
+    if (loading || paging || error) return;
+    savedList = { sig: listSig(filters, search, sort), teachers, count, hasNext, page };
+  }, [teachers, count, hasNext, page, loading, paging, error, filters, search, sort]);
+
   // Keep the URL shareable — a filtered directory should survive a paste.
   useEffect(() => {
     const next = toParams(filters, search, sort);
     if (search.trim()) { next.q = search.trim(); delete next.search; }
+    /* Skip a no-op write. Every setSearchParams is a navigation, and one on
+       mount after BACK cancelled ScrollToTop's offset restore mid-way. */
+    if (new URLSearchParams(next).toString() === new URLSearchParams(window.location.search).toString()) return;
     setUrlParams(next, { replace: true });
   }, [filters, search, sort, setUrlParams]);
 
