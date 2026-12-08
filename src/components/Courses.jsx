@@ -63,6 +63,44 @@ function resolveGroupSlug(boards, group) {
   );
 }
 
+// Course details by id, shared by every path that opens the detail view. A
+// stream switch (Science/Commerce/Arts) reads from here, and SubjectList
+// prefetches the siblings as soon as it knows them — so the switch swaps in
+// place instead of blanking the page to "Loading course…". Failed fetches are
+// evicted so a retry can succeed.
+const detailCache = new Map();
+function fetchCourseDetail(courseId) {
+  if (!courseId) return Promise.resolve(null);
+  const key = String(courseId);
+  if (!detailCache.has(key)) {
+    detailCache.set(key, getPublicCourseDetail(courseId).then((d) => {
+      if (!d) detailCache.delete(key);
+      return d;
+    }));
+  }
+  return detailCache.get(key);
+}
+
+function toActiveCourse(detail) {
+  return {
+    title: detail.title,
+    desc: detail.description,
+    price: `₹${Math.round(detail.price / 100).toLocaleString('en-IN')}`,
+    thumbnail: detail.thumbnail,
+    promoVideoUrl: detail.promo_video_url,
+    highlights: detail.details?.highlights,
+    includes: detail.details?.includes,
+    boardId: detail.board?.id || null,
+    classLevel: detail.class_level ?? null,
+    streamName: detail.stream_name || null,
+    topics: (detail.subjects || []).map((s) => ({
+      title: s.name,
+      textbook: s.textbook,
+      chapters: (s.chapters || []).map((c) => c.title),
+    })),
+  };
+}
+
 const Courses = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -120,6 +158,9 @@ const Courses = () => {
   // into that class's expanded row — captured once on mount.
   const [pendingOpenCourseId] = useState(deepLink.openCourseId);
   const catalogRef = useRef(null);
+  // Stream-switch state (see switchToCourse below).
+  const [switchingToId, setSwitchingToId] = useState(null);
+  const skipScrollRef = useRef(false);
 
   // Real backend data: which boards currently have published courses (drives
   // "Coming Soon" locking) and the real course catalog for whichever board is
@@ -227,7 +268,14 @@ const Courses = () => {
   }, [activeCourse]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // A stream switch keeps its place — the tabs live in the hero, and
+    // jumping (or, with the global smooth scroll, gliding) to the top made the
+    // swap read as a whole new page load.
+    if (skipScrollRef.current) {
+      skipScrollRef.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeCourse]);
 
   // Applies a given `location.state` payload at most once. Without this,
@@ -327,7 +375,7 @@ const Courses = () => {
     setActiveCourseLoading(true);
 
     const courseId = cls.courseIds?.[selectedBoard];
-    const detail = await getPublicCourseDetail(courseId);
+    const detail = await fetchCourseDetail(courseId);
     setActiveCourseLoading(false);
 
     if (!detail) return; // unpublished/not found — stay on the catalog
@@ -364,36 +412,33 @@ const Courses = () => {
   // double-fetch behind this kind of in-place switch) — so switching course
   // has to go through the same imperative fetch+pushState path as
   // `handleSyllabus`, just keyed by course id instead of a catalog card.
+  //
+  // It used to blank the whole page to "Loading course…" for the fetch, jump
+  // to the top, and — worst — keep showing the OLD heading: the detail view
+  // titles itself from `selectedClass` (the catalog card that was clicked)
+  // before the course's own title, and nothing cleared it here, so arriving
+  // from the catalog and switching Commerce -> Science loaded Science's
+  // curriculum under "Class 11 (Commerce)". Now: the clicked tab shows a
+  // pending state, the detail comes from the prefetch cache, and the view
+  // swaps in place at the same scroll position.
   const switchToCourse = async (courseId) => {
-    if (!courseId || courseId === activeCourseId) return;
-    setActiveCourseLoading(true);
-    const detail = await getPublicCourseDetail(courseId);
-    setActiveCourseLoading(false);
-    if (!detail) return;
+    if (!courseId || courseId === activeCourseId || switchingToId) return;
+    setSwitchingToId(courseId);
+    const detail = await fetchCourseDetail(courseId);
+    setSwitchingToId(null);
+    if (!detail) {
+      showToast({ type: 'error', message: 'Could not open that stream right now. Please try again.' });
+      return;
+    }
 
+    skipScrollRef.current = true;
+    setSelectedClass(null);
     setActiveCourseId(courseId);
-    setActiveCourse({
-      title: detail.title,
-      desc: detail.description,
-      price: `₹${Math.round(detail.price / 100).toLocaleString('en-IN')}`,
-      thumbnail: detail.thumbnail,
-      promoVideoUrl: detail.promo_video_url,
-      highlights: detail.details?.highlights,
-      includes: detail.details?.includes,
-      boardId: detail.board?.id || null,
-      classLevel: detail.class_level ?? null,
-      streamName: detail.stream_name || null,
-      topics: (detail.subjects || []).map((s) => ({
-        title: s.name,
-        textbook: s.textbook,
-        chapters: (s.chapters || []).map((c) => c.title),
-      })),
-    });
+    setActiveCourse(toActiveCourse(detail));
 
     if (detail.slug) {
       window.history.pushState({ activeCourse: true }, '', `/courses/${detail.slug}`);
     }
-    window.scrollTo(0, 0);
   };
 
   // Once the board's real class list has loaded, auto-expand the specific
@@ -471,6 +516,8 @@ const Courses = () => {
           boardGroup={currentBoardGroupLabel}
           board={currentBoard?.name}
           onSwitchCourse={switchToCourse}
+          onPrefetchCourse={fetchCourseDetail}
+          switchingToId={switchingToId}
           selectedClass={
             selectedClass?.subtitle
               ? `${selectedClass.title} (${selectedClass.subtitle})`

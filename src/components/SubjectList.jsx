@@ -61,7 +61,15 @@ const groupTopics = (topics) => {
   }));
 };
 
-const SubjectList = ({ course, board, selectedClass, onBack, onEnroll, onSwitchCourse }) => {
+// Sibling-stream lookups by board + class. The detail view remounts on every
+// course switch (keyed on the course id), so without this the tabs dropped
+// back to their not-yet-known state and refetched the whole board catalogue
+// each time.
+const siblingCache = new Map();
+
+const SubjectList = ({
+  course, board, selectedClass, onBack, onEnroll, onSwitchCourse, onPrefetchCourse, switchingToId,
+}) => {
   const [selected, setSelected] = useState(0);
   const [activeSection, setActiveSection] = useState('overview');
   const [pastHero, setPastHero] = useState(false);
@@ -69,7 +77,8 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll, onSwitchC
     typeof window !== 'undefined' ? window.innerWidth < 1000 : false
   );
   const [playDemo, setPlayDemo] = useState(false);
-  const [streamSiblings, setStreamSiblings] = useState(null);
+  const siblingKey = `${course?.boardId}|${course?.classLevel}`;
+  const [streamSiblings, setStreamSiblings] = useState(() => siblingCache.get(siblingKey) || null);
   const heroRef = useRef(null);
   const demoVideo = resolveCourseVideo(course?.promoVideoUrl);
   const boardId = course?.boardId;
@@ -80,22 +89,37 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll, onSwitchC
   // class level, a different stream), never invented. A board/class with no
   // sibling in a given stream just doesn't light that tab up.
   useEffect(() => {
-    setStreamSiblings(null);
     if (!boardId || classLevel == null || !streamName) return undefined;
+    const key = `${boardId}|${classLevel}`;
     let cancelled = false;
-    getPublicCatalog({ board: boardId }).then((rows) => {
+    const apply = (byStream) => {
       if (cancelled) return;
+      setStreamSiblings(byStream);
+      // Warm the other streams' details so a click swaps instantly.
+      Object.entries(byStream).forEach(([name, sib]) => {
+        if (name !== streamName) onPrefetchCourse?.(sib.id);
+      });
+    };
+    if (siblingCache.has(key)) {
+      apply(siblingCache.get(key));
+      return () => { cancelled = true; };
+    }
+    setStreamSiblings(null);
+    getPublicCatalog({ board: boardId }).then((rows) => {
       const byStream = {};
-      rows.forEach((r) => {
+      (rows || []).forEach((r) => {
         if (r.class_level === classLevel && r.stream_name) {
           byStream[r.stream_name] = { id: r.id, slug: r.slug };
         }
       });
-      setStreamSiblings(byStream);
+      siblingCache.set(key, byStream);
+      apply(byStream);
     });
     return () => {
       cancelled = true;
     };
+    // onPrefetchCourse is a stable module-level function.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boardId, classLevel, streamName]);
 
   const onScroll = useCallback(() => {
@@ -201,14 +225,23 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll, onSwitchC
                 <div className="cd-streams__pill">
                   {STREAM_ORDER.map((key) => {
                     const label = STREAM_LABELS[key];
-                    if (key === streamName) return <em key={key}>{label}</em>;
                     const sib = streamSiblings?.[key];
+                    const pending = sib && switchingToId != null && String(sib.id) === String(switchingToId);
+                    if (key === streamName) {
+                      return <em key={key} className={switchingToId ? 'is-leaving' : undefined}>{label}</em>;
+                    }
                     if (sib) {
                       return (
                         <a
                           key={key}
                           href={`/courses/${sib.slug}`}
+                          className={pending ? 'is-pending' : undefined}
+                          aria-busy={pending || undefined}
+                          onMouseEnter={() => onPrefetchCourse?.(sib.id)}
+                          onFocus={() => onPrefetchCourse?.(sib.id)}
                           onClick={(e) => {
+                            // Let ctrl/cmd/middle-click open a real new tab.
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                             e.preventDefault();
                             onSwitchCourse?.(sib.id);
                           }}
@@ -216,6 +249,11 @@ const SubjectList = ({ course, board, selectedClass, onBack, onEnroll, onSwitchC
                           {label}
                         </a>
                       );
+                    }
+                    // Still finding out which streams exist: show the tab as
+                    // plain text, not as "not offered" — that would be a guess.
+                    if (streamSiblings === null) {
+                      return <span key={key} className="cd-streams__wait" aria-disabled="true">{label}</span>;
                     }
                     return (
                       <span key={key} className="cd-streams__soon" title={`${label} not offered for this board/class yet`}>

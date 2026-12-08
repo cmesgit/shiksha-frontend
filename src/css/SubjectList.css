@@ -83,6 +83,24 @@
 .cd-streams__pill a:hover { color: #fff; background: rgba(255,255,255,.1); }
 .cd-streams__pill em { font-weight: 700; color: #004a33; background: #fff; }
 .cd-streams__pill .cd-streams__soon { color: rgba(227,243,234,.45); cursor: default; }
+.cd-streams__pill a, .cd-streams__pill em, .cd-streams__pill span {
+  padding: 7px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; font-style: normal; text-decoration: none;
+  transition: background .25s ease, color .25s ease, opacity .25s ease;
+}
+.cd-streams__pill .cd-streams__wait { color: rgba(227,243,234,.7); cursor: progress; }
+/* Stream switch in flight: the clicked tab lights up at once and pulses
+   until the new course is in; the current one steps back. */
+.cd-streams__pill a.is-pending { color: #004a33; background: rgba(255,255,255,.82); animation: cdPending 1s ease-in-out infinite; }
+.cd-streams__pill em.is-leaving { background: rgba(255,255,255,.16); color: #e3f3ea; }
+@keyframes cdPending { 50% { background: rgba(255,255,255,.55); } }
+
+/* The view remounts per course; ease the new one in instead of a hard cut.
+   The hero's dark backdrop stays put, so only the content moves. */
+.cd-hero__inner, .cd-page > :not(.cd-hero) { animation: cdSwapIn .38s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes cdSwapIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cd-hero__inner, .cd-page > :not(.cd-hero), .cd-streams__pill a.is-pending { animation: none; }
+}
 
 /* ── Sticky section tabs ── */
 .cd-tabs { position: sticky; top: var(--cd-top); z-index: 40; background: #fff; border-bottom: 1px solid #dfeae3; }
