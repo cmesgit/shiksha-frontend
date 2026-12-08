@@ -59,6 +59,11 @@ function fetchAnnouncementsOnce() {
 }
 import "../css/theme.css";
 import "../css/SiteNav.css";
+
+/* Where "back" goes when the visitor landed directly on a page (no in-site
+   history). Keyed on the first path segment; anything not listed goes up one
+   segment. `/skill` is not a page, so its section goes home. */
+const BACK_PARENT = { experts: "/skill/browse", skill: "/" };
 import {
   IcSearch,
   IcMenu,
@@ -775,6 +780,24 @@ const Navbar = () => {
     setDrawerOpen(false);
   }, []);
 
+  /* Site-wide back button (left of the logo, on every page but home).
+     Goes back in history only when the previous entry is inside this site:
+     react-router keeps an `idx` in history.state, and idx 0 is the entry the
+     visitor landed on. Checking `location.key !== "default"` instead would be
+     fooled by any page that REPLACEs its URL (filters synced to ?query on
+     /skill/browse) and send a direct visitor off the site. With nothing to go
+     back to, it goes up a level. */
+  const goBack = useCallback(() => {
+    closeAll();
+    const idx = window.history.state?.idx;
+    if (typeof idx === "number" && idx > 0) { navigate(-1); return; }
+    const parts = location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+    const mapped = BACK_PARENT[parts[0]];
+    if (mapped && mapped !== location.pathname) { navigate(mapped); return; }
+    parts.pop();
+    navigate(parts.length ? `/${parts.join("/")}` : "/");
+  }, [closeAll, navigate, location.pathname]);
+
   const goSearch = () => {
     const q = query.trim();
     closeAll();
@@ -869,6 +892,11 @@ const Navbar = () => {
         className={`skn-header${scrolled ? " skn-scrolled" : ""}${openMenu ? " skn-mega-open" : ""}${announcementVisible ? " skn-has-announce" : ""}`}
       >
         <div className="skn-bar">
+          {location.pathname !== "/" && (
+            <button type="button" className="skn-back" onClick={goBack} aria-label="Go back" title="Back">
+              <ScribbleIcon name="arrow-left" size={18} />
+            </button>
+          )}
           {/* Brand */}
           <Link to="/" className="skn-brand" onClick={closeAll}>
             <span className="skn-logo">

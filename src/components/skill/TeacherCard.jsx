@@ -82,11 +82,17 @@ export default function TeacherCard({ expert: e, onPlayIntro }) {
   const slots    = e.open_slots_week || 0;
   const skills   = (e.skills || []).slice(0, 3);
   const langs    = (e.languages || []).slice(0, 2);
+  const bio      = String(e.bio || "").trim();
+  const allLangs = e.languages || [];
+  /* The hover "peek": what the card has no room for. Rendered only when it
+     would add something the card does not already show. */
+  const hasPeek  = Boolean(bio) || allLangs.length > 2 || (e.class_mode !== "online" && e.class_location);
 
   return (
     <article
-      className={`sk-tcard sk-rv${e.featured ? " sk-tcard--feat" : ""}`}
+      className={`sk-tcard sk-rv${e.featured ? " sk-tcard--feat" : ""}${hasPeek ? " sk-tcard--peek" : ""}`}
       style={{ "--sk-wash": pal.w }}
+      tabIndex={hasPeek ? -1 : undefined}
     >
       <div className="sk-tcard__id">
         <span className="sk-ava" style={{ "--sk-t": pal.t, "--sk-c": pal.c }}>
@@ -170,6 +176,24 @@ export default function TeacherCard({ expert: e, onPlayIntro }) {
           ))}
         </div>
       </div>
+
+      {/* Touch screens get the bio inline (two lines); pointer screens get
+          the full peek on hover/focus, floating over the cards below so the
+          grid never reflows. */}
+      {bio && <p className="sk-tbio">{bio}</p>}
+      {hasPeek && (
+        <div className="sk-peek" aria-hidden="true">
+          {bio && <p className="sk-peek__bio">{bio}</p>}
+          <ul>
+            {allLangs.length > 0 && <li>{IcGlobe}Speaks {allLangs.join(", ")}</li>}
+            {e.class_mode && (
+              <li>{IcMode}{e.class_mode !== "online" && e.class_location
+                ? `${MODE_TEXT[e.class_mode]} · ${e.class_location}` : MODE_TEXT[e.class_mode]}</li>
+            )}
+            {slots > 0 && <li><i className="sk-peek__dot" />{slots} open slot{slots === 1 ? "" : "s"} this week</li>}
+          </ul>
+        </div>
+      )}
 
       <div className="sk-rail">
         <p className={`sk-price${isFree ? " sk-price--free" : ""}`}>

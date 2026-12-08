@@ -361,3 +361,98 @@
   font-weight: 800;
   color: var(--sk-ink-2, #425f7f);
 }
+
+/* ==========================================================================
+   2026-12-08 redesign
+   ========================================================================== */
+.ep-layout { padding-top: 8px; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px 24px; }
+@media (max-width: 899px) { .ep-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Hero: a cover band with the photo sitting across its edge. */
+.ep-hero { padding: 0; border-radius: 22px; box-shadow: 0 18px 44px rgba(30,41,59,.07); }
+.ep-hero__cover { display: block; height: 112px;
+  background:
+    radial-gradient(520px 200px at 85% 0%, rgba(255,143,1,.35), transparent 70%),
+    radial-gradient(420px 180px at 10% 100%, rgba(30,41,59,.18), transparent 70%),
+    linear-gradient(120deg, #fff4e3 0%, #ffe3bd 55%, #f3e6d6 100%); }
+.ep-hero__card { grid-template-columns: 150px minmax(0, 1fr); gap: 22px; padding: 0 26px 24px; }
+.ep-hero__col1 { margin-top: -62px; }
+.ep-hero__photo { max-width: 150px; }
+.ep-hero__photo img, .ep-hero__initials { border-radius: 24px; box-shadow: 0 0 0 5px #fff, 0 16px 32px rgba(30,41,59,.18); }
+.ep-hero__introBtn { gap: 5px; padding: 6px 11px; background: rgba(30,41,59,.86); transition: background .2s, transform .2s; }
+.ep-hero__introBtn:hover { background: var(--sk-green); transform: translateY(-1px); }
+.ep-hero__col2 { padding-top: 16px; }
+.ep-hero__label { color: var(--sk-green-dark); letter-spacing: .1em; }
+.ep-hero__name { font-family: var(--sk-font, "Poppins", sans-serif); font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.03em; margin: 4px 0 4px; }
+.ep-hero__title { margin-bottom: 10px; font-size: 15px; }
+.ep-tags { margin-bottom: 0; }
+.ep-tag { background: var(--sk-mint); color: var(--sk-green-deep); font-weight: 700; text-transform: capitalize; }
+.ep-hero__introFrame { margin: 0 26px 24px; }
+
+.ep-facts { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ep-facts li { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--sk-body, #5e7469);
+  background: #f8fafc; border: 1px solid #e8edf3; border-radius: 999px; padding: 7px 13px; }
+.ep-facts li svg { color: var(--sk-green); flex: none; }
+.ep-facts li b { color: var(--sk-ink); font-weight: 700; }
+@media (max-width: 900px) {
+  .ep-hero__card { grid-template-columns: 1fr; gap: 6px; }
+  .ep-hero__photo { width: 120px; }
+  .ep-hero__col2 { padding-top: 4px; }
+}
+
+/* Booking panel: light, with the price leading. */
+.ep-panel { background: #fff; color: var(--sk-ink); border: 1px solid #e8edf3; border-radius: 22px; padding: 22px;
+  box-shadow: 0 24px 50px rgba(30,41,59,.10); }
+.ep-panel__top { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed #e2e8f0; }
+.ep-panel__price { font-family: var(--sk-font, "Poppins", sans-serif); font-size: 34px; font-weight: 800; letter-spacing: -.03em; color: var(--sk-ink); }
+.ep-panel__sub { color: var(--sk-body, #5e7469); font-size: 12.5px; margin: 0; }
+.ep-panel__chips { list-style: none; padding: 0; gap: 10px; margin: 0 0 18px; }
+.ep-panel__chips li { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--sk-ink-2); }
+.ep-panel__chips li svg { color: var(--sk-body, #94a3b8); flex: none; }
+.ep-panel__chips li.on { color: #047857; font-weight: 600; }
+.ep-panel__chips li.on svg { color: #10b981; }
+.ep-panel .ep-btn + .ep-btn { margin-top: 10px; }
+.ep-panel__hint { display: flex; align-items: flex-start; gap: 7px; margin: 14px 0 0; font-size: 12px; line-height: 1.5;
+  color: var(--sk-body, #64748b); text-align: left; }
+.ep-panel__hint svg { flex: none; margin-top: 2px; }
+
+/* Buttons: icon + label, lit hover, real press. */
+.ep-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px;
+  transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s, background .22s, border-color .22s, color .22s; }
+.ep-btn--primary { background: linear-gradient(180deg, color-mix(in srgb, var(--sk-green) 84%, #fff), var(--sk-green)); }
+.ep-btn--primary:hover { background: linear-gradient(180deg, var(--sk-green), var(--sk-green-dark)); transform: translateY(-2px);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--sk-green) 34%, transparent); }
+.ep-btn--ghost:hover { color: var(--sk-green-dark); transform: translateY(-2px); }
+.ep-btn:active { transform: translateY(0) scale(.97); transition-duration: .08s; }
+.ep-btn:focus-visible, .ep-tabBtn:focus-visible { outline: 3px solid var(--sk-green); outline-offset: 2px; }
+
+/* Tabs: a segmented pill bar instead of underlines. */
+.ep-tabs { gap: 4px; padding: 5px; background: #fff; border: 1px solid #e8edf3; border-radius: 999px; width: max-content; max-width: 100%; }
+.ep-tabBtn { border: 0; border-radius: 999px; padding: 9px 18px; margin: 0; font-weight: 600; color: var(--sk-body, #64748b);
+  transition: background .22s, color .22s; }
+.ep-tabBtn:hover { color: var(--sk-ink); background: #f8fafc; }
+.ep-tabBtn.on { background: var(--sk-green); color: #fff; border-bottom-color: transparent; box-shadow: 0 8px 18px color-mix(in srgb, var(--sk-green) 30%, transparent); }
+
+/* Body: no nested sidebar squeezing the text. Cards stack full width; the
+   availability + reviews pair sits side by side underneath. */
+.ep-body { animation: epIn .32s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes epIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ep-2col { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ep-sidebar { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.ep-section, .ep-sidebar__card { border-radius: 20px; border-color: #e8edf3; padding: 22px 24px;
+  box-shadow: 0 8px 24px rgba(30,41,59,.04); transition: box-shadow .25s, transform .25s; }
+.ep-section:hover, .ep-sidebar__card:hover { box-shadow: 0 16px 36px rgba(30,41,59,.08); }
+.ep-section h2 { font-family: var(--sk-font, "Poppins", sans-serif); font-size: 17px; }
+.ep-sidebar__card h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ep-sidebar__card h3 svg { color: var(--sk-green); }
+.ep-sidebar__gate p { font-size: 13.5px; color: var(--sk-body, #64748b); line-height: 1.6; margin: 0 0 12px; }
+.ep-sidebar__nocomment { font-style: normal !important; color: var(--sk-body, #94a3b8) !important; }
+.ep-education { display: flex; align-items: center; gap: 8px; }
+.ep-education svg { color: var(--sk-green); }
+.ep-book-card__icon { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;
+  background: #d1fae5; color: #047857; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-body { animation: none; }
+  .ep-btn, .ep-btn:active { transition: none; transform: none; }
+}
