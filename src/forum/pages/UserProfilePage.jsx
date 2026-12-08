@@ -69,8 +69,8 @@ export default function UserProfilePage() {
         replies.length === 0 ? <div className="fm2-empty-card">No answers yet.</div> :
         replies.map((r) => (
           <div key={r.id} className="fm2-card" style={{ padding: "14px 16px", cursor: "pointer" }} onClick={() => navigate(`/forum/thread/${r.thread_id}`)}>
-            <div style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82" }}>on “{r.thread_title}” · {timeAgo(r.created_at)}</div>
-            <div style={{ font: "400 13.5px/1.7 Poppins,sans-serif", color: "#2b3a2b", margin: "6px 0 0" }}>{r.content}</div>
+            <div style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)" }}>on “{r.thread_title}” · {timeAgo(r.created_at)}</div>
+            <div style={{ font: "400 13.5px/1.7 Poppins,sans-serif", color: "var(--sk-ink-2)", margin: "6px 0 0" }}>{r.content}</div>
           </div>
         ))
       ) : (

@@ -43,7 +43,7 @@ export default function FeedPage() {
       {/* Quick composer — the Ask / Post / Answer buttons live in the forum
           hero above (ForumLayout), so this stays a single quiet prompt. */}
       <div className="fm2-composer">
-        <div className="fm2-avatar-sm" style={{ width: 34, height: 34, background: me?.color || "#0B5B3E" }}>{me?.initials || "YO"}</div>
+        <div className="fm2-avatar-sm" style={{ width: 34, height: 34, background: me?.color || "var(--sk-green-dark)" }}>{me?.initials || "YO"}</div>
         <button onClick={() => openAsk()} className="fm2-composer-input">
           What would you like to discuss today?
         </button>
@@ -62,9 +62,9 @@ export default function FeedPage() {
       {/* Active filter banner */}
       {activeTopic && (
         <div style={{ display: "flex", alignItems: "center", gap: 9, background: "#fff8e8", border: "1px solid #ecd080", borderRadius: 10, padding: "9px 14px" }}>
-          <ScribbleIcon name="filter" size={13} color="#e07900" />
+          <ScribbleIcon name="filter" size={13} color="var(--sk-gold-deep)" />
           <span style={{ font: "600 12.5px Poppins,sans-serif", color: "#7a4c00" }}>Showing discussions tagged <strong>#{activeTopic}</strong></span>
-          <button onClick={clearTopic} style={{ marginLeft: "auto", background: "#e07900", color: "#fff", border: "none", borderRadius: 7, padding: "5px 12px", font: "700 11.5px Poppins,sans-serif", cursor: "pointer" }}>Clear</button>
+          <button onClick={clearTopic} style={{ marginLeft: "auto", background: "var(--sk-gold-deep)", color: "#fff", border: "none", borderRadius: 7, padding: "5px 12px", font: "700 11.5px Poppins,sans-serif", cursor: "pointer" }}>Clear</button>
         </div>
       )}
 
@@ -74,7 +74,7 @@ export default function FeedPage() {
       ) : items.length === 0 ? (
         <div className="fm2-card fm2-empty-state">
           <div className="fm2-empty-ic">
-            <ScribbleIcon name="message" size={24} color="#0B5B3E" />
+            <ScribbleIcon name="message" size={24} color="var(--sk-green-dark)" />
           </div>
           <div className="fm2-empty-t">
             {activeTopic ? `No discussions tagged #${activeTopic}` : "No discussions yet"}

@@ -44,22 +44,22 @@ export default function EditQuestionModal({ thread, onClose, onSaved }) {
   return (
     <div className="fm2-modal" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="fm2-modal-panel" role="dialog" aria-modal="true" aria-label={`Edit ${thread?.kind === "post" ? "post" : "question"}`} ref={panelRef} style={{ padding: "22px 24px", maxWidth: 520, boxSizing: "border-box" }}>
-        <h3 style={{ font: "800 17px Montserrat,sans-serif", color: "#18261a", margin: "0 0 16px" }}>
+        <h3 style={{ font: "800 17px Poppins, sans-serif", color: "var(--sk-ink)", margin: "0 0 16px" }}>
           Edit {thread?.kind === "post" ? "post" : "question"}
         </h3>
 
-        <label style={{ font: "700 12px Poppins,sans-serif", color: "#5a6e55", display: "block", marginBottom: 6 }}>Title</label>
+        <label style={{ font: "700 12px Poppins,sans-serif", color: "var(--sk-body)", display: "block", marginBottom: 6 }}>Title</label>
         <input className="fm2-input" value={title} onChange={(e) => setTitle(e.target.value)} style={{ marginBottom: 14 }} />
 
-        <label style={{ font: "700 12px Poppins,sans-serif", color: "#5a6e55", display: "block", marginBottom: 6 }}>Body</label>
+        <label style={{ font: "700 12px Poppins,sans-serif", color: "var(--sk-body)", display: "block", marginBottom: 6 }}>Body</label>
         <textarea className="fm2-input" value={body} onChange={(e) => setBody(e.target.value)} rows={6} style={{ resize: "vertical", marginBottom: 14 }} />
 
-        <label style={{ font: "700 12px Poppins,sans-serif", color: "#5a6e55", display: "block", marginBottom: 6 }}>
-          Tags <span style={{ fontWeight: 400, color: "#8a9e82" }}>(comma-separated)</span>
+        <label style={{ font: "700 12px Poppins,sans-serif", color: "var(--sk-body)", display: "block", marginBottom: 6 }}>
+          Tags <span style={{ fontWeight: 400, color: "var(--sk-faint)" }}>(comma-separated)</span>
         </label>
         <input className="fm2-input" value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder="e.g. physics, mechanics" style={{ marginBottom: error ? 10 : 18 }} />
 
-        {error ? <div style={{ font: "600 12.5px Poppins,sans-serif", color: "#b03020", marginBottom: 10 }}>{error}</div> : null}
+        {error ? <div style={{ font: "600 12.5px Poppins,sans-serif", color: "var(--sk-red)", marginBottom: 10 }}>{error}</div> : null}
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <button type="button" onClick={onClose} className="fm2-btn-ghost" disabled={busy}>Cancel</button>

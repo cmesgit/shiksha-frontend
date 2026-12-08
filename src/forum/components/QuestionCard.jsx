@@ -24,7 +24,7 @@ export default function QuestionCard({ q, onDeleted }) {
   return (
     <article className="fm2-thread" onClick={open}>
       <div className="fm2-stat-col">
-        <span className="fm2-stat-num" style={{ color: hasAnswer ? "#125027" : "#b8ccb0" }}>{answers}</span>
+        <span className="fm2-stat-num" style={{ color: hasAnswer ? "var(--sk-green-dark)" : "var(--sk-faint)" }}>{answers}</span>
         <span className="fm2-stat-lbl">ans</span>
       </div>
       <div className="fm2-thread-body">
@@ -43,21 +43,21 @@ export default function QuestionCard({ q, onDeleted }) {
           </div>
         ) : null}
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
-          <div onClick={openAsker} className="fm2-avatar-xs" style={{ background: asker.color || "#125027" }}>{asker.initials}</div>
+          <div onClick={openAsker} className="fm2-avatar-xs" style={{ background: asker.color || "var(--sk-green-dark)" }}>{asker.initials}</div>
           <span onClick={openAsker} className="fm2-asker-name">{asker.name}</span>
-          <span style={{ color: "#c8d8bc" }}>·</span>
-          <span style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82" }}>
+          <span style={{ color: "var(--sk-line-2)" }}>·</span>
+          <span style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)" }}>
             {q.kind === "post" ? "posted" : "asked"} {timeAgo(q.created_at)}
           </span>
           {q.space ? (
-            <span style={{ font: "400 11.5px Poppins,sans-serif", color: "#125027" }}>· in {q.space.name}</span>
+            <span style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-green-dark)" }}>· in {q.space.name}</span>
           ) : null}
           <button
             className={`fm2-save-btn${saved ? " on" : ""}`}
             onClick={(e) => { e.stopPropagation(); toggleSave(q.id); }}
             aria-label={saved ? "Unsave" : "Save"}
           >
-            <ScribbleIcon name="bookmark" size={14} color="#e07900" filled={saved} />
+            <ScribbleIcon name="bookmark" size={14} color="var(--sk-gold-deep)" filled={saved} />
           </button>
           {onDeleted && (
             <div style={{ position: "relative" }} onClick={(e) => e.stopPropagation()}>

@@ -40,7 +40,7 @@ export default function SpacesPage() {
             return (
               <div key={s.slug} className="fm2-tile">
                 <div className="fm2-tile-head">
-                  <div className="fm2-avatar-sm" style={{ width: 44, height: 44, background: s.color || "#125027", fontSize: 15 }}>{s.initials}</div>
+                  <div className="fm2-avatar-sm" style={{ width: 44, height: 44, background: s.color || "var(--sk-green-dark)", fontSize: 15 }}>{s.initials}</div>
                   <div className="fm2-tile-name" onClick={() => navigate(`/forum/space/${s.slug}`)}>{s.name}</div>
                 </div>
                 <div className="fm2-tile-desc">{s.description}</div>

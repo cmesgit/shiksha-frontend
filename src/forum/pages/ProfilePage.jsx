@@ -98,8 +98,8 @@ export default function ProfilePage() {
         replies.length === 0 ? <div className="fm2-empty-card">No answers yet.</div> :
         replies.map((r) => (
           <div key={r.id} className="fm2-card" style={{ padding: "14px 16px", cursor: "pointer" }} onClick={() => navigate(`/forum/thread/${r.thread_id}`)}>
-            <div style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82" }}>on “{r.thread_title}” · {timeAgo(r.created_at)}</div>
-            <div style={{ font: "400 13.5px/1.7 Poppins,sans-serif", color: "#2b3a2b", margin: "6px 0 0" }}>{r.content}</div>
+            <div style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)" }}>on “{r.thread_title}” · {timeAgo(r.created_at)}</div>
+            <div style={{ font: "400 13.5px/1.7 Poppins,sans-serif", color: "var(--sk-ink-2)", margin: "6px 0 0" }}>{r.content}</div>
           </div>
         ))
       ) : tab === "following" ? (
@@ -162,7 +162,7 @@ function FollowingTab({ following, navigate, onUnfollowSpace, onUnfollowCategory
 
   const row = (key, label, onClick, onUnfollow) => (
     <div key={key} className="fm2-card" style={{ padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-      <span onClick={onClick} style={{ font: "700 13px Poppins,sans-serif", color: "#125027", cursor: onClick ? "pointer" : "default" }}>{label}</span>
+      <span onClick={onClick} style={{ font: "700 13px Poppins,sans-serif", color: "var(--sk-green-dark)", cursor: onClick ? "pointer" : "default" }}>{label}</span>
       <FollowPill onUnfollow={onUnfollow} />
     </div>
   );
@@ -209,8 +209,8 @@ function FollowingTab({ following, navigate, onUnfollowSpace, onUnfollowCategory
             users.map((u) => (
               <div key={`u-${u.username}`} className="fm2-card" style={{ padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={() => navigate(`/forum/u/${u.username}`)}>
-                  <div className="fm2-avatar-sm" style={{ width: 32, height: 32, background: u.color || "#125027", fontSize: 13 }}>{u.initials}</div>
-                  <span style={{ font: "700 13px Poppins,sans-serif", color: "#125027" }}>{u.display_name || u.username}</span>
+                  <div className="fm2-avatar-sm" style={{ width: 32, height: 32, background: u.color || "var(--sk-green-dark)", fontSize: 13 }}>{u.initials}</div>
+                  <span style={{ font: "700 13px Poppins,sans-serif", color: "var(--sk-green-dark)" }}>{u.display_name || u.username}</span>
                 </div>
                 <FollowPill onUnfollow={() => onUnfollowUser(u.username)} />
               </div>

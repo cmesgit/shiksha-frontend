@@ -33,7 +33,7 @@ export default function CategoryPage() {
       <div className="fm2-card" style={{ padding: "18px 20px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div className="fm2-avatar-sm" style={{ width: 52, height: 52, background: c.color || "#125027", fontSize: 17 }}>{c.initials}</div>
+            <div className="fm2-avatar-sm" style={{ width: 52, height: 52, background: c.color || "var(--sk-green-dark)", fontSize: 17 }}>{c.initials}</div>
             <div>
               <h1 className="fm2-h1" style={{ fontSize: 20, margin: 0 }}>{c.name}</h1>
               <div className="fm2-tile-meta">{fmtNum(c.question_count)} questions · {fmtNum(c.follower_count)} followers</div>

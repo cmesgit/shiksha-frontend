@@ -38,7 +38,7 @@ export default function ThreadPage() {
   useEffect(() => { load(); }, [load]);
 
   if (loading) return <div className="fm2-empty-card">Loading…</div>;
-  if (!q) return <div className="fm2-card" style={{ padding: "40px 24px", textAlign: "center" }}><div style={{ font: "800 15px Montserrat,sans-serif", color: "#125027", marginBottom: 6 }}>Question not found</div><div style={{ font: "400 13px Poppins,sans-serif", color: "#8a9e82" }}>It may have been removed.</div></div>;
+  if (!q) return <div className="fm2-card" style={{ padding: "40px 24px", textAlign: "center" }}><div style={{ font: "800 15px Poppins, sans-serif", color: "var(--sk-green-dark)", marginBottom: 6 }}>Question not found</div><div style={{ font: "400 13px Poppins,sans-serif", color: "var(--sk-faint)" }}>It may have been removed.</div></div>;
 
   const asker = normAuthor(q.author, q.author_username);
   const isOwner = user?.username && user.username === q.author_username;
@@ -82,7 +82,7 @@ export default function ThreadPage() {
   const share = () => { try { navigator.clipboard?.writeText(window.location.href); } catch { /* */ } showToast("Link copied to clipboard"); };
 
   const sortTab = (id2, label) => (
-    <button key={id2} onClick={() => setSort(id2)} style={{ background: sort === id2 ? "#125027" : "none", color: sort === id2 ? "#fff" : "#5a6e55", border: "none", borderRadius: 50, padding: "6px 16px", font: "700 12px Poppins,sans-serif", cursor: "pointer" }}>{label}</button>
+    <button key={id2} onClick={() => setSort(id2)} style={{ background: sort === id2 ? "var(--sk-green-dark)" : "none", color: sort === id2 ? "#fff" : "var(--sk-body)", border: "none", borderRadius: 50, padding: "6px 16px", font: "700 12px Poppins,sans-serif", cursor: "pointer" }}>{label}</button>
   );
 
   return (
@@ -99,24 +99,24 @@ export default function ThreadPage() {
             {q.tags.map((t) => <button key={t} className="fm2-tag" onClick={() => navigate(`/forum?topic=${encodeURIComponent(t)}`)}>#{t}</button>)}
           </div>
         ) : null}
-        <h1 style={{ font: "800 22px/1.35 Montserrat,sans-serif", color: "#18261a", margin: "0 0 14px" }}>
+        <h1 style={{ font: "800 22px/1.35 Poppins, sans-serif", color: "var(--sk-ink)", margin: "0 0 14px" }}>
           {q.title}
           {q.is_solved && <span className="fm2-solved-tag" style={{ fontSize: 11 }}>✓ Solved</span>}
         </h1>
-        {q.body ? <p style={{ font: "400 14px/1.8 Poppins,sans-serif", color: "#4a5e3a", margin: "0 0 14px", whiteSpace: "pre-line" }}>{q.body}</p> : null}
+        {q.body ? <p style={{ font: "400 14px/1.8 Poppins,sans-serif", color: "var(--sk-body)", margin: "0 0 14px", whiteSpace: "pre-line" }}>{q.body}</p> : null}
 
         <PostAttachments attachments={q.attachments} />
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 0", borderTop: "1px solid #e4edd8", borderBottom: "1px solid #e4edd8", marginBottom: 14, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 0", borderTop: "1px solid var(--sk-line-2)", borderBottom: "1px solid var(--sk-line-2)", marginBottom: 14, flexWrap: "wrap" }}>
           <div onClick={() => navigate(`/forum/u/${asker.username}`)} className="fm2-avatar-sm" style={{ width: 34, height: 34, background: asker.color, cursor: "pointer" }}>{asker.initials}</div>
           <div>
-            <div onClick={() => navigate(`/forum/u/${asker.username}`)} style={{ font: "700 13px Poppins,sans-serif", color: "#125027", cursor: "pointer" }}>{asker.name}</div>
-            <div style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82" }}>{q.kind === "post" ? "posted" : "asked"} {timeAgo(q.created_at)}{q.space ? ` · in ${q.space.name}` : ""}</div>
+            <div onClick={() => navigate(`/forum/u/${asker.username}`)} style={{ font: "700 13px Poppins,sans-serif", color: "var(--sk-green-dark)", cursor: "pointer" }}>{asker.name}</div>
+            <div style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)" }}>{q.kind === "post" ? "posted" : "asked"} {timeAgo(q.created_at)}{q.space ? ` · in ${q.space.name}` : ""}</div>
           </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             <button onClick={() => toggleFollowQuestion(q.id)} className={following ? "fm2-btn-green" : "fm2-btn-outline"} style={{ padding: "7px 14px" }}>{following ? "✓ Following" : "Follow"}</button>
             {!isOwner && (
-            <button onClick={() => openReport("question", q.id)} style={{ display: "flex", alignItems: "center", gap: 7, background: "none", border: "1.5px solid #f0c8c0", borderRadius: 8, padding: "7px 14px", font: "700 13px Poppins,sans-serif", color: "#b03020", cursor: "pointer" }}>
+            <button onClick={() => openReport("question", q.id)} style={{ display: "flex", alignItems: "center", gap: 7, background: "none", border: "1.5px solid #f0c8c0", borderRadius: 8, padding: "7px 14px", font: "700 13px Poppins,sans-serif", color: "var(--sk-red)", cursor: "pointer" }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg>
               Report
             </button>
@@ -125,8 +125,8 @@ export default function ThreadPage() {
               <ScribbleIcon name="share" size={13} />
               Share
             </button>
-            {isOwner && <button onClick={() => setEditOpen(true)} className="fm2-btn-ghost" style={{ padding: "7px 12px", color: "#125027" }}>Edit</button>}
-            {isOwner && <button onClick={onDelete} className="fm2-btn-ghost" style={{ padding: "7px 12px", color: "#b03020" }}>Delete</button>}
+            {isOwner && <button onClick={() => setEditOpen(true)} className="fm2-btn-ghost" style={{ padding: "7px 12px", color: "var(--sk-green-dark)" }}>Edit</button>}
+            {isOwner && <button onClick={onDelete} className="fm2-btn-ghost" style={{ padding: "7px 12px", color: "var(--sk-red)" }}>Delete</button>}
           </div>
         </div>
 
@@ -135,8 +135,8 @@ export default function ThreadPage() {
           Write an Answer
         </button>
         {answerOpen && (
-          <div style={{ marginTop: 14, padding: 16, background: "#f4f8f0", borderRadius: 10, border: "1px solid #d8e6c8" }}>
-            <textarea value={answerDraft} onChange={(e) => setAnswerDraft(e.target.value)} placeholder="Share what you know. Be specific and helpful…" style={{ width: "100%", boxSizing: "border-box", minHeight: 110, border: "1.5px solid #d8e6c8", borderRadius: 8, padding: "12px 14px", resize: "vertical", font: "400 13.5px/1.65 Poppins,sans-serif", color: "#18261a", outline: "none", background: "#fff" }} />
+          <div style={{ marginTop: 14, padding: 16, background: "var(--sk-paper)", borderRadius: 10, border: "1px solid var(--sk-line-2)" }}>
+            <textarea value={answerDraft} onChange={(e) => setAnswerDraft(e.target.value)} placeholder="Share what you know. Be specific and helpful…" style={{ width: "100%", boxSizing: "border-box", minHeight: 110, border: "1.5px solid var(--sk-line-2)", borderRadius: 8, padding: "12px 14px", resize: "vertical", font: "400 13.5px/1.65 Poppins,sans-serif", color: "var(--sk-ink)", outline: "none", background: "#fff" }} />
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10 }}>
               <button onClick={() => setAnswerOpen(false)} className="fm2-btn-ghost">Cancel</button>
               <button onClick={submitAnswer} className="fm2-btn-green">Post Answer</button>
@@ -147,8 +147,8 @@ export default function ThreadPage() {
 
       {/* Answers header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2px" }}>
-        <span style={{ font: "800 14px Montserrat,sans-serif", color: "#125027" }}>{answers.length} {answers.length === 1 ? "Answer" : "Answers"}</span>
-        <div style={{ display: "flex", gap: 3, background: "#fff", border: "1px solid #d8e6c8", borderRadius: 50, padding: 3 }}>
+        <span style={{ font: "800 14px Poppins, sans-serif", color: "var(--sk-green-dark)" }}>{answers.length} {answers.length === 1 ? "Answer" : "Answers"}</span>
+        <div style={{ display: "flex", gap: 3, background: "#fff", border: "1px solid var(--sk-line-2)", borderRadius: 50, padding: 3 }}>
           {sortTab("top", "Top")}
           {sortTab("recent", "Recent")}
         </div>

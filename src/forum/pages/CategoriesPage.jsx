@@ -24,7 +24,7 @@ export default function CategoriesPage() {
             return (
               <div key={c.id} className="fm2-tile">
                 <div className="fm2-tile-head">
-                  <div className="fm2-avatar-sm" style={{ width: 44, height: 44, background: c.color || "#125027", fontSize: 15 }}>{c.initials}</div>
+                  <div className="fm2-avatar-sm" style={{ width: 44, height: 44, background: c.color || "var(--sk-green-dark)", fontSize: 15 }}>{c.initials}</div>
                   <div className="fm2-tile-name" onClick={() => navigate(`/forum/category/${c.id}`)}>{c.name}</div>
                 </div>
                 <div className="fm2-tile-desc">{c.desc}</div>

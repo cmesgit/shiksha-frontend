@@ -2,19 +2,31 @@
    homepage hero's tokens, the pale-wash hero header (.fh-*) and the blob +
    floating-card visual. Put .hl-scope (or .fm2-shell) on a page wrapper to
    get the tokens; the .fh-* classes come from HeroLook.jsx markup. */
+/* These derive from the sitewide --sk-* tokens in css/theme.css so these
+   pages read as the same site as the homepage, rather than as a near-miss of
+   it. The local names stay: they are used in hundreds of places here.
+
+   🔴 --display and --sans used to name 'Plus Jakarta Sans' and 'Inter'.
+   NEITHER IS LOADED — index.html fetches only Poppins and Montserrat — so on
+   a visitor's machine every heading and every line of body text here fell
+   back to system-ui, and the page only looked designed on a machine that
+   happened to have those fonts installed locally. Measured, not guessed:
+   canvas measureText for 'Inter, system-ui' was byte-identical to a
+   nonsense family, and Jakarta differed only because this laptop has it.
+   Both now point at Poppins, the font the homepage actually uses. */
 .hl-scope,.fm2-shell{
-  --brand:#0F9D6B;
+  --brand:var(--sk-green);
   --brand-2:#12B47A;
-  --brand-deep:#0B5B3E;
-  --wash:#EAF7F0;
+  --brand-deep:var(--sk-green-dark);
+  --wash:var(--sk-mint);
   --wash-2:#D8F0E4;
-  --gold:#FFB21D;
-  --ink:#0C2620;
-  --body:#5A7268;
+  --gold:var(--sk-gold);
+  --ink:var(--sk-ink);
+  --body:var(--sk-body);
   --faint:#8BA096;
-  --line:#E4EEE8;
-  --display:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --sans:'Inter', system-ui, -apple-system, sans-serif;
+  --line:var(--sk-line-2);
+  --display:var(--sk-font);
+  --sans:var(--sk-font);
   --r-card:18px;
   --sh-sm:0 1px 2px rgba(12,38,32,.04), 0 4px 14px -6px rgba(12,38,32,.08);
   --sh-card:0 10px 30px -8px rgba(12,38,32,.14);
