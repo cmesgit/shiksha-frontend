@@ -178,18 +178,49 @@ const css = `.sh-hero{
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
 
-.sh-update-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:44px}
+/* Photo-card + hover-reveal, adapted from "FlexBox Exercise #4 - Same
+   height cards" (codepen.io/veronicadev/pen/WJyOwG): that pen grows a
+   background photo to fill the card and fades supporting info in on
+   hover. There's no real per-item photo for a teacher/course/material/
+   quiz row (none of these feed types carries one), so the "photo" band
+   is the same cycling flat tint FeaturedCourses already uses instead of
+   a fabricated stock image, and it's the band's height (not an
+   image-over-text crossfade) that grows on hover. The reveal-on-hover
+   piece is the arrow nudging forward — not hidden by default the way
+   the pen's info is, since that would remove the only "this opens
+   something" cue for anyone on a touch device, which never hovers. */
+.sh-update-row{display:flex;flex-wrap:wrap;gap:20px;margin-top:44px}
 .sh-update-card{
-    flex:1 1 300px;min-width:0;display:flex;align-items:center;gap:14px;
-    padding:18px 20px;background:#fff;border:1px solid var(--sk-line-2);
-    border-radius:14px;color:var(--sk-ink);transition:transform .18s ease, box-shadow .18s ease;
+    flex:1 1 300px;min-width:0;display:flex;flex-direction:column;
+    background:#fff;border:1px solid var(--sk-line-2);border-radius:18px;
+    overflow:hidden;color:var(--sk-ink);
+    box-shadow:0 10px 24px -16px rgba(11,46,32,.16);
+    transition:transform .35s cubic-bezier(.175,.885,.32,1),box-shadow .35s ease;
   }
-a.sh-update-card:hover{transform:translateY(-2px);box-shadow:var(--sk-sh)}
-.sh-update-tag{flex:none;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600}
-.sh-update-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sh-update-title{font-family:var(--sk-font);font-size:15px;font-weight:600}
+a.sh-update-card:hover{transform:translateY(-5px);box-shadow:0 26px 40px -16px rgba(11,46,32,.26)}
+.sh-update-photo{
+    position:relative;height:104px;display:flex;align-items:center;justify-content:center;
+    transition:height .35s cubic-bezier(.175,.885,.32,1);
+  }
+a.sh-update-card:hover .sh-update-photo{height:130px}
+.sh-update-photo-ic svg{width:32px;height:32px}
+.sh-update-photo.sh-tag-g{background:var(--sk-mint)}
+.sh-update-photo.sh-tag-g .sh-update-photo-ic{color:var(--sk-green)}
+.sh-update-photo.sh-tag-b{background:var(--sk-tint-sky)}
+.sh-update-photo.sh-tag-b .sh-update-photo-ic{color:var(--sk-blue)}
+.sh-update-photo.sh-tag-o{background:var(--sk-tint-cream)}
+.sh-update-photo.sh-tag-o .sh-update-photo-ic{color:var(--sk-gold-deep)}
+.sh-update-photo.sh-tag-v{background:var(--sk-tint-lavender)}
+.sh-update-photo.sh-tag-v .sh-update-photo-ic{color:var(--sk-violet)}
+.sh-update-info{position:relative;flex:1;display:flex;flex-direction:column;gap:6px;padding:16px 42px 18px 18px}
+.sh-update-tag{align-self:flex-start;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.sh-update-title{font-family:var(--sk-font);font-size:15px;font-weight:600;line-height:1.35}
 .sh-update-desc{font-size:13px;color:var(--sk-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-update-arrow{flex:none;width:16px;height:16px;color:var(--sk-green)}
+.sh-update-arrow{
+    position:absolute;right:16px;bottom:17px;width:16px;height:16px;color:var(--sk-green);
+    transition:transform .3s cubic-bezier(.175,.885,.32,1);
+  }
+a.sh-update-card:hover .sh-update-arrow{transform:translateX(4px)}
 
 .sh-tag-g{background:var(--sk-mint);color:var(--sk-green)}
 .sh-tag-b{background:var(--sk-tint-sky);color:var(--sk-blue)}
@@ -229,7 +260,9 @@ a.sh-update-card:hover{transform:translateY(-2px);box-shadow:var(--sk-sh)}
   .sh-hero-visual{margin-top:clamp(6px,1.6vh,14px)}
   .sh-cta-row .sh-btn{flex:1 1 auto;min-width:210px}
   .sh-photo{height:240px}
-  .sh-update-card{padding:14px 16px}
+  .sh-update-photo,a.sh-update-card:hover .sh-update-photo{height:84px}
+  .sh-update-info{padding:14px 36px 16px 16px}
+  .sh-update-arrow{right:14px;bottom:15px}
 }
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}
@@ -385,12 +418,15 @@ export default function Hero() {
               {updateItems.map((item, i) => {
                 const content = (
                   <>
-                    <span className={`sh-update-tag sh-tag-${item.tagClass}`}>{item.tag}</span>
-                    <span className="sh-update-body">
+                    <div className={`sh-update-photo sh-tag-${item.tagClass}`}>
+                      <span className="sh-update-photo-ic" aria-hidden="true">{FEED_ICONS[item.icon]}</span>
+                    </div>
+                    <div className="sh-update-info">
+                      <span className={`sh-update-tag sh-tag-${item.tagClass}`}>{item.tag}</span>
                       <span className="sh-update-title">{item.title}</span>
                       <span className="sh-update-desc">{item.sub}</span>
-                    </span>
-                    <ScribbleIcon name="arrow-right" className="sh-update-arrow" />
+                      <ScribbleIcon name="arrow-right" className="sh-update-arrow" />
+                    </div>
                   </>
                 );
                 return item.href ? (
