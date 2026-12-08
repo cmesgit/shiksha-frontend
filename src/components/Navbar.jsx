@@ -563,12 +563,14 @@ const Navbar = () => {
   // topics, people…" input directly under this navbar (see
   // ForumLayout.jsx's PageHeader), so a global course-search box fully
   // expanded right above it would read as two competing search boxes.
-  // design_handoff_homepage_v5 §3.0: the full search field no longer fits
-  // beside the new Skill Dev / Teach on ShikshaCom links, so the collapsed
-  // icon-only treatment that used to be forum-only (the forum page has its
-  // own primary search directly below) is now the default everywhere.
-  // Ctrl/⌘+K still opens it (see the keydown effect below).
-  const [searchOpen, setSearchOpen] = useState(false);
+  // Everywhere else the full field is the normal, always-visible control —
+  // now that "Skill Dev" is gone from this cluster it fits beside "Teach on
+  // ShikshaCom" without needing to collapse to an icon first.
+  const isForumRoute = location.pathname.startsWith("/forum");
+  const [forumSearchOpen, setForumSearchOpen] = useState(false);
+  useEffect(() => {
+    if (!isForumRoute) setForumSearchOpen(false);
+  }, [isForumRoute]);
   const [announcements, setAnnouncements] = useState([]);
   /* design_handoff_live_ticker Phase 3. Gates only the ticker EXTRAS on the
      strip (the second line). It deliberately does NOT gate the strip itself:
@@ -682,10 +684,9 @@ const Navbar = () => {
   useEffect(() => {
     setOpenMenu(null);
     setDrawerOpen(false);
-    setSearchOpen(false);
   }, [location.pathname, location.hash]);
 
-  /* Esc closes · Ctrl/⌘+K opens (if collapsed) and focuses search */
+  /* Esc closes · Ctrl/⌘+K opens (if collapsed on forum) and focuses search */
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -694,16 +695,20 @@ const Navbar = () => {
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearchOpen(true);
-        // The input doesn't exist yet on the keystroke that opens it (the
-        // collapsed state renders a bare button, not a form) — focus once
-        // the expanded form has mounted instead.
-        requestAnimationFrame(() => searchRef.current?.focus());
+        if (isForumRoute && !forumSearchOpen) {
+          setForumSearchOpen(true);
+          // The input doesn't exist yet on the keystroke that opens it (the
+          // collapsed state renders a bare button, not a form) — focus once
+          // the expanded form has mounted instead.
+          requestAnimationFrame(() => searchRef.current?.focus());
+        } else {
+          searchRef.current?.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [isForumRoute, forumSearchOpen]);
 
   /* click outside the header closes the mega menu */
   useEffect(() => {
@@ -891,12 +896,12 @@ const Navbar = () => {
 
           {/* Right actions */}
           <div className="skn-actions">
-            {!searchOpen ? (
+            {isForumRoute && !forumSearchOpen ? (
               <button
                 type="button"
                 className="skn-search skn-search-collapsed"
                 aria-label="Search courses"
-                onClick={() => setSearchOpen(true)}
+                onClick={() => setForumSearchOpen(true)}
               >
                 <IcSearch />
               </button>
@@ -908,7 +913,7 @@ const Navbar = () => {
               // because the form already does it — keeping both fired
               // goSearch twice.
               <form
-                className="skn-search skn-search-expanded"
+                className={`skn-search${isForumRoute ? " skn-search-expanded" : ""}`}
                 role="search"
                 onSubmit={(e) => { e.preventDefault(); goSearch(); }}
               >
@@ -921,31 +926,24 @@ const Navbar = () => {
                   placeholder="Search courses…"
                   aria-label="Search courses"
                   value={query}
-                  autoFocus
+                  autoFocus={isForumRoute}
                   onChange={(e) => setQuery(e.target.value)}
                   onBlur={() => {
-                    if (!query.trim()) setSearchOpen(false);
+                    if (isForumRoute && !query.trim()) setForumSearchOpen(false);
                   }}
                 />
+                {!isForumRoute && <kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>}
               </form>
             )}
 
-            {/* design_handoff_homepage_v5 §3.0: visible in both signed-in and
-                signed-out state — only Log in/Sign up (below) get replaced by
-                Dashboard/ProfileSwitcher. §6.2: Teach on ShikshaCom points at
-                the Faculty landing page (FacultyIntro.jsx links onward to
-                Skill Dev teaching) until a combined chooser page exists.
-
-                Hidden while the search field is open: expanded search plus
-                both links plus Log in/Sign up don't all fit even at 1280px
-                (measured ~190px short) — these two recede rather than
-                squeezing Log in/Sign up toward the edge of the viewport. They
-                reappear the moment search collapses again. */}
-            {!searchOpen && (
-              <Link to="/become-faculty" className="skn-toplink" onClick={closeAll}>
-                Teach on ShikshaCom
-              </Link>
-            )}
+            {/* Visible in both signed-in and signed-out state — only Log
+                in/Sign up (below) get replaced by Dashboard/ProfileSwitcher.
+                Teach on ShikshaCom points at the Faculty landing page
+                (FacultyIntro.jsx links onward to Skill Dev teaching) until a
+                combined chooser page exists. */}
+            <Link to="/become-faculty" className="skn-toplink" onClick={closeAll}>
+              Teach on ShikshaCom
+            </Link>
 
             {!loading &&
               (isAuthenticated && user ? (
