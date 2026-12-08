@@ -45,6 +45,7 @@ import CounsellingShell from "./CounsellingShell";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
 import { getGuideIndex, getGuide, toGuideCard } from "../api/guidesApi";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import CareerExplorer from "./CareerExplorer";
 import { firstSentence } from "./careerBlurb";
 import { CAREER_DETAIL } from "./data/careerDetail";
@@ -253,6 +254,7 @@ export default function StudyInIndiaPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
   const [guides, setGuides] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -282,7 +284,7 @@ export default function StudyInIndiaPage() {
   const startReport = () => {
     const to = "/counselling/profile?location=india";
     if (isAuthenticated) navigate(to);
-    else navigate("/login", { state: { from: to } });
+    else openAuth({ reason: "counselling", next: to });
   };
 
   return (

@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useExplore } from "../ExploreStore";
 import { useAuth } from "../../contexts/AuthContext";
+import { useAuthModal } from "../../contexts/AuthModalContext";
 import { toggleLike as toggleLikeApi } from "../exploreApi";
 import { CategoryIcon } from "./categoryIcons";
 import ScribbleIcon from "../../components/icons/ScribbleIcon";
@@ -89,6 +90,7 @@ export function LikeButton({ doc, className = "" }) {
   // own. Without it a logged-out heart click 401s and apiClient's interceptor
   // hard-navigates the tab to /login with no `next`, losing the document.
   const { isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
   const nav = useNavigate();
   const [liked, setLiked] = useState(!!doc.is_liked);
   const [count, setCount] = useState(doc.likes_count ?? 0);
@@ -104,8 +106,7 @@ export function LikeButton({ doc, className = "" }) {
     e.stopPropagation();
     if (busy) return;
     if (!isAuthenticated) {
-      const back = window.location.pathname + window.location.search;
-      nav(`/login?next=${encodeURIComponent(back)}`);
+      openAuth({ mode: "login", reason: "community" });
       return;
     }
     setBusy(true);

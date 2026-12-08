@@ -26,6 +26,7 @@
 import { useState, useEffect, useRef, useMemo, Fragment } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { useToast } from "../contexts/ToastContext";
 import api from "../api/apiClient";
 import { APP_URL } from "../config/urls";
@@ -41,29 +42,6 @@ const rupees = (p) => p === 0 ? "Free" : `₹${Math.round(p / 100)}`;
 const initials = (n) => (n || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 const MODE_TEXT = { online: "Online only", home: "At the teacher's place", travel: "Travels to the learner" };
 
-/* ── Auth-gate modal ─────────────────────────────────────────────────── */
-function AuthGateModal({ action, expertName, onClose }) {
-  const navigate = useNavigate();
-  const location = typeof window !== "undefined" ? window.location.pathname + window.location.search : "";
-  return (
-    <div className="ep-gate-overlay" onClick={onClose}>
-      <div className="ep-gate-card" onClick={e => e.stopPropagation()}>
-        <button className="ep-gate-close" onClick={onClose}>✕</button>
-        <div className="ep-gate-icon">🔒</div>
-        <h3>Sign in to {action === "message" ? "message" : "book a session with"} {expertName}</h3>
-        <p>Create a free account or log in — it takes less than a minute.</p>
-        <button className="ep-btn ep-btn--primary ep-btn--wide"
-          onClick={() => navigate(`/signup?next=${encodeURIComponent(location)}&action=${action}`)}>
-          Create free account
-        </button>
-        <button className="ep-btn ep-btn--ghost ep-btn--wide" style={{ marginTop: 8 }}
-          onClick={() => navigate(`/login?next=${encodeURIComponent(location)}&action=${action}`)}>
-          I already have an account
-        </button>
-      </div>
-    </div>
-  );
-}
 
 /* ── Inline message composer ─────────────────────────────────────────── */
 function MessageComposer({ teacherProfileId, expertName, onSent }) {
@@ -185,6 +163,7 @@ export default function ExpertProfilePage() {
   const navigate = useNavigate();
   const [sp]     = useSearchParams();
   const { isAuthenticated, activeProfile } = useAuth();
+  const { openAuth } = useAuthModal();
   const { showToast } = useToast();
 
   const [expert, setExpert]   = useState(null);
@@ -230,7 +209,6 @@ export default function ExpertProfilePage() {
     return () => ro.disconnect();
   }, [expert]);
   const [activeTab, setTab]   = useState("about");
-  const [gate, setGate]       = useState(null);     // "message" | "book" | null
   const [msgSent, setMsgSent] = useState(false);
   const [showComposer, setShowComposer] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
@@ -272,12 +250,12 @@ export default function ExpertProfilePage() {
   }, [id, isAuthenticated]);
 
   const handleMessageClick = () => {
-    if (!isAuthenticated) { setGate("message"); return; }
+    if (!isAuthenticated) { openAuth({ reason: "message", subject: expert?.name, next: `/experts/${id}?action=message` }); return; }
     setShowComposer(true);
   };
 
   const handleBookClick = (listingId) => {
-    if (!isAuthenticated) { setGate("book"); return; }
+    if (!isAuthenticated) { openAuth({ reason: "book", subject: expert?.name, next: `/experts/${id}?action=book` }); return; }
     if (listingId) setPreselectedListing(listingId);
     setTab("book");
   };
@@ -303,7 +281,7 @@ export default function ExpertProfilePage() {
   };
 
   const handleEnrollCourse = async (course) => {
-    if (!isAuthenticated) { navigate(`/login?next=/experts/${id}&action=enroll`); return; }
+    if (!isAuthenticated) { openAuth({ reason: "enroll", subject: course?.title, next: `/experts/${id}` }); return; }
     try {
       await api.post(`/skill/courses/${course.id}/enroll/`, {});
       window.location.href = APP_URL + "/";
@@ -586,7 +564,7 @@ export default function ExpertProfilePage() {
                 <h2>Sign in to book a session</h2>
                 <p style={{ color: "var(--sk-body, #5e7469)" }}>Create a free account — it only takes a minute.</p>
                 <button className="ep-btn ep-btn--primary ep-btn--wide"
-                  onClick={() => navigate(`/signup?next=/experts/${id}&action=book`)}>
+                  onClick={() => openAuth({ reason: "book", subject: expert?.name, next: `/experts/${id}?action=book` })}>
                   Create free account
                 </button>
               </div>
@@ -594,7 +572,6 @@ export default function ExpertProfilePage() {
       </div>
       </div>
 
-      {gate && <AuthGateModal action={gate} expertName={expert.name} onClose={() => setGate(null)} />}
     </div>
 
       <Footer />

@@ -35,6 +35,7 @@ import {
 } from "./exploreApi";
 import { useExplore } from "./ExploreStore";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { DocCard, Icon, Loading, VerificationBadge, fileGlyph, humanSize, tint } from "./components/ui";
 import { CategoryIcon } from "./components/categoryIcons";
 import { PiFlag, PiFolderSimplePlus } from "react-icons/pi";
@@ -57,6 +58,7 @@ export default function DocumentPage() {
   // lib), so depending on it would refetch the document on every like.
   const { syncServerState } = store;
   const { isAuthenticated, user } = useAuth();
+  const { openAuth } = useAuthModal();
   const [data, setData] = useState(null);
   const [toast, setToast] = useState("");
   const [report, setReport] = useState(null); // {reason, detail} | null
@@ -162,8 +164,7 @@ export default function DocumentPage() {
   const onLike = async () => {
     if (likeBusy) return;
     if (!isAuthenticated) {
-      const back = window.location.pathname + window.location.search;
-      nav(`/login?next=${encodeURIComponent(back)}`);
+      openAuth({ mode: "login", reason: "community" });
       return;
     }
     if (isOwnDoc) { flash("You can't like your own upload"); return; }
@@ -518,8 +519,8 @@ export default function DocumentPage() {
           onClose={() => setCollecting(false)}
           onDone={(name) => { setCollecting(false); flash(`Added to "${name}"`); }}
           onNeedsAuth={() => {
-            const back = window.location.pathname + window.location.search;
-            nav(`/login?next=${encodeURIComponent(back)}`);
+            setCollecting(false);
+            openAuth({ mode: "login", reason: "community" });
           }}
         />
       )}

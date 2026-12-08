@@ -11,6 +11,7 @@ import CoursesTicker from './courses/CoursesTicker';
 import CoursesPromo, { CoursesFinalCta } from './courses/CoursesPromo';
 import Faq from './home/Faq';
 import { useAuth } from '../contexts/AuthContext';
+import { useAuthModal } from '../contexts/AuthModalContext';
 import { useProfileModal } from '../contexts/ProfileModalContext';
 import { useToast } from '../contexts/ToastContext';
 import { getPublicCourseDetail, getPublicCourseBySlug } from '../api/coursesApi';
@@ -69,6 +70,7 @@ const Courses = () => {
   const navigate = useNavigate();
   const { slug: slugParam } = useParams();
   const { isAuthenticated, user } = useAuth();
+  const { openAuth } = useAuthModal();
   const { openWithMessage } = useProfileModal();
   const { showToast } = useToast();
 
@@ -377,7 +379,11 @@ const Courses = () => {
       if (selectedBoard) back.set('board', selectedBoard);
       const wantedId = cls.courseIds?.[selectedBoard];
       if (wantedId) back.set('open', String(wantedId));
-      navigate(`/login?next=${encodeURIComponent(`/courses?${back}`)}`);
+      openAuth({
+        mode: 'signup', reason: 'enroll',
+        subject: [cls.title, cls.subtitle, cls.boardName].filter(Boolean).join(' · '),
+        next: `/courses?${back}`,
+      });
       return;
     }
 
@@ -437,7 +443,10 @@ const Courses = () => {
             navigate('/courses', { replace: true });
           }}
           onEnroll={() => {
-            if (!isAuthenticated) { navigate('/login'); return; }
+            if (!isAuthenticated) {
+              openAuth({ mode: 'signup', reason: 'enroll', subject: activeCourse?.title || '' });
+              return;
+            }
             setEnrollModalCourseId(activeCourseId);
           }}
         />

@@ -210,47 +210,49 @@ const css = `.sh-hero{
   }
 .sh-live-pill i{width:8px;height:8px;border-radius:50%;background:var(--sk-red)}
 
-/* Discover row — expanding flex cards. Flex-grow does the expanding: the
-   open card takes flex-grow 10000 so it claims nearly all free space, the
-   others keep a fixed slim strip. Same easing as the pen. */
-.sh-discover{display:flex;gap:12px;height:300px;margin-top:44px}
+/* Discover row — expanding flex cards. Flex-grow does the expanding, with
+   the pen's easing. Kept close to the plain cards this row had before
+   (~260x120): 150px tall, the open card ~1.6x a closed one (flex-grow 1.6
+   vs 1) rather than claiming the whole row, so every card stays a usable,
+   readable tile. */
+.sh-discover{display:flex;gap:14px;height:150px;margin-top:40px}
 .sh-discover-card{
     --ease:cubic-bezier(.05,.61,.41,.95);
-    position:relative;flex:1 1 0;min-width:84px;overflow:hidden;
-    border-radius:28px;cursor:pointer;text-decoration:none;color:#fff;font-family:var(--sk-font);
+    position:relative;flex:1 1 0;min-width:0;overflow:hidden;
+    border-radius:20px;cursor:pointer;text-decoration:none;color:#fff;font-family:var(--sk-font);
     background-color:var(--sk-green-deep);background-image:var(--art);
-    background-size:auto 120%;background-position:center;
+    background-size:cover;background-position:center;
     box-shadow:0 14px 30px -18px rgba(11,46,32,.45);
     transition:flex-grow .5s var(--ease),border-radius .5s var(--ease),background-size .5s var(--ease),box-shadow .35s ease,transform .35s ease;
   }
 .sh-discover-card:not(.is-open):hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px rgba(11,46,32,.55)}
-.sh-discover-card.is-open{flex-grow:10000;border-radius:32px;background-size:cover;cursor:pointer;
+.sh-discover-card.is-open{flex-grow:1.6;border-radius:20px;cursor:pointer;
     box-shadow:0 30px 50px -22px rgba(11,46,32,.55)}
 .sh-discover-card:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px}
 /* Bottom scrim so the label reads over any part of the artwork. */
-.sh-discover-shade{position:absolute;inset:auto 0 0 0;height:140px;
+.sh-discover-shade{position:absolute;inset:auto 0 0 0;height:96px;
     background:linear-gradient(to top,rgba(4,24,17,.78),rgba(4,24,17,0));
     transition:height .5s var(--ease)}
-.sh-discover-card:not(.is-open) .sh-discover-shade{height:110px}
-.sh-discover-label{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;height:56px;
+.sh-discover-card:not(.is-open) .sh-discover-shade{height:84px}
+.sh-discover-label{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;height:40px;
     transition:left .5s var(--ease),bottom .5s var(--ease)}
-.sh-discover-card.is-open .sh-discover-label{left:22px;bottom:22px}
-.sh-discover-ic{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+.sh-discover-card.is-open .sh-discover-label{left:14px;bottom:14px}
+.sh-discover-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
     background:#fff;color:var(--sk-green-deep);box-shadow:0 6px 16px rgba(0,0,0,.18)}
-.sh-discover-ic svg{width:24px;height:24px}
+.sh-discover-ic svg{width:19px;height:19px}
 .sh-ic-g{color:var(--sk-green)}.sh-ic-o{color:var(--sk-gold-deep)}.sh-ic-v{color:var(--sk-violet)}.sh-ic-b{color:var(--sk-blue)}
 .sh-discover-card:not(.is-open) .sh-discover-ic{margin-left:0}
 .sh-discover-text{min-width:0;display:flex;flex-direction:column;white-space:nowrap}
 .sh-discover-title,.sh-discover-desc{position:relative;opacity:0;left:20px;
     transition:opacity .5s var(--ease),left .5s var(--ease)}
-.sh-discover-title{font-size:20px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
-.sh-discover-desc{font-size:13.5px;color:rgba(255,255,255,.86);transition-delay:.05s}
-.sh-discover-card.is-open .sh-discover-title,
+.sh-discover-title{font-size:16px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.sh-discover-desc{font-size:12.5px;color:rgba(255,255,255,.86);transition-delay:.05s}
+.sh-discover-card .sh-discover-title{opacity:1;left:0}
 .sh-discover-card.is-open .sh-discover-desc{opacity:1;left:0;transition-delay:.15s}
 .sh-discover-card.is-open .sh-discover-desc{transition-delay:.2s}
 /* "Open" pill — the hint that a second click goes through. */
-.sh-discover-go{position:absolute;right:22px;bottom:32px;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;
-    border-radius:999px;background:#fff;color:var(--sk-green-deep);font-size:13.5px;font-weight:700;
+.sh-discover-go{position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;
+    border-radius:999px;background:#fff;color:var(--sk-green-deep);font-size:12px;font-weight:700;
     opacity:0;transform:translateX(12px);pointer-events:none;
     transition:opacity .35s ease,transform .45s var(--ease)}
 .sh-discover-go svg{width:15px;height:15px}
@@ -297,27 +299,28 @@ const css = `.sh-hero{
   .sh-photo{height:240px}
 }
 @media (max-width:980px){
-  .sh-discover{height:260px;gap:10px;margin-top:32px}
-  .sh-discover-card{min-width:64px;border-radius:22px}
-  .sh-discover-ic{width:46px;height:46px}
-  .sh-discover-ic svg{width:21px;height:21px}
-  .sh-discover-label{left:9px;bottom:9px}
-  .sh-discover-go{bottom:26px}
+  .sh-discover{height:140px;gap:10px;margin-top:32px}
+  .sh-discover-card{border-radius:18px}
+  .sh-discover-card:not(.is-open) .sh-discover-text{display:none}
+  .sh-discover-ic{width:40px;height:40px}
+  .sh-discover-ic svg{width:19px;height:19px}
+  .sh-discover-label{left:10px;bottom:10px}
 }
 /* Phones: the same accordion, turned vertical — slim bars that open into a
    tall card, since five side-by-side strips don't fit 375px. */
 @media (max-width:640px){
   .sh-discover{flex-direction:column;height:auto;gap:8px}
-  .sh-discover-card{flex:none;height:68px;min-width:0;border-radius:20px;background-size:cover;
+  .sh-discover-card{flex:none;height:58px;min-width:0;border-radius:16px;background-size:cover;
       transition:height .5s var(--ease),border-radius .5s var(--ease),box-shadow .35s ease}
-  .sh-discover-card.is-open{height:236px;border-radius:24px}
+  .sh-discover-card.is-open{height:150px;border-radius:18px}
   .sh-discover-card:not(.is-open) .sh-discover-shade{height:100%;background:rgba(4,24,17,.55)}
   .sh-discover-label{left:8px;bottom:6px}
   .sh-discover-card.is-open .sh-discover-label{left:14px;bottom:14px}
   /* Collapsed bars still need their name — there is room for it here. */
-  .sh-discover-card:not(.is-open) .sh-discover-title{opacity:1;left:0;font-size:16px}
+  .sh-discover-card:not(.is-open) .sh-discover-text{display:flex}
+  .sh-discover-card:not(.is-open) .sh-discover-title{font-size:15.5px}
   .sh-discover-title{font-size:18px}
-  .sh-discover-go{right:14px;bottom:auto;top:14px;height:34px;padding:0 13px;font-size:12.5px}
+  .sh-discover-go{right:12px;top:12px;height:32px;padding:0 12px;font-size:12px}
 }
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}

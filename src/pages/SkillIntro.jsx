@@ -46,6 +46,7 @@
  */
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { TEACHER_SKILL_URL } from "../config/urls";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
 
@@ -99,6 +100,7 @@ const FAQS = [
 export default function SkillIntro() {
   const navigate = useNavigate();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { openAuth } = useAuthModal();
   const isNewVisitor = !authLoading && !isAuthenticated;
 
   const goBack = () => {
@@ -113,9 +115,11 @@ export default function SkillIntro() {
      would bounce them to /login with no explanation of what they were signing
      in for — which is the exact dead end this page exists to remove. */
   const apply = () => {
-    navigate(isNewVisitor
-      ? "/register?intent=teach&track=skill"
-      : "/become-a-teacher?track=skill");
+    if (isNewVisitor) {
+      openAuth({ reason: "teach", intent: "teach", track: "skill" });
+      return;
+    }
+    navigate("/become-a-teacher?track=skill");
   };
 
   const STEPS = isNewVisitor ? STEPS_NEW : STEPS_SIGNED_IN;

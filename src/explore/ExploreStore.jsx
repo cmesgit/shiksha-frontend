@@ -11,6 +11,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { saveDocument, followAuthor, likeDocument } from "./exploreApi";
 
 // Namespaced per authenticated user (falls back to a shared anonymous key
@@ -34,6 +35,7 @@ const ExploreCtx = createContext(null);
 
 export function ExploreProvider({ children }) {
   const { user, isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
   const nav = useNavigate();
   const key = storageKey(user?.id);
   const [lib, setLib] = useState(() => load(key));
@@ -75,10 +77,9 @@ export function ExploreProvider({ children }) {
   // send them somewhere they can come back FROM.
   const requireAuth = useCallback(() => {
     if (isAuthenticated) return true;
-    const back = window.location.pathname + window.location.search;
-    nav(`/login?next=${encodeURIComponent(back)}`);
+    openAuth({ mode: "login", reason: "community" });
     return false;
-  }, [isAuthenticated, nav]);
+  }, [isAuthenticated, openAuth]);
 
   /* ⚠ The request fires OUTSIDE the updater. These three used to call
      saveDocument / followAuthor / likeDocument *inside* `setLib(s => …)`,
