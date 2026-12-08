@@ -103,8 +103,16 @@ const TINT_CLASSES = ["fc-tint-mint", "fc-tint-cream", "fc-tint-lavender", "fc-t
 // the featured_courses block's extra.max_cards — see the note where it's read.
 const DEFAULT_MAX_CARDS = 6;
 
+// Auto-scroll speed for the rail, in px per second. Slow enough to read a card
+// as it passes, fast enough to read as motion.
+const MARQUEE_PX_PER_SEC = 32;
+
 export default function FeaturedCourses() {
   const rootRef = useRef(null);
+  const gridRef = useRef(null);
+  // True once the rail is wider than its viewport and motion is allowed —
+  // only then is the card set rendered twice for the seamless loop.
+  const [looping, setLooping] = useState(false);
   const navigate = useNavigate();
   const { block } = useHomeContent("featured_courses");
   // Anonymous visitors short-circuit inside the hook and issue no requests, so
@@ -241,7 +249,103 @@ export default function FeaturedCourses() {
     );
     root.querySelectorAll(".rv").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [courses, activeTab]);
+    // `looping` too: the marquee's cloned cards mount later and need revealing.
+  }, [courses, activeTab, looping]);
+
+  // Continuous, looping marquee for the card rail. The set is rendered twice
+  // and scrollLeft wraps back by exactly one set's width, so the seam never
+  // shows. It drives scrollLeft (not a CSS transform) so touch, wheel and
+  // trackpad scrolling keep working; any manual scroll is adopted as the new
+  // position. Pauses on hover, keyboard focus, touch and hidden tabs, and
+  // never starts under prefers-reduced-motion.
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return undefined;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+    // Decide whether the single set overflows. Measured from the real cards
+    // so it holds at every breakpoint; re-checked on resize.
+    const measureFits = () => {
+      const cards = el.querySelectorAll(":scope > .fc-card");
+      if (!cards.length) return true;
+      const last = cards[cards.length - 1];
+      const setWidth = last.offsetLeft + last.offsetWidth - cards[0].offsetLeft;
+      return setWidth <= el.clientWidth;
+    };
+    const checkLoop = () => setLooping(!reduce?.matches && !measureFits());
+    const ro = new ResizeObserver(checkLoop);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [visible.length, activeTab, courses]);
+
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el || !looping) return undefined;
+    let raf = 0;
+    let last = 0;
+    let pos = el.scrollLeft;
+    let hovered = false;
+    let focused = false;
+    let touchUntil = 0;
+
+    const loopWidth = () => {
+      const first = el.querySelector(":scope > .fc-card");
+      const clone = el.querySelector(".fc-clones .fc-card");
+      return first && clone ? clone.offsetLeft - first.offsetLeft : 0;
+    };
+
+    const tick = (t) => {
+      const dt = last ? Math.min(t - last, 100) : 0;
+      last = t;
+      // A manual scroll moved us: adopt it rather than snapping back.
+      if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft;
+      const paused = hovered || focused || t < touchUntil || document.hidden;
+      if (!paused) pos += (MARQUEE_PX_PER_SEC * dt) / 1000;
+      const w = loopWidth();
+      if (w > 0) {
+        if (pos >= w) pos -= w;
+        else if (pos < 0) pos += w;
+      }
+      el.scrollLeft = pos;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    const onEnter = () => { hovered = true; };
+    const onLeave = () => { hovered = false; };
+    const onFocusIn = () => { focused = true; };
+    const onFocusOut = (e) => { if (!el.contains(e.relatedTarget)) focused = false; };
+    const onTouch = () => { touchUntil = performance.now() + 2500; };
+    el.addEventListener("mouseenter", onEnter);
+    el.addEventListener("mouseleave", onLeave);
+    el.addEventListener("focusin", onFocusIn);
+    el.addEventListener("focusout", onFocusOut);
+    el.addEventListener("touchstart", onTouch, { passive: true });
+    el.addEventListener("touchmove", onTouch, { passive: true });
+    el.addEventListener("touchend", onTouch, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("mouseenter", onEnter);
+      el.removeEventListener("mouseleave", onLeave);
+      el.removeEventListener("focusin", onFocusIn);
+      el.removeEventListener("focusout", onFocusOut);
+      el.removeEventListener("touchstart", onTouch);
+      el.removeEventListener("touchmove", onTouch);
+      el.removeEventListener("touchend", onTouch);
+    };
+  }, [looping, visible.length, activeTab]);
+
+  const renderCard = (c, i, clone) => (
+    <CourseCard
+      key={clone ? `clone-${c.title}` : c.title}
+      variant="home"
+      card={{ ...toHomeCard(c), tintClass: TINT_CLASSES[i % TINT_CLASSES.length] }}
+      onAction={goToCourse}
+      // Only course-linked cards can be enrolled in; a board or
+      // "Explore Programs" card has no course id to look up.
+      enrollmentStatus={c.courseId ? statusByCourseId[c.courseId] : undefined}
+    />
+  );
 
   return (
     <>
@@ -269,18 +373,19 @@ export default function FeaturedCourses() {
             ))}
           </div>
 
-          <div className="fc-grid" id="courseGrid">
-            {visible.map((c, i) => (
-              <CourseCard
-                key={c.title}
-                variant="home"
-                card={{ ...toHomeCard(c), tintClass: TINT_CLASSES[i % TINT_CLASSES.length] }}
-                onAction={goToCourse}
-                // Only course-linked cards can be enrolled in; a board or
-                // "Explore Programs" card has no course id to look up.
-                enrollmentStatus={c.courseId ? statusByCourseId[c.courseId] : undefined}
-              />
-            ))}
+          <div
+            className={`fc-grid${looping ? " is-marquee" : ""}`}
+            id="courseGrid"
+            ref={gridRef}
+          >
+            {visible.map((c, i) => renderCard(c, i, false))}
+            {/* The loop's second copy: hidden from assistive tech and the
+                tab order (inert), so it is decoration, not duplicate links. */}
+            {looping && (
+              <div className="fc-clones" inert aria-hidden="true">
+                {visible.map((c, i) => renderCard(c, i, true))}
+              </div>
+            )}
           </div>
 
           <div className="center rv">

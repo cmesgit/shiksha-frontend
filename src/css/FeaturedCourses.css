@@ -49,6 +49,19 @@
   mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%);
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%)}
 .fc-grid::-webkit-scrollbar{display:none}
+/* Auto-scrolling marquee (FeaturedCourses.jsx): the card set is rendered
+   twice and the rail scrolls continuously, wrapping seamlessly. Snap is off
+   while it moves — mandatory snap would yank every sub-pixel step back to a
+   card edge — and both edges fade, since cards now enter from the right and
+   leave on the left. */
+.fc-grid.is-marquee{scroll-snap-type:none;
+  mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%)}
+.fc-clones{display:contents}
+/* Reveal-on-scroll never fires for a card clipped sideways by the rail, so
+   in a moving rail every card is shown outright — otherwise the cloned set
+   would scroll past as blank space. */
+.fc-grid.is-marquee .fc-card.rv{opacity:1}
 /* Ported from "Parallax Depth Cards" (codepen.io/andymerskin/pen/XNMWvQ):
    JS (useTiltCard) only ever writes the --tilt-* custom properties on
    mousemove/mouseleave; the rotation itself, its lag and its return-to-flat
