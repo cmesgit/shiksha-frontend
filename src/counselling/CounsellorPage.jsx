@@ -397,7 +397,7 @@ function CounsellorProfile({ id }) {
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "6px" }}>
                   <span style={{ font: "500 12px 'Poppins',sans-serif", color: "#8a9e82" }}>
-                    <span className="sc-interp">{`Online · ${c.session_duration_minutes} min · No charge`}</span>
+                    <span className="sc-interp">{`Online · ${c.session_duration_minutes} min`}</span>
                   </span>
                 </div>
               </div>

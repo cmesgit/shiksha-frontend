@@ -41,8 +41,7 @@ export default function JoinCounsellorPage() {
       <h1 className="sc-h1">Become a ShikshaCom counsellor</h1>
       <p className="sc-lede" style={{ maxWidth: 640 }}>
         Guide students from Class 6 to UG through stream, exam, college and
-        career choices — one-to-one, on your own schedule. Sessions are free
-        for students.
+        career choices — one-to-one, on your own schedule.
       </p>
 
       <div className="sc-grid2" style={{ marginTop: 18 }}>
