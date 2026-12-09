@@ -157,6 +157,11 @@ function ParticipantTile({ trackRef, variant, isLocal, isHost, micOn, speaking, 
 
 export default function GroupSessionClassroomUI({
   role, session, chatConfig, onLeave,
+  // Host only: Leave opens GroupSessionLive's Leave / End dialog.
+  onLeaveRequest = null,
+  // The server's `session_ended` frame (host ended it, or time ran out on
+  // the server side) — GroupSessionLive swaps the room for its exit screen.
+  onRoomEnded = null,
   groupSessionRemainingMs = null,
   isHost = false, onEndSession = null,
   // Live-session-rules enrichment (design_handoff_live_sessions phase 4) —
@@ -225,6 +230,10 @@ export default function GroupSessionClassroomUI({
 
   const containerRef = useRef(null);
   const room = useRoomContext();
+  // Read through a ref so the chat socket effect (keyed on the session, not
+  // on this callback) never reconnects just because the parent re-rendered.
+  const onRoomEndedRef = useRef(onRoomEnded);
+  useEffect(() => { onRoomEndedRef.current = onRoomEnded; }, [onRoomEnded]);
   const { user, hasRole } = useAuth();
   const myUserId = user?.id ? String(user.id) : null;
   const hostId = session?.hostId ? String(session.hostId) : null;
@@ -441,6 +450,11 @@ export default function GroupSessionClassroomUI({
               setCapEndsAt(msg.cap_ends_at);
               setExtensionsUsed(msg.extensions_used);
               setExtensionsAllowed(msg.extensions_allowed);
+            } else if (msg.type === "session_ended") {
+              // Usually LiveKit's room close arrives first (ROOM_DELETED);
+              // this is the backstop for when close_room failed server-side
+              // and the call would otherwise carry on after the room ended.
+              onRoomEndedRef.current?.(msg.data?.reason || "ended");
             }
           } catch {
             /* malformed frame — ignore, next tick corrects state */
@@ -665,7 +679,7 @@ export default function GroupSessionClassroomUI({
           * one place it cannot be enforced. */}
         <AssistanceMenu />
         <GroupSessionControlBar
-          onLeave={onLeave} role={role} activePanel={activePanel}
+          onLeave={onLeave} onLeaveRequest={onLeaveRequest} role={role} activePanel={activePanel}
           onTogglePanel={togglePanel} session={session} isHost={isHost}
           onHostEndSession={onEndSession}
           admitMode={admitMode} onSetAdmitMode={setAdmitModeShared}
