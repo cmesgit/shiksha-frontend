@@ -39,11 +39,13 @@ import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
 import { ABROAD_100 } from "./data/abroad100";
 import { ABROAD_COUNTRIES } from "./data/abroadCountries";
-import { EXTRA_FLAGS, areasOf, fundingLabel, fundingOf, uniSlug } from "./data/abroadFacets";
+import { EXTRA_FLAGS, areasOf, countrySlug, fundingLabel, fundingOf, uniSlug } from "./data/abroadFacets";
 import { getGuide } from "../api/guidesApi";
 
 const DIRECTORY = "/admission/abroad/universities";
 const COUNTRIES = "/admission/abroad/countries";
+// The board's destOrder, verbatim.
+const DEST_ORDER = ["United States", "United Kingdom", "Canada", "Australia", "Germany", "Ireland"];
 const GUIDE_SLUG = "study-abroad";
 
 // The board labels these "USA" and "UK", not the dataset's full names, and
@@ -202,14 +204,18 @@ export default function AdmissionAbroadPage() {
     return m;
   }, []);
 
+  // The board's destCards: a FIXED six in the board's own order (its
+  // destOrder), not "the six best-covered". Each card's line is the board's
+  // cSub(): "N QS-ranked universities", or "Country guide" when it has none.
   const destinations = useMemo(() => {
     const tally = ABROAD_100.reduce((a, r) => { a[r.country] = (a[r.country] || 0) + 1; return a; }, {});
-    // The board shows the six best-covered destinations, each with a guide.
-    return [...ABROAD_COUNTRIES]
-      .map((c) => ({ ...c, n: tally[c.qsKey || c.name] || 0 }))
-      .filter((c) => c.n > 0)
-      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
-      .slice(0, 6);
+    return DEST_ORDER
+      .map((name) => ABROAD_COUNTRIES.find((c) => c.name === name))
+      .filter(Boolean)
+      .map((c) => {
+        const n = tally[c.qsKey || c.name] || 0;
+        return { ...c, sub: n ? `${n} QS-ranked ${n === 1 ? "university" : "universities"}` : "Country guide" };
+      });
   }, []);
 
   const facetHref = (key, value) => `${DIRECTORY}?${key}=${encodeURIComponent(value)}`;
@@ -398,26 +404,31 @@ export default function AdmissionAbroadPage() {
       </section>
 
       <section className="ab2-sec">
-        <div className="in-kicker">Destinations</div>
-        <h2 className="ab2-h2">Popular destinations</h2>
-        <p className="ab2-lede">Education system, costs, intakes, visas and work rights.</p>
+        <div className="ab2-sechead">
+          <div>
+            <div className="in-kicker">Destinations</div>
+            <h2 className="ab2-h2">Popular study destinations</h2>
+            <p className="ab2-lede">
+              Country guides covering the education system, costs, intakes, visas and work rules.
+            </p>
+          </div>
+          <Link className="ab2-allink" to={COUNTRIES}>All {ABROAD_COUNTRIES.length} country guides →</Link>
+        </div>
         <div className="ab2-dests">
           {destinations.map((c) => (
-            <article key={c.name} className="ab2-dest">
-              <div className="ab2-dest-head">
+            <Link key={c.name} className="ab2-dest" to={`${COUNTRIES}/${countrySlug(c)}`}>
+              <span className="ab2-dest-head">
                 {c.flag && <span className="ab2-dest-flag" aria-hidden="true">{c.flag}</span>}
-                <div>
-                  <h3>{c.name}</h3>
-                  <p>{c.n} QS-ranked universit{c.n === 1 ? "y" : "ies"}</p>
-                </div>
-              </div>
+                <span>
+                  <b className="ab2-dest-name">{c.name}</b>
+                  <span className="ab2-dest-sub">{c.sub}</span>
+                </span>
+              </span>
               {c.intakes && (
-                <p className="ab2-dest-intakes"><b>Intakes:</b> {c.intakes}</p>
+                <span className="ab2-dest-intakes"><b>Intakes:</b> {c.intakes}</span>
               )}
-              <Link className="ab2-dest-go" to={`${COUNTRIES}?region=${encodeURIComponent(c.region)}`}>
-                Read the guide →
-              </Link>
-            </article>
+              <span className="ab2-dest-go">Read the guide →</span>
+            </Link>
           ))}
         </div>
       </section>
