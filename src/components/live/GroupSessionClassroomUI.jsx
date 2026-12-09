@@ -38,6 +38,9 @@ import AssistanceProvider, { useAssistance } from "./assistance/AssistanceProvid
 import AssistanceMenu from "./assistance/AssistanceMenu";
 import ControlRequestDialog from "./assistance/ControlRequestDialog";
 import ControlStatusBar from "./assistance/ControlStatusBar";
+import ControlledScreen from "./assistance/ControlledScreen";
+/* OD-01 admit disclosure — canonical in shared/, needed by both classrooms. */
+import AdmitControlDisclosure from "./assistance/AdmitControlDisclosure";
 import "./assistance/assistance.css";
 import soundManager from "../../utils/soundManager";
 import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
@@ -149,39 +152,6 @@ function ParticipantTile({ trackRef, variant, isLocal, isHost, micOn, speaking, 
         <span className="gs-tile-name">{isLocal ? `${displayName} (You)` : displayName}</span>
       </div>
     </div>
-  );
-}
-
-/* 🔴 OD-01 makes this disclosure a hard requirement on RC-011, not a nicety.
- *
- * The decision resolved that in an **instant collaboration** anyone the host
- * admitted may ask to control the host's desktop — including an
- * `InstantCollaborationGuest`, whose entire identity is a display name they
- * typed. architecture-decisions.md: "Admitting a guest to a collab makes them
- * eligible to ask for the host's desktop. The admit UI must say so in plain
- * words — a host clicking 'Admit' to let someone watch, and thereby granting
- * them standing to request desktop control, is exactly the kind of silent
- * widening this pack exists to prevent."
- *
- * Two conditions, both load-bearing:
- *   - `instant` only. In a classroom OD-01 keeps control teacher-initiated,
- *     so admitting confers no such standing and claiming otherwise would be
- *     a lie in the opposite direction.
- *   - `available` only. While the feature is switched off every route answers
- *     404 and admitting confers nothing, so saying it would be false today.
- */
-function AdmitControlDisclosure({ instant }) {
-  const { available } = useAssistance();
-  if (!available || !instant) return null;
-  return (
-    <p
-      className="gs-ppl-empty"
-      style={{ textAlign: "left", lineHeight: 1.5, color: "#3d2f10", background: "#fff6e5", border: "1px solid #d9a441", borderRadius: 8, padding: "10px 12px" }}
-    >
-      Anyone you admit can also <strong>ask to control your screen</strong>.
-      They cannot start without you allowing it and confirming on your own
-      computer, and you can stop it at any time.
-    </p>
   );
 }
 
@@ -659,7 +629,12 @@ export default function GroupSessionClassroomUI({
         {screenShareTrack ? (
           <div className="gs-stage gs-stage--spotlight">
             <div className="gs-spotlight-main">
-              <VideoTrack trackRef={screenShareTrack} />
+              {/* RC-015. Renders the video unchanged unless this user is the
+                  controller of an ACTIVE grant AND the spotlight is the
+                  companion's own track — see ControlledScreen. */}
+              <ControlledScreen trackRef={screenShareTrack}>
+                <VideoTrack trackRef={screenShareTrack} />
+              </ControlledScreen>
               <span className="gs-spotlight-label">
                 {(screenShareTrack.participant?.name || "Presenter")} · Presenting
               </span>

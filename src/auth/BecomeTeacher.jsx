@@ -130,20 +130,20 @@ const ExpertDetails = lazy(() => import("./ExpertDetails"));
 const TRACK_COPY = {
   skill: {
     title: "Teach on Skill Dev",
-    lead: "Offer one-off sessions in what you know — languages, music, coding, exam coaching.",
+    lead: "Teach what you know — languages, music, coding, trades, exam coaching — to learners of any age.",
     points: [
-      "Goes live as soon as you start — no review, no waiting.",
-      "You set your own availability.",
+      "No review and no documents — the track is added straight away.",
+      "You set your own hours and prices, per session or course.",
       "Your listing stays hidden until your profile is complete.",
     ],
     cta: "Start teaching on Skill Dev",
   },
   academy: {
     title: "Apply as Academy faculty",
-    lead: "Teach a full course to a batch of students, with a timetable, assignments and grading.",
+    lead: "Teach CBSE and MBSE subjects to a Class 8–12 batch, with a timetable, assignments and grading.",
     points: [
-      "Reviewed by our team before you start — this one takes a few days.",
-      "You’ll need qualification documents and a signed agreement.",
+      "Reviewed by our team first — usually 1–3 working days.",
+      "You’ll need your qualifications and a signed faculty agreement.",
       "You can keep learning on your account while it’s reviewed.",
     ],
     cta: "Apply to teach",
@@ -294,7 +294,7 @@ export default function BecomeTeacher() {
         </h1>
         <p className="af-sub">
           {reviewing
-            ? "Our team will review your application. You’ll hear from us by email — and you can keep using your account for learning in the meantime."
+            ? "Our team will review your application, usually within 1–3 working days. The decision shows up in your teaching dashboard — and you can keep using your account for learning in the meantime."
             : gaps.length
               ? "Your Skill Dev teaching is active — but your listing stays hidden from learners until your profile is complete."
               : "Your Skill Dev teaching is active, and your profile is complete."}

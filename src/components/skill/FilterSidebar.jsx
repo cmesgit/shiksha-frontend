@@ -16,7 +16,7 @@ export const DEFAULT_FILTERS = {
 export const MODE_TEXT = {
   online: "Online only",
   home:   "At the teacher's place",
-  travel: "Travels to the learner",
+  travel: "Home tutoring",
 };
 
 const MODES = [

@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { useExplore } from "./ExploreStore";
 import { getOverview, verificationEnabled } from "./verificationApi";
 import { getFacets, uploadDocument } from "./exploreApi";
@@ -177,6 +178,7 @@ function TagPicker({ tree, tags, onAdd, onRemove }) {
 
 export default function UploadPage() {
   const nav = useNavigate();
+  const { openAuth } = useAuthModal();
   const { isAuthenticated } = useAuth();
   const store = useExplore();
   const fileRef = useRef(null);
@@ -193,15 +195,25 @@ export default function UploadPage() {
      feature is off, in which case the footnote is not shown anyway. */
   const [confirmationsNeeded, setConfirmationsNeeded] = useState(3);
   const [verifyOn, setVerifyOn] = useState(false);
+  /* ⚠ getOverview() is an IsAuthenticated endpoint and this effect runs
+     BEFORE the `if (!isAuthenticated)` return below — hooks always do. Signed
+     out it 401'd, apiClient's interceptor tried a refresh, that 401'd too, and
+     redirectToLogin() did `window.location.href = LOGIN_URL`. So on any box
+     where verification is ON (dev, prod), a signed-out visitor to
+     /explore/upload was thrown to /login and the "Sign in to upload" screen
+     below — and its Log in button — was unreachable. Ask only when signed in;
+     the threshold footnote is only rendered for signed-in uploaders anyway. */
   useEffect(() => {
     let live = true;
     verificationEnabled().then((on) => {
       if (!live) return;
       setVerifyOn(on);
-      if (on) getOverview().then((d) => live && setConfirmationsNeeded(d.confirmations_needed)).catch(() => {});
+      if (on && isAuthenticated) {
+        getOverview().then((d) => live && setConfirmationsNeeded(d.confirmations_needed)).catch(() => {});
+      }
     });
     return () => { live = false; };
-  }, []);
+  }, [isAuthenticated]);
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
@@ -218,7 +230,7 @@ export default function UploadPage() {
       <div className="exp"><div className="exp-wrap exp-empty" style={{ paddingTop: 90 }}>
         <h3>Sign in to upload</h3>
         <p>You need an account to share documents with the community.</p>
-        <button className="exp-btn exp-btn-primary" style={{ marginTop: 16 }} onClick={() => nav(`/login?next=${encodeURIComponent("/explore/upload")}`)}>Log in</button>
+        <button className="exp-btn exp-btn-primary" style={{ marginTop: 16 }} onClick={() => openAuth({ mode: "login", next: "/explore/upload" })}>Log in</button>
       </div></div>
     );
   }
@@ -346,7 +358,7 @@ export default function UploadPage() {
       <div className="exp-wrap exp-upload exp-in">
         <button className="exp-back" onClick={() => nav(-1)}><Icon.back /> Back</button>
         <p className="exp-eyebrow">Contribute</p>
-        <h1 style={{ font: "800 26px Montserrat, sans-serif", color: "var(--forest)", marginBottom: 6 }}>Upload to the library</h1>
+        <h1 style={{ font: "800 26px var(--sk-font)", color: "var(--forest)", marginBottom: 6 }}>Upload to the library</h1>
         <p className="exp-sub" style={{ marginBottom: 22 }}>Share notes, slides or question papers with other learners. Add one or more files as a set, then tag every topic they belong to. Research papers go through <button type="button" className="exp-inlinelink" onClick={() => nav("/explore/research")}>Research Hub</button> for review.</p>
 
         {/* One page with three numbered sections, not a wizard. The design

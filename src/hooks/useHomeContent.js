@@ -9,22 +9,26 @@
 // "replace-if-present" convention already used by FeaturedCourses/Faq.
 
 import { useEffect, useState } from "react";
-import { getHomeContent, getHomeFloaters, getHomeListItems } from "../api/contentApi";
+import { getHomeContent, getHomeFloaters, getHomeListItems, peekHomeContent } from "../api/contentApi";
 
 // Explicit display choices distinguish an empty custom collection from defaults.
 export function useHomeContent(section) {
-  const [block, setBlock] = useState(null);
+  // A cached block (see peekHomeContent) renders immediately and counts as
+  // loaded; the fetch below still runs and replaces it if the CMS changed.
+  const [block, setBlock] = useState(() => peekHomeContent(section) ?? null);
   const [items, setItems] = useState([]);
   const [floaters, setFloaters] = useState({});
   const [loading, setLoading] = useState(true);
-  const [blockLoading, setBlockLoading] = useState(true);
+  const [blockLoading, setBlockLoading] = useState(() => peekHomeContent(section) === undefined);
 
   useEffect(() => {
     let alive = true;
     let sequence = 0;
     let lastRefresh = 0;
+    const cached = peekHomeContent(section);
     setLoading(true);
-    setBlockLoading(true);
+    setBlock(cached ?? null);
+    setBlockLoading(cached === undefined);
     const load = (force = false) => {
       const current = ++sequence;
       const options = { force };

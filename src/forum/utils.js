@@ -1,6 +1,6 @@
 // Small presentational helpers shared across the forum module.
 
-const PALETTE = ["#0f8f7e", "#6b58d3", "#ff8f01", "#125027", "#c0446b", "#8a5a00", "#2f6db5", "#a23e9c"];
+const PALETTE = ["#0f9d6b", "#6b58d3", "#ff9900", "#0b5b3e", "#c0446b", "#8a5a00", "#2f6db5", "#a23e9c"];
 
 export function initialsOf(name) {
   const words = String(name || "").trim().split(/\s+/).filter(Boolean);

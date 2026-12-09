@@ -20,15 +20,15 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 .vf {
-  --forest: #125027;
-  --teal: #1b9c85;
-  --ink: #0e1c0f;
-  --muted: #5b6b60;
+  --forest: var(--sk-green-dark);
+  --teal: var(--sk-green);
+  --ink: var(--sk-ink);
+  --muted: var(--sk-body);
   --line: rgba(9, 62, 5, 0.12);
 
   /* State tints. Amber = waiting on people, red = something is wrong. */
   --vf-ok-bg: #e4f3e8;
-  --vf-ok-fg: #0b5b3e;
+  --vf-ok-fg: var(--sk-green-dark);
   --vf-wait-bg: #fff3d6;
   --vf-wait-fg: #8a5a00;
   --vf-bad-bg: #fdece7;
@@ -51,7 +51,7 @@
   margin: 0 0 6px;
 }
 .vf-title {
-  font: 800 clamp(26px, 4vw, 40px) Montserrat, sans-serif;
+  font: 800 clamp(26px, 4vw, 40px) var(--sk-font);
   color: var(--forest);
   letter-spacing: -0.8px;
   margin: 0 0 10px;
@@ -110,7 +110,7 @@
 .vf-row-main { flex: 1 1 260px; min-width: 0; }
 .vf-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .vf-row h3, .vf-spec h3 {
-  font: 700 17px Montserrat, sans-serif;
+  font: 700 17px var(--sk-font);
   color: var(--forest);
   margin: 0 0 2px;
   /* Titles are user-supplied and can be long; wrap rather than overflow the
@@ -122,7 +122,7 @@
 .vf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .vf-tag {
   font: 600 12px Poppins, sans-serif;
-  background: #eef7f1;
+  background: var(--sk-mint);
   color: var(--forest);
   padding: 4px 10px;
   border-radius: 50px;
@@ -187,7 +187,7 @@
   gap: 18px;
 }
 .vf-card { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; }
-.vf-card h2 { font: 800 21px Montserrat, sans-serif; color: var(--forest); margin: 0 0 4px; overflow-wrap: anywhere; }
+.vf-card h2 { font: 800 21px var(--sk-font); color: var(--forest); margin: 0 0 4px; overflow-wrap: anywhere; }
 .vf-form { background: #f7fcf9; }
 .vf-filehead { font: 700 13px Poppins, sans-serif; color: var(--ink); margin: 18px 0 8px; }
 
@@ -253,18 +253,18 @@
 .vf-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .vf-step { border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
 .vf-step > span { font: 700 13px Poppins, sans-serif; color: var(--teal); }
-.vf-step h3 { font: 700 17px Montserrat, sans-serif; color: var(--forest); margin: 6px 0 6px; }
+.vf-step h3 { font: 700 17px var(--sk-font); color: var(--forest); margin: 6px 0 6px; }
 .vf-step p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 .vf-step.vf-warn { background: #f7fcf9; }
 .vf-warnlabel { color: var(--vf-bad-fg) !important; font-weight: 700; }
-.vf-ruleshead { font: 800 22px Montserrat, sans-serif; color: var(--forest); margin: 28px 0 12px; }
+.vf-ruleshead { font: 800 22px var(--sk-font); color: var(--forest); margin: 28px 0 12px; }
 .vf-rules { margin: 0; padding-left: 20px; }
 .vf-rules li { font-size: 14px; color: var(--ink); line-height: 1.75; margin-bottom: 4px; }
 
 /* ── states ────────────────────────────────────────────────────────────────── */
 .vf-loading { color: var(--muted); font-size: 14px; padding: 40px 0; text-align: center; }
 .vf-blank { text-align: center; padding: 48px 20px; }
-.vf-blank h3 { font: 800 20px Montserrat, sans-serif; color: var(--forest); margin: 0 0 8px; }
+.vf-blank h3 { font: 800 20px var(--sk-font); color: var(--forest); margin: 0 0 8px; }
 .vf-blank p { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -282,7 +282,7 @@
 
 /* "You specialise in X. Have you checked these files?" */
 .exp .vf-prompt {
-  background: #eef7f1;
+  background: var(--sk-mint);
   border-radius: 12px;
   padding: 12px 14px;
   margin: 12px 0 0;
@@ -296,7 +296,7 @@
 
 /* Document page verification + history panels */
 .exp .vf-panelcard { border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; background: #f7fcf9; }
-.exp .vf-panelcard h3 { font: 800 18px Montserrat, sans-serif; color: var(--forest); margin: 6px 0 6px; }
+.exp .vf-panelcard h3 { font: 800 18px var(--sk-font); color: var(--forest); margin: 6px 0 6px; }
 .exp .vf-panelcard p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 .exp .vf-who { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; font-size: 13.5px; }
 .exp .vf-tick { width: 20px; height: 20px; border-radius: 50%; background: var(--forest); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: 0 0 auto; }
@@ -317,12 +317,12 @@
   appearance: none;
   background: #fff;
   border: 1px solid rgba(9, 62, 5, 0.12);
-  color: #125027;
+  color: var(--sk-green-dark);
   font: 600 13px Poppins, sans-serif;
   padding: 0 16px;
   min-height: 40px;
   border-radius: 50px;
   cursor: pointer;
 }
-.exp .vf-chip:hover { border-color: #125027; }
-.exp .vf-chip.on { background: #eef7f1; border-color: #125027; font-weight: 700; }
+.exp .vf-chip:hover { border-color: var(--sk-green-dark); }
+.exp .vf-chip.on { background: var(--sk-mint); border-color: var(--sk-green-dark); font-weight: 700; }

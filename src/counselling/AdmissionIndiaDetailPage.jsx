@@ -42,6 +42,7 @@
 // rank order, top 5, excluding self — not simply "next N by rank".
 
 import React, { useEffect, useMemo, useState } from "react";
+import CounsellorCta from "./CounsellorCta";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import AdmissionHelpModal from "./AdmissionHelpModal";
@@ -291,7 +292,7 @@ function AdmissionIndiaDetailPageInner() {
           <div className="abu-sidecard abu-sidecard-cta">
             <b>Need help applying here?</b>
             <p>A ShikshaCom counsellor can help you shortlist, pick the right entrance exam and track deadlines.</p>
-            <Link className="sc-btn white" to="/counselling/counsellors">Talk to counsellor</Link>
+            <CounsellorCta as="link" className="sc-btn white">Talk to counsellor</CounsellorCta>
           </div>
 
           {similar.length > 0 && (

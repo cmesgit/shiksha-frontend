@@ -35,6 +35,7 @@ import {
 } from "./exploreApi";
 import { useExplore } from "./ExploreStore";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { DocCard, Icon, Loading, VerificationBadge, fileGlyph, humanSize, tint } from "./components/ui";
 import { CategoryIcon } from "./components/categoryIcons";
 import { PiFlag, PiFolderSimplePlus } from "react-icons/pi";
@@ -57,6 +58,7 @@ export default function DocumentPage() {
   // lib), so depending on it would refetch the document on every like.
   const { syncServerState } = store;
   const { isAuthenticated, user } = useAuth();
+  const { openAuth } = useAuthModal();
   const [data, setData] = useState(null);
   const [toast, setToast] = useState("");
   const [report, setReport] = useState(null); // {reason, detail} | null
@@ -141,7 +143,7 @@ export default function DocumentPage() {
 
   const { doc, related, recommended } = data;
   const meta = doc.typeMeta || {};
-  const accent = meta.color || "#125027";
+  const accent = meta.color || "var(--sk-green-dark)";
   const saved = store.isSaved(doc.id);
   const following = doc.author && store.isFollowing(doc.author.id);
   // doc.author.id is actually the author's username (see contributor_badge) —
@@ -162,8 +164,7 @@ export default function DocumentPage() {
   const onLike = async () => {
     if (likeBusy) return;
     if (!isAuthenticated) {
-      const back = window.location.pathname + window.location.search;
-      nav(`/login?next=${encodeURIComponent(back)}`);
+      openAuth({ mode: "login", reason: "community" });
       return;
     }
     if (isOwnDoc) { flash("You can't like your own upload"); return; }
@@ -492,7 +493,7 @@ export default function DocumentPage() {
                 <div className="exp-railrecs">
                   {recommended.slice(0, 4).map((d) => {
                     const m = d.typeMeta || {};
-                    const c = m.color || "#125027";
+                    const c = m.color || "var(--sk-green-dark)";
                     return (
                       <button key={d.id} className="exp-railrec" onClick={() => nav(`/explore/doc/${d.id}`)}>
                         <span className="ic" style={{ background: tint(c, 0.12), border: `1px solid ${tint(c, 0.2)}`, color: c }}>
@@ -518,8 +519,8 @@ export default function DocumentPage() {
           onClose={() => setCollecting(false)}
           onDone={(name) => { setCollecting(false); flash(`Added to "${name}"`); }}
           onNeedsAuth={() => {
-            const back = window.location.pathname + window.location.search;
-            nav(`/login?next=${encodeURIComponent(back)}`);
+            setCollecting(false);
+            openAuth({ mode: "login", reason: "community" });
           }}
         />
       )}
@@ -612,7 +613,7 @@ function AddToCollectionModal({ doc, onClose, onDone, onNeedsAuth }) {
     setError("");
     let created;
     try {
-      created = await createCollection({ title, description: "", color: "#125027", visibility });
+      created = await createCollection({ title, description: "", color: "var(--sk-green-dark)", visibility });
       setMine((cols) => [created, ...(cols || [])]);
       setNewTitle("");
       await addDocumentToCollection(created.id, doc.id);
@@ -640,7 +641,7 @@ function AddToCollectionModal({ doc, onClose, onDone, onNeedsAuth }) {
               <div className="exp-collpick">
                 {mine.map((c) => (
                   <button key={c.id} className="exp-collpick-row" disabled={busy} onClick={() => add(c)}>
-                    <span className="ic" style={{ background: c.color || "#125027" }}>
+                    <span className="ic" style={{ background: c.color || "var(--sk-green-dark)" }}>
                       {(c.title || "?").slice(0, 1).toUpperCase()}
                     </span>
                     <span className="tx">

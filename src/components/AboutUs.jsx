@@ -4,9 +4,11 @@ import { Link } from "react-router-dom";
 import "../css/AboutUs.css";
 import { useHomeContent } from "../hooks/useHomeContent";
 import { sanitizeInline } from "../utils/sanitizeInline";
-import { EcoIllustration, VisionScene, ValueScene } from "./about/aboutArt";
+import { EcoIllustration } from "./about/aboutArt";
 import { ICONS, icon } from "./about/aboutIcons";
 import ScribbleIcon from "./icons/ScribbleIcon";
+import visionPhoto from "../assets/classroom-sunlit.jpeg";
+import valuesPhoto from "../assets/classroom-board.jpeg";
 
 /**
  * ShikshaCom — About Us.
@@ -656,9 +658,11 @@ export default function AboutUs() {
             {vision.block?.display_settings?.image !== "hidden" && (<div className="ap-media ap-rv ap-d2">
               <span className="ap-media__shape"></span>
               <div className="ap-media__frame">
-                {visionImage
-                  ? <img className="ap-media__scene" src={visionImage} alt="" />
-                  : <VisionScene />}
+                <img
+                  className="ap-media__scene"
+                  src={visionImage || visionPhoto}
+                  alt={visionImage ? "" : "A teacher reaching students in a sunlit classroom"}
+                />
               </div>
               <div className="ap-chip tl">
                 <span className="ap-chip-ic" style={{ background: 'var(--ap-emerald)' }}>{ICONS.shield}</span>
@@ -771,9 +775,11 @@ export default function AboutUs() {
             {values.block?.display_settings?.image !== "hidden" && (<div className="ap-media on-dark ap-rv">
               <span className="ap-media__shape tl"></span>
               <div className="ap-media__frame">
-                {valuesImage
-                  ? <img className="ap-media__scene" src={valuesImage} alt="" />
-                  : <ValueScene />}
+                <img
+                  className="ap-media__scene"
+                  src={valuesImage || valuesPhoto}
+                  alt={valuesImage ? "" : "An orderly classroom with a chalkboard and world map"}
+                />
               </div>
               <div className="ap-chip br">
                 <span className="ap-chip-ic" style={{ background: 'var(--ap-emerald)' }}><ScribbleIcon name="laptop" /></span>

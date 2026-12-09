@@ -1,29 +1,38 @@
-import { homeField, homeCollection } from "../../content/homeDisplay";
+import { homeField } from "../../content/homeDisplay";
 import { useEffect, useRef } from "react";
 import { useHomeContent } from "../../hooks/useHomeContent";
 import { useAuth } from "../../contexts/AuthContext";
 import CtaLink from "./CtaLink";
 import ScribbleIcon from "../icons/ScribbleIcon";
 import { sanitizeInline } from "../../utils/sanitizeInline";
+import ctaBg from "../../assets/home/cta_bg.jpg";
 
-/* Section-scoped styles, ported from the design handoff's Cta.jsx — shared
-   tokens (--coral, --coral-dark, etc.) and the .sec/.wrap/.eyebrow/.btn/.rv
-   primitives come from ShikshaHome.css, imported once by the homepage
-   composer. */
-const css = `.btn-white{background:#fff;color:var(--coral-dark)}
-.btn-white:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(0,0,0,.16)}
-.cta{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--coral),var(--coral-dark));border-radius:30px;padding:clamp(46px,7vw,74px) 24px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(11,91,62,.32)}
-.cta .eyebrow{color:#ffe1d5;justify-content:center}
-.cta .eyebrow u{border-color:#ffe1d5}
-.cta h2{color:#fff;font-size:clamp(30px,4.4vw,46px);font-weight:800}
-.cta p{margin:16px auto 0;max-width:520px;color:rgba(255,255,255,.92);font-size:16px}
-.cta-actions{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
-.cta .btn-out{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.78);font-weight:700;backdrop-filter:blur(6px);transition:background .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease}
-.cta .btn-out:hover{background:rgba(255,255,255,.2);border-color:#fff;transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.18)}
-.cta .btn-out:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.cwm{position:absolute;opacity:.12;color:#fff}
-.cwm.a{top:-26px;left:-6px;width:120px}
-.cwm.b{bottom:-36px;right:-6px;width:140px}`;
+/* design_handoff_homepage_v5 §3.9 — new layout (photo-under-overlay card,
+   copy left / buttons right), so new --sk-* classes rather than restyling
+   the old centered `.cta`/`.btn-out`/`.cwm` rules, which this replaces
+   outright (no other page reuses this component's own injected styles). */
+const css = `.cta2-sec{padding:0 0 72px}
+.cta2-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+.cta2{position:relative;overflow:hidden;border-radius:26px;background:var(--sk-green-deep)}
+.cta2-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.cta2-in{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:28px;padding:48px;background:rgba(12,52,34,.55)}
+.cta2-copy{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.cta2-kicker{font-family:var(--sk-font);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--sk-gold)}
+.cta2-copy h2{margin:0;font-family:var(--sk-font);font-size:36px;font-weight:700;color:#fff}
+.cta2-copy p{margin:0;max-width:560px;font-family:var(--sk-font);font-size:15.5px;line-height:1.6;color:rgba(255,255,255,.88)}
+.cta2-actions{display:flex;flex-wrap:wrap;gap:12px}
+.cta2-primary,.cta2-secondary{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 26px;
+  border-radius:999px;font-family:var(--sk-font);font-size:15px;font-weight:600;text-decoration:none;
+  transition:background .2s,transform .2s,box-shadow .2s}
+.cta2-primary{background:var(--sk-gold);color:var(--sk-ink);border:none}
+.cta2-primary:hover{background:var(--sk-gold-deep);color:#fff;transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.cta2-secondary{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.cta2-secondary:hover{background:rgba(255,255,255,.14);border-color:#fff;transform:translateY(-2px)}
+.cta2-primary:focus-visible,.cta2-secondary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:620px){
+  .cta2-in{padding:32px 28px}
+}`;
 
 const DEFAULTS = {
   eyebrow: "Start Your Journey",
@@ -59,9 +68,8 @@ export default function Cta() {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root) return undefined;
 
-    // reveal on scroll
     const io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
@@ -76,29 +84,30 @@ export default function Cta() {
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div ref={rootRef}>
-        <section className="sec" style={{ paddingTop: 0 }}>
-          <div className="wrap">
-            <div className="cta rv">
-              <svg className="cwm a" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
-                <path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
-              </svg>
-              <svg className="cwm b" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
-                <path d="M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5" />
-              </svg>
-
-              {eyebrow && (<span className="eyebrow"><u>{eyebrow}</u></span>)}
-              <h2>{heading}</h2>
-              {(body) && (<p dangerouslySetInnerHTML={{ __html: sanitizeInline(body) }} />)}
-
-              <div className="cta-actions">
-                {(ctaPrimaryLabel && ctaPrimaryHref) && (<CtaLink className="btn btn-white" to={ctaPrimaryHref}>
-                  {ctaPrimaryLabel}
-                  <ScribbleIcon name="arrow-right" />
-                </CtaLink>)}
-                {(ctaSecondaryLabel && ctaSecondaryHref) && (<CtaLink className="btn btn-out" to={ctaSecondaryHref}>
-                  {ctaSecondaryLabel}
-                  <ScribbleIcon name="eye" />
-                </CtaLink>)}
+        <section className="cta2-sec">
+          <div className="cta2-wrap">
+            <div className="cta2 rv">
+              <img className="cta2-bg" src={ctaBg} alt="" />
+              <div className="cta2-in">
+                <div className="cta2-copy">
+                  {eyebrow && <span className="cta2-kicker">{eyebrow}</span>}
+                  <h2>{heading}</h2>
+                  {body && <p dangerouslySetInnerHTML={{ __html: sanitizeInline(body) }} />}
+                </div>
+                <div className="cta2-actions">
+                  {(ctaPrimaryLabel && ctaPrimaryHref) && (
+                    <CtaLink className="cta2-primary" to={ctaPrimaryHref}>
+                      {ctaPrimaryLabel}
+                      <ScribbleIcon name="arrow-right" />
+                    </CtaLink>
+                  )}
+                  {(ctaSecondaryLabel && ctaSecondaryHref) && (
+                    <CtaLink className="cta2-secondary" to={ctaSecondaryHref}>
+                      {ctaSecondaryLabel}
+                      <ScribbleIcon name="eye" />
+                    </CtaLink>
+                  )}
+                </div>
               </div>
             </div>
           </div>

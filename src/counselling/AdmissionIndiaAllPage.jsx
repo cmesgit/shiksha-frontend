@@ -36,6 +36,7 @@
 // profile is opened, so browsing the list does not download it.
 
 import React, { useMemo, useState } from "react";
+import useCounsellorCtaAction from "./useCounsellorCtaAction";
 import { Link, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import AdmissionHelpModal from "./AdmissionHelpModal";
@@ -97,6 +98,7 @@ export default function AdmissionIndiaAllPage() {
 function AdmissionIndiaAllPageInner() {
   const [params, setParams] = useSearchParams();
   const [helpRow, setHelpRow] = useState(null);
+  const talkToCounsellor = useCounsellorCtaAction(() => setHelpRow({}));
   const { inCompare, toggle: toggleCompare } = useIndiaCompare();
   // ?tab= opens this page on a chosen browse axis. The overview at
   // /admission/india links in with it ("View all (16)", and the entrance-exam
@@ -442,7 +444,7 @@ function AdmissionIndiaAllPageInner() {
             <li>Exam &amp; counselling support</li>
             <li>Shortlist based on your rank</li>
           </ul>
-          <button className="sc-btn green" onClick={() => setHelpRow({})}>
+          <button className="sc-btn green" onClick={talkToCounsellor}>
             Talk to a counsellor →
           </button>
         </div>

@@ -2133,3 +2133,7 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
      dead space. */
   .sc-page--bare .sc-hero { grid-template-columns: 1fr; column-gap: 0; row-gap: 28px }
 }
+
+/* Become-a-counsellor page + link (D6) */
+.sc-lede { font: 400 14px/1.65 'Poppins', sans-serif; color: rgba(14,28,15,.72); margin: 0 }
+.sc-lede a { color: #125027 }

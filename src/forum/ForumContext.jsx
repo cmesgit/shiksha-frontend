@@ -6,6 +6,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import {
   getForumMe, toggleSave as apiToggleSave, followThread as apiFollowThread,
   followSpace as apiFollowSpace, followCategory as apiFollowCategory,
@@ -23,6 +24,7 @@ const EMPTY = { saved: [], following: { spaces: [], questions: [], categories: [
 
 export function ForumProvider({ children }) {
   const { isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
   const navigate = useNavigate();
 
   const [me, setMe] = useState(null);
@@ -78,11 +80,11 @@ export function ForumProvider({ children }) {
   // Gate a write action behind login: returns true if the caller should stop.
   const requireAuth = useCallback(() => {
     if (!isAuthenticated) {
-      navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+      openAuth({ mode: "login", reason: "community" });
       return true;
     }
     return false;
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, openAuth]);
 
   const isSaved = useCallback((id) => saved.has(String(id)), [saved]);
   const isFollowingQuestion = useCallback((id) => followQuestions.has(String(id)), [followQuestions]);

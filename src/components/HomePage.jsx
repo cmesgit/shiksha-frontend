@@ -14,11 +14,11 @@ const HomePage = () => {
   return (
     <div className="page-content">
       <Navbar />
-      {/* A sibling, not a ShikshaHome section: it is position:fixed, so the
-          CMS section order has nothing to say about it, and a key absent from
-          the backend's HomeSection enum is filtered out of that list anyway.
-          Renders null until a demo clip is published. */}
-      <DemoVideoButton />
+      {/* Stays mounted with its floating button hidden: Hero's own inline
+          "Watch the demo" link (design_handoff_homepage_v5 §6.5) dispatches
+          PLAY_DEMO_EVENT, and this is still the only thing listening for it
+          and rendering the lightbox — only the duplicate FAB is hidden here. */}
+      <DemoVideoButton hideFab />
       <ShikshaHome />
       <Footer />
     </div>

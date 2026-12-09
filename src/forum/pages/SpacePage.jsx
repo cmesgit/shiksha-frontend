@@ -31,7 +31,7 @@ export default function SpacePage() {
       <div className="fm2-card" style={{ padding: "18px 20px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div className="fm2-avatar-sm" style={{ width: 56, height: 56, background: sp.color || "#125027", fontSize: 18 }}>{sp.initials}</div>
+            <div className="fm2-avatar-sm" style={{ width: 56, height: 56, background: sp.color || "var(--sk-green-dark)", fontSize: 18 }}>{sp.initials}</div>
             <div>
               <h1 className="fm2-h1" style={{ fontSize: 20, margin: 0 }}>{sp.name}</h1>
               <div className="fm2-tile-meta">{fmtNum(sp.member_count)} members · {fmtNum(sp.question_count)} posts</div>

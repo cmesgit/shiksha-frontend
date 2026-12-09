@@ -144,6 +144,11 @@ export async function postComment(threadId, payload) {
   return res.data;
 }
 
+export async function updateComment(commentId, content) {
+  const res = await api.patch(`/forum/comments/${commentId}/update/`, { content });
+  return res.data;
+}
+
 export async function deleteComment(commentId) {
   const res = await api.delete(`/forum/comments/${commentId}/delete/`);
   return res.data;

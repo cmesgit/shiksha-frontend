@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useTickerSlot from "../components/ticker/useTickerSlot";
+import TickerImg from "../components/ticker/TickerImg";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
 import "./AuthTicker.css";
 
@@ -157,7 +158,7 @@ export function AuthMentors({ slot }) {
       <span className="afm__label">New on ShikshaCom</span>
       <div className="afm__card">
         {m.img
-          ? <img className="afm__photo" src={m.img} alt="" />
+          ? <TickerImg className="afm__photo" src={m.img} width="160" height="130" />
           : <span className="afm__photo afm__photo--empty" aria-hidden="true" />}
         <div className="afm__meta">
           <b className="afm__name">{m.message}</b>

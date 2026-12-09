@@ -82,10 +82,15 @@ export default function TeacherCard({ expert: e, onPlayIntro }) {
   const slots    = e.open_slots_week || 0;
   const skills   = (e.skills || []).slice(0, 3);
   const langs    = (e.languages || []).slice(0, 2);
+  const bio      = String(e.bio || "").trim();
+  const allLangs = e.languages || [];
+  /* The hover "peek": what the card has no room for. Rendered only when it
+     would add something the card does not already show. */
+  const hasPeek  = Boolean(bio) || allLangs.length > 2 || (e.class_mode !== "online" && e.class_location);
 
   return (
     <article
-      className={`sk-tcard sk-rv${e.featured ? " sk-tcard--feat" : ""}`}
+      className={`sk-tcard sk-rv${e.featured ? " sk-tcard--feat" : ""}${hasPeek ? " sk-tcard--peek" : ""}`}
       style={{ "--sk-wash": pal.w }}
     >
       <div className="sk-tcard__id">
@@ -169,7 +174,28 @@ export default function TeacherCard({ expert: e, onPlayIntro }) {
             <span className="sk-tag" key={l}>{IcGlobe}{l}</span>
           ))}
         </div>
+        {/* Hover details for pointer screens. Lives INSIDE this column and
+            covers only it, so it can never overlap another card or the
+            buttons. aria-hidden: everything in it is on the profile page. */}
+        {hasPeek && (
+          <div className="sk-peek" aria-hidden="true">
+            <p className="sk-peek__name">{e.name}</p>
+            {bio && <p className="sk-peek__bio">{bio}</p>}
+            <ul>
+              {allLangs.length > 0 && <li>{IcGlobe}Speaks {allLangs.join(", ")}</li>}
+              {e.class_mode && (
+                <li>{IcMode}{e.class_mode !== "online" && e.class_location
+                  ? `${MODE_TEXT[e.class_mode]} · ${e.class_location}` : MODE_TEXT[e.class_mode]}</li>
+              )}
+              {slots > 0 && <li><i className="sk-peek__dot" />{slots} open slot{slots === 1 ? "" : "s"} this week</li>}
+            </ul>
+          </div>
+        )}
       </div>
+
+      {/* Touch screens get the bio inline (two lines). Pointer screens get
+          it in the peek above, which sits inside the details column. */}
+      {bio && <p className="sk-tbio">{bio}</p>}
 
       <div className="sk-rail">
         <p className={`sk-price${isFree ? " sk-price--free" : ""}`}>

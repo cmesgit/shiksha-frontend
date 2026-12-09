@@ -1,8 +1,8 @@
-import ScribbleIcon from "../icons/ScribbleIcon";
 import "./heroLook.css";
 
-/* Shared pieces of the "hero look" (forum, blogs, Explore), styled by
-   heroLook.css. Both are decorative and hidden from assistive tech. */
+/* Shared pieces of the "hero look" (forum, blogs, Explore, quizzes and
+   current affairs), styled by heroLook.css. Both are decorative and hidden
+   from assistive tech. */
 
 // Dots, dashed ring and gold squiggle, borrowed from the homepage hero.
 export function HeroDeco() {
@@ -18,43 +18,21 @@ export function HeroDeco() {
   );
 }
 
-/* The morphing blob with four floating cards. Kept abstract (skeleton lines,
-   a status chip, an avatar stack) so it never reads as real content.
+/* Full-bleed photo backdrop for a page hero, the same idea as the homepage
+   hero (components/home/Hero.jsx): a real photo sitting at low opacity under
+   a pale wash, so the section keeps its mint identity and the copy stays
+   readable. Replaces the flat SVG posters that used to sit in the right-hand
+   visual slot — put `has-photo` on the .fh-hero so the wrap drops its
+   two-column grid and the copy spans the section.
 
-   cards: up to four entries, placed in fixed slots (fh-f1 … fh-f4):
-     { icon, tone: "gold" | undefined, lines: 2 | 3 }  → icon + skeleton lines
-     { icon, text }                                     → solid round icon + label
-     { avatars: true, text }                            → avatar stack + label */
-export function HeroVisual({ cards = [], art }) {
-  // With `art` (an illustration from HeroArt.jsx) the blob becomes a soft
-  // backdrop for the drawing and the floating cards are left out.
-  if (art) {
-    return (
-      <div className="fh-visual fh-visual-art" aria-hidden="true">
-        <span className="fh-blob" />
-        <div className="fh-art">{art}</div>
-      </div>
-    );
-  }
+   Photos: assets/hero/*.webp, free images under the Pexels License (free
+   commercial use, no attribution required) — blogs: pexels.com/photo/1766604,
+   explore: /590493, forum: /6684550, quiz: /6684265,
+   current affairs: /7870693. */
+export function HeroPhoto({ src }) {
   return (
-    <div className="fh-visual" aria-hidden="true">
-      <span className="fh-blob" />
-      {cards.slice(0, 4).map((c, i) => (
-        <div key={i} className={`fh-float fh-f${i + 1}`}>
-          {c.avatars ? (
-            <span className="fh-avs"><b /><b /><b /></span>
-          ) : c.text ? (
-            <span className="fh-f-ic solid"><ScribbleIcon name={c.icon} size={18} /></span>
-          ) : (
-            <span className={`fh-f-ic${c.tone ? ` ${c.tone}` : ""}`}><ScribbleIcon name={c.icon} size={20} /></span>
-          )}
-          {c.text ? (
-            <span className="fh-f-text">{c.text}</span>
-          ) : (
-            <span className="fh-f-lines">{Array.from({ length: c.lines || 2 }, (_, j) => <i key={j} />)}</span>
-          )}
-        </div>
-      ))}
+    <div className="fh-photo" aria-hidden="true">
+      <img src={src} alt="" decoding="async" />
     </div>
   );
 }

@@ -32,7 +32,12 @@
 }
 
 .skn-bar {
-  max-width: 1280px;
+  /* Matches the page body's own content width (Courses.css, MainGrid.css,
+     GeneralStudies.css all use 1400px) — was capped at 1280px, which is
+     narrower than the content it sits above and left .skn-search squeezed
+     to near its floor on every desktop width. The extra 120px goes entirely
+     to search, the one elastic control (see its own comment below). */
+  max-width: 1400px;
   margin: 0 auto;
   padding: 14px 24px;
   display: flex;
@@ -65,7 +70,7 @@
   background: #b45309;
 }
 .skn-annbar-inner {
-  max-width: 1280px;
+  max-width: 1400px;
   height: 100%;
   margin: 0 auto;
   padding: 0 24px;
@@ -157,6 +162,20 @@
     height: 112px;
   }
 }
+
+/* ── Back (every page but home) ── */
+.skn-back {
+  flex: none; width: 38px; height: 38px; margin-right: 10px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  color: var(--sk-ink, #0b2e20); background: #fff; border: 1px solid rgba(11,46,32,.12);
+  box-shadow: 0 4px 12px rgba(11,46,32,.06);
+  transition: transform .2s cubic-bezier(.2,.7,.2,1), background .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+.skn-back:hover { background: var(--sk-green, #0f9d6b); color: #fff; border-color: transparent;
+  transform: translateX(-2px); box-shadow: 0 8px 18px rgba(15,157,107,.28); }
+.skn-back:active { transform: translateX(-2px) scale(.94); }
+.skn-back:focus-visible { outline: 3px solid var(--sk-green, #0f9d6b); outline-offset: 2px; }
+@media (max-width: 640px) { .skn-back { width: 34px; height: 34px; margin-right: 6px; } }
 
 /* ── Brand ── */
 .skn-brand {
@@ -280,7 +299,7 @@
 .skn-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   /* Was `flex: none`, which is what forced the nav to absorb every squeeze:
      this cluster is 486px and simply refused to give any of it back. It now
      shrinks, and `min-width: 0` is what actually lets that happen — without
@@ -293,11 +312,13 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  width: 250px;
+  width: 320px;
   /* The search box is the one genuinely elastic control in the bar — a
      narrower field still works, whereas the nav pill and the account cluster
      both have irreducible content. So it absorbs the squeeze, down to a floor
-     that keeps the placeholder readable, before anything else has to give. */
+     that keeps the placeholder readable, before anything else has to give —
+     and now that .skn-bar has the room (see its own comment), it's also the
+     one that gets to grow, rather than sitting near that floor by default. */
   flex: 1 1 auto;
   min-width: 150px;
   background: rgba(246, 250, 247, 0.9);
@@ -307,7 +328,7 @@
   transition: width 0.2s ease-out, background 0.2s ease, border-color 0.2s ease;
 }
 .skn-search:focus-within {
-  width: 300px;
+  width: 360px;
   background: #fff;
   border-color: var(--sk-green);
 }
@@ -382,12 +403,16 @@
   width: 100%;
 }
 
-/* On forum routes the navbar's course-search collapses to an icon-only
-   button (the forum page has its own primary search directly below), and
-   expands back to the normal input on click/focus. See Navbar.jsx. */
+/* Icon-only round 46px search button, forum routes only (the forum page
+   renders its own primary search directly below this navbar). Expands to the
+   normal input on click/focus or Ctrl/⌘+K. See Navbar.jsx. */
 .skn-search.skn-search-collapsed {
-  width: auto;
-  padding: 9px;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  justify-content: center;
   cursor: pointer;
   font: inherit;
 }
@@ -396,6 +421,31 @@
 }
 .skn-search.skn-search-expanded:focus-within {
   width: 260px;
+}
+
+/* A plain text link, not a button — "Teach on ShikshaCom" in the header's
+   right cluster. Deliberately smaller/muted than .skn-navbtn (15px/500/
+   --sk-ink-2): sized identically to Courses/Resources/About it read as
+   equally important, when it's a secondary utility link next to the
+   primary pill nav. */
+.skn-toplink {
+  flex: none;
+  font-family: var(--sk-font);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sk-body);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 6px 2px;
+  border-radius: 6px;
+  transition: color 0.2s ease;
+}
+.skn-toplink:hover {
+  color: var(--sk-green-dark);
+}
+.skn-toplink:focus-visible {
+  outline: 3px solid var(--sk-green);
+  outline-offset: 2px;
 }
 
 /* buttons */
@@ -446,11 +496,40 @@
   width: 100%;
 }
 
+/* design_handoff_homepage_v5 §3.0: 46px pills, Log in with a 1.5px green
+   border. Scoped to the header's guest cluster only — the drawer's own
+   Log in/Sign up buttons (.skn-drawer-cta) use the same .skn-btn classes at
+   their existing full-width size and must not pick this up. */
+.skn-guest .skn-btn {
+  height: 46px;
+  padding: 0 16px;
+}
+.skn-guest .skn-btn-ghost {
+  border-width: 1.5px;
+  border-color: var(--sk-green);
+  color: var(--sk-green);
+}
+.skn-guest .skn-btn-ghost:hover {
+  background: var(--sk-mint);
+  border-color: var(--sk-green-dark);
+  color: var(--sk-green-dark);
+}
+
 .skn-guest,
 .skn-authed {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+/* Two fixed-size buttons, nothing inside that can ellipsise — letting this
+   shrink (the flex default) let the bar's squeeze land on it anyway, below
+   its own content width, which clipped "Sign up free" against the viewport
+   edge instead of landing on .skn-search, the control actually meant to
+   absorb it. flex:none floors it at its natural size. */
+.skn-guest {
+  flex: none;
+}
+.skn-authed {
   /* The account name is already capped and ellipsised in ProfileSwitcher.css,
      but only min-width:0 lets that cap actually bind here — otherwise this
      cluster reports its full content width to the bar and the ellipsis never
@@ -1077,8 +1156,39 @@
   margin-top: 10px;
 }
 
-/* ── Responsive ── */
-@media (max-width: 1180px) {
+/* ── Responsive ──
+   design_handoff_homepage_v5 §3.0 says "must fit one row at ≥1200px", but
+   that was never actually measured against the two new header links: with
+   Courses/Resources/About/Collab (465px, deliberately rigid — see
+   .skn-pillnav's own comment above) + brand (213px) + Skill Dev + Teach on
+   ShikshaCom (240px) + Log in/Sign up (206px after the §3.0 padding trim)
+   there is nothing left to shrink once search is down to its 46px floor.
+   Measured directly in a live build: 1250px viewport still clips 14px off
+   Sign up free, 1270px is the first width with zero overflow. 1270px below,
+   not 1180px, is therefore the real "the drawer takes over" line — same
+   kind of correction as README §6.3's phone H1 measurement. */
+/* 1271-1399px (1280 and 1366 are common laptop widths): brand, nav pill,
+   "Teach on ShikshaCom" and Log in/Sign up are all fixed-width, so search
+   sat on its 150px floor and its input got 45px of the 112px "Search
+   courses…" needs — it read "Searc". Dropping the Ctrl K hint (decorative;
+   the shortcut itself still works) frees 50px, trimming the nav buttons'
+   side padding 18→12px another 48px and the bar gap 16→12px another 8px,
+   all of which lands on search. Measured on the live build with these rules
+   injected: input ≥120px from 1271px up; 1366px read 109px with the hint
+   still showing, hence 1399 rather than 1365. */
+@media (max-width: 1399px) {
+  .skn-bar {
+    gap: 12px;
+  }
+  .skn-search kbd {
+    display: none;
+  }
+  .skn-navbtn {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+@media (max-width: 1270px) {
   .skn-pillnav {
     display: none;
   }
@@ -1086,12 +1196,14 @@
     display: flex;
   }
   .skn-search {
-    width: 190px;
-  }
-  .skn-search:focus-within {
     width: 220px;
   }
-  .skn-search kbd {
+  .skn-search:focus-within {
+    width: 260px;
+  }
+  /* The drawer carries both below this width (§3.0: "Skill Dev"/Collab and
+     "Become a Faculty"/"Teach on Skill Dev" are already in it). */
+  .skn-toplink {
     display: none;
   }
 }

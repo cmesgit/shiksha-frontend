@@ -88,7 +88,7 @@ export function CollectionPage() {
     </div></div>
   );
 
-  const bg = `linear-gradient(135deg, ${col.color || "#125027"}, #003223)`;
+  const bg = `linear-gradient(135deg, ${col.color || "var(--sk-green-dark)"}, var(--sk-green-deep))`;
 
   return (
     <div className="exp">

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getDashboard } from "../../api/forum";
 import { useForum } from "../ForumContext";
 import { useAuth } from "../../contexts/AuthContext";
+import { useAuthModal } from "../../contexts/AuthModalContext";
 import { timeAgo, initialsOf, colorFor } from "../utils";
 import ScribbleIcon from "../../components/icons/ScribbleIcon";
 
@@ -27,9 +28,9 @@ function Ic({ name, color, size = 16 }) {
 
 // Card style palette per stat, matching the design's coloured chips.
 const TONES = {
-  green: { fg: "#125027", bg: "#e4f3e8" },
+  green: { fg: "var(--sk-green-dark)", bg: "var(--sk-mint)" },
   blue: { fg: "#1b4cc0", bg: "#e8f0fc" },
-  orange: { fg: "#e07900", bg: "#fff8e8" },
+  orange: { fg: "var(--sk-gold-deep)", bg: "#fff8e8" },
   purple: { fg: "#6b58d3", bg: "#f3e8fc" },
 };
 
@@ -55,6 +56,7 @@ const ACT_VERB = { question: "Question asked", answer: "Answer given", post: "Po
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const { openAuth } = useAuthModal();
   const { me } = useForum();
   const { isAuthenticated } = useAuth();
   const [data, setData] = useState(null);
@@ -69,9 +71,9 @@ export default function DashboardPage() {
   if (!isAuthenticated) {
     return (
       <div className="fm2-card" style={{ padding: "48px 24px", textAlign: "center", maxWidth: 460, margin: "0 auto" }}>
-        <div style={{ font: "800 16px Montserrat,sans-serif", color: "#125027", marginBottom: 8 }}>Your forum dashboard</div>
-        <p style={{ font: "400 13px Poppins,sans-serif", color: "#8a9e82", marginBottom: 16 }}>Sign in to see your activity, notifications and saved discussions.</p>
-        <button className="fm2-btn-outline" onClick={() => navigate(`/login?next=${encodeURIComponent("/forum/dashboard")}`)} style={{ padding: "10px 24px", borderRadius: 50 }}>Sign in</button>
+        <div style={{ font: "800 16px Poppins, sans-serif", color: "var(--sk-green-dark)", marginBottom: 8 }}>Your forum dashboard</div>
+        <p style={{ font: "400 13px Poppins,sans-serif", color: "var(--sk-faint)", marginBottom: 16 }}>Sign in to see your activity, notifications and saved discussions.</p>
+        <button className="fm2-btn-outline" onClick={() => openAuth({ mode: "login", next: "/forum/dashboard" })} style={{ padding: "10px 24px", borderRadius: 50 }}>Sign in</button>
       </div>
     );
   }
@@ -117,8 +119,8 @@ export default function DashboardPage() {
       <aside className="fm2-dash-side">
         <div className="fm2-card" style={{ padding: "18px 16px", textAlign: "center" }}>
           <div className="fm2-dprofile-av" style={{ background: avColor }}>{avInitials}</div>
-          <div style={{ font: "800 15px Montserrat,sans-serif", color: "#18261a", marginBottom: 3 }}>{name}</div>
-          <div style={{ font: "400 12px Poppins,sans-serif", color: "#8a9e82", marginBottom: 14 }}>{me?.credential || "Member · ShikshaCom"}</div>
+          <div style={{ font: "800 15px Poppins, sans-serif", color: "var(--sk-ink)", marginBottom: 3 }}>{name}</div>
+          <div style={{ font: "400 12px Poppins,sans-serif", color: "var(--sk-faint)", marginBottom: 14 }}>{me?.credential || "Member · ShikshaCom"}</div>
           <div className="fm2-dstat-row">
             <div className="fm2-dstat"><span className="fm2-dstat-n">{s.questions_asked ?? 0}</span><span className="fm2-dstat-l">Asked</span></div>
             <div className="fm2-dstat"><span className="fm2-dstat-n">{s.answers_given ?? 0}</span><span className="fm2-dstat-l">Answered</span></div>
@@ -162,7 +164,7 @@ export default function DashboardPage() {
               <button className="fm2-dcard-link" onClick={() => navigate("/forum/profile?tab=posts")}>See all →</button>
             </div>
             {activity.length === 0 ? (
-              <div style={{ font: "400 12.5px Poppins,sans-serif", color: "#8a9e82", padding: "16px" }}>No recent activity yet.</div>
+              <div style={{ font: "400 12.5px Poppins,sans-serif", color: "var(--sk-faint)", padding: "16px" }}>No recent activity yet.</div>
             ) : activity.map((a, i) => {
               const tone = TONES[ACT_TONE[a.type] || "green"];
               return (
@@ -181,16 +183,16 @@ export default function DashboardPage() {
             <div className="fm2-dcard-hd">
               <span className="fm2-dcard-title">Notifications</span>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                {unread > 0 && <span style={{ background: "#e07900", color: "#fff", font: "800 9px Poppins,sans-serif", borderRadius: 50, padding: "2px 7px" }}>{unread} new</span>}
+                {unread > 0 && <span style={{ background: "var(--sk-gold-deep)", color: "#fff", font: "800 9px Poppins,sans-serif", borderRadius: 50, padding: "2px 7px" }}>{unread} new</span>}
                 <button className="fm2-dcard-link" onClick={() => navigate("/forum/notifications")}>Mark read</button>
               </div>
             </div>
             {notifs.length === 0 ? (
-              <div style={{ font: "400 12.5px Poppins,sans-serif", color: "#8a9e82", padding: "16px" }}>You’re all caught up.</div>
+              <div style={{ font: "400 12.5px Poppins,sans-serif", color: "var(--sk-faint)", padding: "16px" }}>You’re all caught up.</div>
             ) : (
               <>
                 {notifs.map((n) => (
-                  <button key={n.id} className="fm2-arow" style={{ background: n.is_read ? "#fff" : "#f8fcf6" }} onClick={() => n.link_url && navigate(n.link_url)}>
+                  <button key={n.id} className="fm2-arow" style={{ background: n.is_read ? "#fff" : "var(--sk-paper)" }} onClick={() => n.link_url && navigate(n.link_url)}>
                     <div className="fm2-arow-av" style={{ background: colorFor(n.title) }}>{initialsOf(n.title)}</div>
                     <div className="fm2-arow-main">
                       <div className="fm2-arow-t wrap">{n.title}</div>
@@ -209,7 +211,7 @@ export default function DashboardPage() {
         <div className="fm2-card" style={{ padding: "18px 20px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, gap: 8, flexWrap: "wrap" }}>
             <span className="fm2-dcard-title">Engagement This Week</span>
-            <span style={{ font: "400 11.5px Poppins,sans-serif", color: "#8a9e82" }}>Upvotes received on your answers</span>
+            <span style={{ font: "400 11.5px Poppins,sans-serif", color: "var(--sk-faint)" }}>Upvotes received on your answers</span>
           </div>
           <div className="fm2-chart">
             {engagement.map((e) => {
@@ -231,7 +233,7 @@ export default function DashboardPage() {
             <button className="fm2-dcard-link" onClick={() => navigate("/forum/saved")}>See all →</button>
           </div>
           {saved.length === 0 ? (
-            <div style={{ font: "400 12.5px Poppins,sans-serif", color: "#8a9e82", padding: "16px" }}>Nothing saved yet.</div>
+            <div style={{ font: "400 12.5px Poppins,sans-serif", color: "var(--sk-faint)", padding: "16px" }}>Nothing saved yet.</div>
           ) : saved.map((p) => (
             <div key={p.thread_id} className="fm2-srow" onClick={() => navigate(`/forum/thread/${p.thread_id}`)}>
               <div className="fm2-srow-ans">

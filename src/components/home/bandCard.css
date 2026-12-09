@@ -1,0 +1,222 @@
+/* Band card — ported from "Blog cards"
+   (codepen.io/tterb/pen/YJjxya, Brett Stevenson) for the two home bands:
+   TeachersStudents ("For learners") and SkillDevBand ("Skill Dev").
+
+   This replaces an earlier port of a different pen. The shape of this one is
+   the opposite way round: the photo is not a column beside the copy, it is
+   the whole card, and a translucent white panel sits ON the photo covering
+   about 60% of it. The panel ends on a diagonal, cut by the pen's
+   `.horizontal` trick — a narrow block whose background is
+   `linear-gradient(to top right, <panel colour> 50%, transparent 0)`, i.e. a
+   hard two-colour split across the diagonal, not a fade.
+
+   Also from the pen: the solid category pill, the heading sitting on a
+   hairline rule, the quiet meta line under the copy, and the hover that is a
+   half-pixel lift with a tighter shadow rather than a bounce.
+
+   Not ported: the pen's fixed 700x380 box, its `* { transition: all }`, and
+   its square corners. Our copy has to reflow and the rest of the site is on
+   24px radii. Colours resolve through --sk-*; each band passes its own
+   --bc-accent. */
+
+.bc-sec {
+  position: relative;
+  overflow: hidden;
+  background: var(--sk-mint);
+}
+.bc-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.bc-card,
+.bc-card * { box-sizing: border-box; }
+
+.bc-card {
+  --bc-accent: var(--sk-green-dark);
+  --bc-panel: rgba(255, 255, 255, .93);
+  position: relative;
+  display: flex;
+  min-height: 460px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--sk-ink);
+  box-shadow: 4px 8px 28px rgba(39, 44, 49, .1), 1px 3px 8px rgba(39, 44, 49, .075);
+  transition: box-shadow .35s ease-in-out, transform .35s ease-in-out;
+}
+.bc-card.is-flipped { flex-direction: row-reverse; }
+.bc-card:hover {
+  box-shadow: 0 0 1px rgba(39, 44, 49, .2), 0 3px 16px rgba(39, 44, 49, .25);
+  transform: translate3d(0, -.5px, 0);
+}
+
+/* The photo IS the card. */
+.bc-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* The translucent panel the copy sits on. */
+.bc-mask {
+  position: relative;
+  z-index: 2;
+  width: 58%;
+  background: var(--bc-panel);
+  padding: 44px 16px 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+}
+.bc-card.is-flipped .bc-mask { padding: 44px 52px 44px 16px; }
+/* The same faint brand mark the mint bands have always carried, kept on the
+   panel rather than the card: over the photo it would fight the picture, and
+   the panel is the one surface quiet enough to hold it. It sits on the edge
+   away from the diagonal, and the card's own overflow:hidden crops it. */
+.bc-mask::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: -38px;
+  bottom: -38px;
+  width: clamp(170px, 19vw, 280px);
+  height: clamp(170px, 19vw, 280px);
+  background: url('/Shiksha.png') center/contain no-repeat;
+  opacity: .085;
+  pointer-events: none;
+}
+.bc-card.is-flipped .bc-mask::after { left: auto; right: -38px; }
+/* The copy has to stay above it: in-flow children paint below a positioned
+   pseudo-element otherwise. */
+.bc-mask > * { position: relative; z-index: 1; }
+
+/* The pen's diagonal cut: a hard split, half panel colour and half nothing. */
+.bc-wedge {
+  position: relative;
+  z-index: 2;
+  width: 16%;
+  min-width: 56px;
+  margin-left: -1px;
+  background: linear-gradient(to top right, var(--bc-panel) 50%, transparent 0);
+}
+.bc-card.is-flipped .bc-wedge {
+  margin-left: 0;
+  margin-right: -1px;
+  background: linear-gradient(to top left, var(--bc-panel) 50%, transparent 0);
+}
+
+/* Solid category pill, as in the pen — not the outline pill these bands had. */
+.bc-cat {
+  display: inline-block;
+  background: var(--bc-accent);
+  color: #fff;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font-family: var(--sk-font);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  box-shadow: 0 0 1px rgba(11, 46, 32, .1), 0 2px 6px rgba(11, 46, 32, .175);
+}
+
+/* The pen's heading: heavy, tight, sitting on a hairline rule. */
+.bc-title {
+  margin: 0;
+  width: 100%;
+  font-family: var(--sk-font);
+  font-size: 33px;
+  line-height: 1.18;
+  font-weight: 800;
+  color: var(--sk-green-deep);
+  border-bottom: 2px solid var(--sk-line-2);
+  padding-bottom: 10px;
+}
+.bc-desc {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--sk-ink-2);
+}
+
+/* The pen's post-detail line, carrying our three facts instead of a date. */
+.bc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-family: var(--sk-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sk-body);
+}
+.bc-meta-item { display: inline-flex; align-items: center; gap: 7px; }
+.bc-meta-item::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bc-accent);
+  opacity: .55;
+}
+
+.bc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.bc-btn-primary,
+.bc-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: var(--sk-font);
+  font-size: 15px;
+  text-decoration: none;
+  transition: background .2s, transform .2s;
+}
+.bc-btn-primary {
+  background: var(--sk-green-dark);
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+.bc-btn-primary:hover { background: var(--sk-green-deep); transform: translateY(-1px); }
+.bc-btn-secondary {
+  background: #fff;
+  color: var(--sk-green-deep);
+  border: 1.5px solid var(--sk-green-dark);
+  font-weight: 500;
+}
+.bc-btn-secondary:hover { background: var(--sk-paper); }
+
+/* Narrower: the panel would cover the photo entirely, so the photo becomes a
+   band above the copy and the diagonal, having nothing to cut, goes. */
+@media (max-width: 900px) {
+  .bc-card,
+  .bc-card.is-flipped { flex-direction: column; min-height: 0; }
+  .bc-photo { position: relative; height: 230px; }
+  .bc-mask,
+  .bc-card.is-flipped .bc-mask {
+    width: 100%;
+    background: #fff;
+    padding: 32px 24px;
+  }
+  .bc-wedge { display: none; }
+  .bc-title { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-card,
+  .bc-card:hover { transition: none; transform: none; }
+}

@@ -187,7 +187,7 @@ const ChapterLoading = () => (
       justifyContent: "center",
       flexDirection: "column",
       gap: "16px",
-      color: "#003223",
+      color: "var(--sk-green-deep)",
     }}
   >
     <div
@@ -196,7 +196,7 @@ const ChapterLoading = () => (
         height: "44px",
         borderRadius: "50%",
         border: "3px solid rgba(0, 92, 58, 0.2)",
-        borderTopColor: "#005c3a",
+        borderTopColor: "var(--sk-green-dark)",
         animation: "blogSpin 0.8s linear infinite",
       }}
     />
@@ -580,8 +580,8 @@ const BlogDetail = ({ locale = "en" }) => {
               alignItems: "center",
               justifyContent: "center",
               background: hoveredBtn === "top"
-                ? "linear-gradient(135deg, #005c3a, #00875a)"
-                : "linear-gradient(135deg, #003223, #005c3a)",
+                ? "linear-gradient(135deg, var(--sk-green-dark), #00875a)"
+                : "linear-gradient(135deg, var(--sk-green-deep), var(--sk-green-dark))",
               color: "#fff",
               border: "1px solid rgba(255,255,255,0.18)",
               borderRadius: "50%",
@@ -648,7 +648,7 @@ const BlogDetail = ({ locale = "en" }) => {
       {status === "error" && (
         <div style={{ minHeight: "50vh", display: "flex", flexDirection: "column",
                       alignItems: "center", justifyContent: "center", gap: 12 }}>
-          <h2 style={{ color: "#003223" }}>Couldn't load this chapter</h2>
+          <h2 style={{ color: "var(--sk-green-deep)" }}>Couldn't load this chapter</h2>
           <p style={{ color: "#556" }}>Check your connection and try again.</p>
           <button
             // Entries are keyed `${locale}:${slug}` (see cacheKey above), so
@@ -657,7 +657,7 @@ const BlogDetail = ({ locale = "en" }) => {
             onClick={() => { htmlCache.delete(`${locale}:${slug}`); setStatus("loading");
                              /* retrigger */ navigate(0); }}
             style={{ padding: "10px 24px", borderRadius: 24, border: "none",
-                     background: "#005c3a", color: "#fff", cursor: "pointer",
+                     background: "var(--sk-green-dark)", color: "#fff", cursor: "pointer",
                      fontWeight: 600 }}
           >
             Retry

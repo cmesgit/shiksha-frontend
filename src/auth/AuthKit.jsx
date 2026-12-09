@@ -13,6 +13,9 @@ import shikshaLogo from "../assets/Shiksha.png";
    replaced the hand-off IntroAnimation / LoginAnimation (both files are still
    in the repo) with lighter animated scenes in the site's illustration style. */
 const AuthArt = lazy(() => import("./AuthArt.jsx"));
+/* Sign-up shows real photos (a slow crossfade) instead of the drawn scene;
+   AuthArt stays the fallback when no photo can be loaded. */
+const AuthPhotoFade = lazy(() => import("./AuthPhotoFade.jsx"));
 import "./AuthFlow.css";
 
 /* ── Per-role accent palette (verbatim from the design) ── */
@@ -93,7 +96,9 @@ export function AuthShell({
   /* Illustrated screens (Login, Signup): tagline + animated AuthArt scene. */
   <div className="af-brand__body af-brand__body--intro">
     <Suspense fallback={null}>
-      <AuthArt variant={intro ? "signup" : "login"} />
+      {intro
+        ? <AuthPhotoFade fallback={<AuthArt variant="signup" />} />
+        : <AuthArt variant="login" />}
     </Suspense>
     {/* The old signup animation drew its own captions; AuthArt doesn't, so
         both screens now carry a short tagline above the art. */}
@@ -128,10 +133,9 @@ export function AuthShell({
 
         {/* Desktop promotions share the Login/Signup queue with the form.
             CSS hides this card in the compact mobile brand header. */}
-        <AuthTickerCard
-          slot={intro ? "auth_signup" : "auth_login"}
-          variant="rotate"
-        />
+        {/* Promotions only on Login. Sign-up is the conversion page — a
+            rotating ad beside the form pulls attention off "Create account". */}
+        {!intro && <AuthTickerCard slot="auth_login" variant="rotate" />}
       </div>
 
       {/* RIGHT — content panel */}
@@ -145,9 +149,9 @@ export function AuthShell({
           key={stepKey}
         >
           {children}
-          {entry && !formUpdates && (
+          {entry && !formUpdates && !intro && (
             <div className="af-mobile-updates">
-              <AuthTickerCard slot={intro ? "auth_signup" : "auth_login"} variant="compact" />
+              <AuthTickerCard slot="auth_login" variant="compact" />
             </div>
           )}
         </div>

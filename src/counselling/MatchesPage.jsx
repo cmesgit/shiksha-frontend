@@ -8,8 +8,10 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { getCounsellors, getMatches } from "../api/counselling";
 import { submitContactMessage } from "../api/contentApi";
+import JoinCounsellorLink from "./JoinCounsellorLink";
 import CounsellingShell, { initialsOf, gradOf, matchPercent, EXPERIENCE_LABELS } from "./CounsellingShell";
 
 // Same validation AdmissionHelpModal.jsx uses -- the backend (ContactMessage)
@@ -107,6 +109,7 @@ function CounsellorAlertForm() {
 export default function MatchesPage() {
   const navigate = useNavigate();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { openAuth } = useAuthModal();
   const [rows, setRows] = useState(null);      // [{counselor, match_score?, reasons?}]
   const [mode, setMode] = useState("loading"); // matched | directory
   const [error, setError] = useState("");
@@ -155,7 +158,7 @@ export default function MatchesPage() {
           <button className="sc-btn" onClick={() =>
             isAuthenticated
               ? navigate("/counselling/profile")
-              : navigate("/login", { state: { from: "/counselling/profile" } })
+              : openAuth({ reason: "counselling", next: "/counselling/profile" })
           }>
             Get my matches →
           </button>
@@ -174,6 +177,7 @@ export default function MatchesPage() {
           <Link to="/counselling/india" style={{ color: "#1b9c85", fontWeight: 700 }}>read the guides</Link>{" "}
           meanwhile.
           <CounsellorAlertForm />
+          <JoinCounsellorLink />
         </div>
       ) : (
         <div className="sc-grid2" style={{ marginTop: 18 }}>

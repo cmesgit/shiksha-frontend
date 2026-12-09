@@ -24,8 +24,9 @@
  *   dead "/app/skill" path.
  */
 import { useState, useEffect, useRef, useMemo, Fragment } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
 import { useToast } from "../contexts/ToastContext";
 import api from "../api/apiClient";
 import { APP_URL } from "../config/urls";
@@ -35,35 +36,13 @@ import { RatingStars, RatingSummary, MIN_REVIEWS } from "../components/skill/Rat
 import ReviewList, { RatingBreakdown } from "../components/skill/ReviewList";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ScribbleIcon from "../components/icons/ScribbleIcon";
 import "./ExpertProfilePage.css";
 
 const rupees = (p) => p === 0 ? "Free" : `₹${Math.round(p / 100)}`;
 const initials = (n) => (n || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
-const MODE_TEXT = { online: "Online only", home: "At the teacher's place", travel: "Travels to the learner" };
+const MODE_TEXT = { online: "Online only", home: "At the teacher's place", travel: "Home tutoring" };
 
-/* ── Auth-gate modal ─────────────────────────────────────────────────── */
-function AuthGateModal({ action, expertName, onClose }) {
-  const navigate = useNavigate();
-  const location = typeof window !== "undefined" ? window.location.pathname + window.location.search : "";
-  return (
-    <div className="ep-gate-overlay" onClick={onClose}>
-      <div className="ep-gate-card" onClick={e => e.stopPropagation()}>
-        <button className="ep-gate-close" onClick={onClose}>✕</button>
-        <div className="ep-gate-icon">🔒</div>
-        <h3>Sign in to {action === "message" ? "message" : "book a session with"} {expertName}</h3>
-        <p>Create a free account or log in — it takes less than a minute.</p>
-        <button className="ep-btn ep-btn--primary ep-btn--wide"
-          onClick={() => navigate(`/signup?next=${encodeURIComponent(location)}&action=${action}`)}>
-          Create free account
-        </button>
-        <button className="ep-btn ep-btn--ghost ep-btn--wide" style={{ marginTop: 8 }}
-          onClick={() => navigate(`/login?next=${encodeURIComponent(location)}&action=${action}`)}>
-          I already have an account
-        </button>
-      </div>
-    </div>
-  );
-}
 
 /* ── Inline message composer ─────────────────────────────────────────── */
 function MessageComposer({ teacherProfileId, expertName, onSent }) {
@@ -152,23 +131,37 @@ function AvailHeatmap({ avail }) {
 }
 
 /* ── Sidebar — About/Reviews tabs ────────────────────────────────────── */
-function ProfileSidebar({ avail, availLoaded, isAuthenticated, reviews, onSeeAllReviews }) {
+function ProfileSidebar({ avail, availLoaded, isAuthenticated, reviews, onSeeAllReviews, onSignIn, openSlots }) {
   return (
     <aside className="ep-sidebar">
       <div className="ep-sidebar__card">
-        <h3>This week's availability</h3>
-        {!isAuthenticated
-          ? <p className="ep-empty">Sign in to see real-time availability.</p>
-          : availLoaded ? <AvailHeatmap avail={avail} /> : <p className="ep-empty">Loading…</p>}
+        <h3><ScribbleIcon name="calendar" size={16} /> This week's availability</h3>
+        {!isAuthenticated ? (
+          /* The panel already tells a guest how many slots are open, so this
+             card used to contradict it ("sign in to see availability") with
+             no way to act on it. Now it says the count and offers the door. */
+          <div className="ep-sidebar__gate">
+            <p>
+              {openSlots > 0
+                ? `${openSlots} open slot${openSlots === 1 ? "" : "s"} this week. Sign in to see the times and pick one.`
+                : "Sign in to see the times this teacher has opened."}
+            </p>
+            <button type="button" className="ep-btn ep-btn--ghost ep-btn--sm" onClick={onSignIn}>
+              Sign in to see times
+            </button>
+          </div>
+        ) : availLoaded ? <AvailHeatmap avail={avail} /> : <p className="ep-empty">Loading…</p>}
       </div>
       {reviews.length > 0 && (
         <div className="ep-sidebar__card">
-          <h3>Recent reviews</h3>
+          <h3><ScribbleIcon name="star" size={16} /> Recent reviews</h3>
           <div className="ep-sidebar__reviews">
             {reviews.slice(0, 3).map(r => (
               <div key={r.id} className="ep-sidebar__review">
                 <RatingStars value={r.rating} size={12} />
-                <p>"{(r.body || "").slice(0, 90)}{(r.body || "").length > 90 ? "…" : ""}"</p>
+                {(r.body || "").trim()
+                  ? <p>“{r.body.trim().slice(0, 110)}{r.body.trim().length > 110 ? "…" : ""}”</p>
+                  : <p className="ep-sidebar__nocomment">No written comment</p>}
               </div>
             ))}
           </div>
@@ -182,9 +175,9 @@ function ProfileSidebar({ avail, availLoaded, isAuthenticated, reviews, onSeeAll
 /* ══════════════════════════════════════════════════════ MAIN ═══════════ */
 export default function ExpertProfilePage() {
   const { id }   = useParams();
-  const navigate = useNavigate();
   const [sp]     = useSearchParams();
   const { isAuthenticated, activeProfile } = useAuth();
+  const { openAuth } = useAuthModal();
   const { showToast } = useToast();
 
   const [expert, setExpert]   = useState(null);
@@ -230,7 +223,6 @@ export default function ExpertProfilePage() {
     return () => ro.disconnect();
   }, [expert]);
   const [activeTab, setTab]   = useState("about");
-  const [gate, setGate]       = useState(null);     // "message" | "book" | null
   const [msgSent, setMsgSent] = useState(false);
   const [showComposer, setShowComposer] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
@@ -272,12 +264,12 @@ export default function ExpertProfilePage() {
   }, [id, isAuthenticated]);
 
   const handleMessageClick = () => {
-    if (!isAuthenticated) { setGate("message"); return; }
+    if (!isAuthenticated) { openAuth({ reason: "message", subject: expert?.name, next: `/experts/${id}?action=message` }); return; }
     setShowComposer(true);
   };
 
   const handleBookClick = (listingId) => {
-    if (!isAuthenticated) { setGate("book"); return; }
+    if (!isAuthenticated) { openAuth({ reason: "book", subject: expert?.name, next: `/experts/${id}?action=book` }); return; }
     if (listingId) setPreselectedListing(listingId);
     setTab("book");
   };
@@ -303,7 +295,7 @@ export default function ExpertProfilePage() {
   };
 
   const handleEnrollCourse = async (course) => {
-    if (!isAuthenticated) { navigate(`/login?next=/experts/${id}&action=enroll`); return; }
+    if (!isAuthenticated) { openAuth({ reason: "enroll", subject: course?.title, next: `/experts/${id}` }); return; }
     try {
       await api.post(`/skill/courses/${course.id}/enroll/`, {});
       window.location.href = APP_URL + "/";
@@ -363,13 +355,14 @@ export default function ExpertProfilePage() {
           anyone. The hero is a CARD in the content column now rather than a
           full-bleed band, which is both what the design specifies and what
           makes room for the panel beside it. */}
-      <button className="ep-back" onClick={() => navigate("/skill/browse")}>← All teachers</button>
+      {/* The page's own "← All teachers" link is gone: the site-wide back
+          button (components/BackButton.jsx) now sits under the nav on every
+          page, and two back controls on one screen disagree about where
+          "back" is. */}
 
       <div className="ep-layout">
         <section className="ep-hero">
-        <span className="ep-hero__grid" aria-hidden="true" />
-        <span className="ep-hero__glow ep-hero__glow--1" aria-hidden="true" />
-        <span className="ep-hero__glow ep-hero__glow--2" aria-hidden="true" />
+          <span className="ep-hero__cover" aria-hidden="true" />
           <div className="ep-hero__card">
             <div className="ep-hero__col1">
               <div className="ep-hero__photo">
@@ -378,66 +371,60 @@ export default function ExpertProfilePage() {
                   : <span className="ep-hero__initials">{initials(expert.name)}</span>}
                 {expert.intro_video_embed_url && (
                   <button type="button" className="ep-hero__introBtn" onClick={() => setShowIntro(v => !v)}>
-                    <i>▶</i> Watch intro
+                    <ScribbleIcon name="play" size={12} /> {showIntro ? "Hide intro" : "Watch intro"}
                   </button>
                 )}
               </div>
               {/* "✓ Verified" and "TOP RATED" were CUT, not hidden. Nothing in
                   the backend ever writes ExpertProfile.badges — there is no
                   admin action, no signal, no management command — so both
-                  were permanently dead, and a reader of this file could not
-                  tell that from the guard. If badges gain a writer, restore
-                  them deliberately rather than finding them switched on by a
-                  data change nobody connected to this screen. */}
-              {showIntro && expert.intro_video_embed_url && (
-                <div className="ep-hero__introFrame">
-                  <iframe src={expert.intro_video_embed_url} title="Intro video" allow="autoplay; fullscreen" />
-                </div>
-              )}
+                  were permanently dead. If badges gain a writer, restore them
+                  deliberately. */}
             </div>
 
-            {/* Col 2 — identity + stats */}
             <div className="ep-hero__col2">
-              <div className="ep-hero__label">Expert · {expert.cat}</div>
+              {expert.cat && <div className="ep-hero__label">{expert.cat}</div>}
               <h1 className="ep-hero__name">{expert.name}</h1>
-              <p className="ep-hero__title">{expert.title}</p>
-              <div className="ep-tags">{expert.skills?.map(s => <span key={s} className="ep-tag">{s}</span>)}</div>
+              {expert.title && <p className="ep-hero__title">{expert.title}</p>}
+              {expert.skills?.length > 0 && (
+                <div className="ep-tags">{expert.skills.map(s => <span key={s} className="ep-tag">{s}</span>)}</div>
+              )}
 
-              <div className="ep-stats">
-                <div className="ep-stat">
-                  {/* "New", not an em-dash. MIN_REVIEWS is 5 and most experts
-                      sit below it, so this is the COMMON case, not an edge
-                      one — and "—" reads as "no rating data" or even as a bad
-                      score, when the honest meaning is "not enough reviews
-                      yet". The design has no state for it at all. */}
-                  <div className="ep-stat__val">
-                    {reviewsCount >= MIN_REVIEWS
-                      ? avgRating.toFixed(1)
-                      : <span className="ep-stat__new">New</span>}
-                  </div>
-                  <div className="ep-stat__label">
-                    {reviewsCount >= MIN_REVIEWS
-                      ? `Rating (${reviewsCount})`
-                      : reviewsCount === 0
-                        ? "No reviews yet"
-                        : `${reviewsCount} review${reviewsCount === 1 ? "" : "s"} so far`}
-                  </div>
-                </div>
-                <div className="ep-stat">
-                  <div className="ep-stat__val">{expert.sessions ?? 0}</div>
-                  <div className="ep-stat__label">Sessions</div>
-                </div>
-                <div className="ep-stat">
-                  <div className="ep-stat__val">{expert.experience_years != null ? expert.experience_years : "—"}</div>
-                  <div className="ep-stat__label">Years experience</div>
-                </div>
-                <div className="ep-stat">
-                  <div className="ep-stat__val" style={{ fontSize: 13 }}>{(expert.languages || []).join(", ") || "—"}</div>
-                  <div className="ep-stat__label">Languages</div>
-                </div>
-              </div>
+              {/* Facts as pills, and only the ones that exist — the old
+                  four-column table printed "—" for missing experience and
+                  squeezed three languages into a 90px cell. "New" below
+                  MIN_REVIEWS is deliberate: an average of one review is not a
+                  rating. */}
+              <ul className="ep-facts">
+                <li>
+                  <ScribbleIcon name="star" size={15} />
+                  {reviewsCount >= MIN_REVIEWS
+                    ? <><b>{avgRating.toFixed(1)}</b> · {reviewsCount} reviews</>
+                    : reviewsCount === 0
+                      ? <><b>New</b> · no reviews yet</>
+                      : <><b>New</b> · {reviewsCount} review{reviewsCount === 1 ? "" : "s"} so far</>}
+                </li>
+                <li><ScribbleIcon name="users" size={15} /><b>{expert.sessions ?? 0}</b> session{expert.sessions === 1 ? "" : "s"} taught</li>
+                {expert.experience_years > 0 && (
+                  <li><ScribbleIcon name="award" size={15} /><b>{expert.experience_years}</b> yr{expert.experience_years === 1 ? "" : "s"} experience</li>
+                )}
+                {(expert.languages || []).length > 0 && (
+                  <li><ScribbleIcon name="globe" size={15} />{expert.languages.join(", ")}</li>
+                )}
+                {locationLine && <li><ScribbleIcon name="location" size={15} />{locationLine}</li>}
+                {/* Cancellation policy (backend skills/cancellation.py): 2+
+                    late cancellations or no-shows by the teacher in 30 days. */}
+                {expert.cancels_often && (
+                  <li className="ep-facts__warn"><ScribbleIcon name="info" size={15} />Cancels often</li>
+                )}
+              </ul>
             </div>
           </div>
+          {showIntro && expert.intro_video_embed_url && (
+            <div className="ep-hero__introFrame">
+              <iframe src={expert.intro_video_embed_url} title="Intro video" allow="autoplay; fullscreen" />
+            </div>
+          )}
           {showComposer && !msgSent && (
             <MessageComposer
               teacherProfileId={expert.teacher_profile_id}
@@ -450,48 +437,41 @@ export default function ExpertProfilePage() {
 
         <aside className="ep-panelWrap">
               <div className="ep-panel">
-                <div className="ep-panel__price">{heroPrice === 0 ? "Free" : `₹${heroPrice}`}</div>
-                {/* NOT "from". This panel prices the DEFAULT listing — the
-                    one the booking form preselects and the one the server
-                    charges for when the client names none — which is not
-                    necessarily the cheapest. Here that is the ₹900 guitar
-                    lesson while the ₹500 tabla taster is the floor, so
-                    "from ₹900" was simply false. "from" belongs on the
-                    directory card, which really does show min(listings). */}
-                <div className="ep-panel__sub">
-                  {multi ? `${primaryListing?.title || "Default skill"} · per 60-min session`
-                         : "per 60-min session"}
+                <div className="ep-panel__top">
+                  <div className="ep-panel__price">{heroPrice === 0 ? "Free" : `₹${heroPrice}`}</div>
+                  {/* NOT "from": this prices the DEFAULT listing — the one the
+                      form preselects and the server charges for when the
+                      client names none — which is not necessarily the
+                      cheapest. "from" belongs on the directory card. */}
+                  <div className="ep-panel__sub">
+                    {multi ? `${primaryListing?.title || "Default skill"} · per 60-min session`
+                           : "per 60-min session"}
+                  </div>
                 </div>
-                <div className="ep-panel__chips">
+                <ul className="ep-panel__chips">
                   {expert.open_slots_week != null && (
-                    <span className={`ep-panel__chip${expert.open_slots_week > 0 ? " on" : ""}`}>
-                      <i />{expert.open_slots_week > 0 ? `${expert.open_slots_week} open slots this week` : "No open slots this week"}
-                    </span>
+                    <li className={expert.open_slots_week > 0 ? "on" : ""}>
+                      <ScribbleIcon name="clock" size={15} />
+                      {expert.open_slots_week > 0 ? `${expert.open_slots_week} open slots this week` : "No open slots this week"}
+                    </li>
                   )}
-                  {locationLine && <span className="ep-panel__chip">📍 {locationLine}</span>}
-                  {/* Cancellation policy (backend skills/cancellation.py). */}
-                  <span className="ep-panel__chip">📅 Free cancellation up to {expert.cancel_notice_hours ?? 12} h before</span>
-                  {expert.cancels_often && (
-                    // 2+ late cancellations or no-shows by the teacher in 30 days.
-                    <span className="ep-panel__chip ep-panel__chip--warn">⚠ Cancels often</span>
-                  )}
-                  {/* The design's "Goal: …" chip is CUT. mastery_target is an
-                      integer field, so this rendered a bare "🎯 3" — a number
-                      with no unit and no label, which tells a visitor nothing. */}
-                </div>
+                  {locationLine && <li><ScribbleIcon name="location" size={15} />{locationLine}</li>}
+                  <li><ScribbleIcon name="video" size={15} />One-on-one, 60 minutes</li>
+                  <li><ScribbleIcon name="calendar" size={15} />Free cancellation up to {expert.cancel_notice_hours ?? 12} h before</li>
+                </ul>
                 <button className="ep-btn ep-btn--primary ep-btn--wide" onClick={() => handleBookClick(null)}>
-                  📅 Book a session
+                  <ScribbleIcon name="calendar" size={16} /> Book a session
                 </button>
                 {!showComposer && (
-                  <button className="ep-btn ep-btn--ghost ep-btn--wide" style={{ marginTop: 8 }} onClick={handleMessageClick}>
-                    💬 Message
+                  <button className="ep-btn ep-btn--ghost ep-btn--wide" onClick={handleMessageClick}>
+                    <ScribbleIcon name="message" size={16} /> Message {expert.name.split(" ")[0]}
                   </button>
                 )}
-                {/* "Free 15-min intro on your first session" was CUT: nothing
-                    implements it. There is no intro-session type, no free
-                    first booking, and no code path that discounts one. It is
-                    a promise the product cannot keep, shown at the exact
-                    moment someone decides to book. */}
+                {/* True to CreateOrderView: settlement is learner -> expert
+                    directly and only after the request is accepted. */}
+                <p className="ep-panel__hint">
+                  <ScribbleIcon name="lock" size={13} /> Nothing to pay now — you pay the teacher directly once they confirm.
+                </p>
               </div>
         </aside>
 
@@ -507,14 +487,14 @@ export default function ExpertProfilePage() {
         ))}
       </div>
 
-      <div className="ep-body">
+      <div className="ep-body" key={activeTab}>
         {activeTab === "about" && (
           <div className="ep-2col">
             <div className="ep-about">
               <section className="ep-section">
                 <h2>About {expert.name.split(" ")[0]}</h2>
                 <p>{expert.bio || "No bio available."}</p>
-                {expert.education && <p className="ep-education">🎓 {expert.education}</p>}
+                {expert.education && <p className="ep-education"><ScribbleIcon name="graduation-cap" size={16} /> {expert.education}</p>}
               </section>
 
               {expert.experience_timeline?.length > 0 && (
@@ -557,7 +537,9 @@ export default function ExpertProfilePage() {
                 </ul>
               </section>
             </div>
-            <ProfileSidebar avail={avail} availLoaded={availLoaded} isAuthenticated={isAuthenticated} reviews={newestReviews} onSeeAllReviews={() => setTab("reviews")} />
+            <ProfileSidebar avail={avail} availLoaded={availLoaded} isAuthenticated={isAuthenticated} reviews={newestReviews}
+              onSeeAllReviews={() => setTab("reviews")} openSlots={expert.open_slots_week || 0}
+              onSignIn={() => openAuth({ reason: "book", subject: expert?.name, next: `/experts/${id}?action=book` })} />
           </div>
         )}
 
@@ -580,7 +562,9 @@ export default function ExpertProfilePage() {
               />
               <ReviewList reviews={reviews} />
             </section>
-            <ProfileSidebar avail={avail} availLoaded={availLoaded} isAuthenticated={isAuthenticated} reviews={newestReviews} onSeeAllReviews={() => {}} />
+            <ProfileSidebar avail={avail} availLoaded={availLoaded} isAuthenticated={isAuthenticated} reviews={[]}
+              onSeeAllReviews={() => {}} openSlots={expert.open_slots_week || 0}
+              onSignIn={() => openAuth({ reason: "book", subject: expert?.name, next: `/experts/${id}?action=book` })} />
           </div>
         )}
 
@@ -592,7 +576,7 @@ export default function ExpertProfilePage() {
                 <h2>Sign in to book a session</h2>
                 <p style={{ color: "var(--sk-body, #5e7469)" }}>Create a free account — it only takes a minute.</p>
                 <button className="ep-btn ep-btn--primary ep-btn--wide"
-                  onClick={() => navigate(`/signup?next=/experts/${id}&action=book`)}>
+                  onClick={() => openAuth({ reason: "book", subject: expert?.name, next: `/experts/${id}?action=book` })}>
                   Create free account
                 </button>
               </div>
@@ -600,7 +584,6 @@ export default function ExpertProfilePage() {
       </div>
       </div>
 
-      {gate && <AuthGateModal action={gate} expertName={expert.name} onClose={() => setGate(null)} />}
     </div>
 
       <Footer />
@@ -702,7 +685,7 @@ function BookForm({ expert, onBook, avail, availLoaded, initialListing }) {
     const payTo = confirmation?.payTo;
     return (
       <div className="ep-book-card ep-book-card--done">
-        <div className="ep-book-card__icon">🎉</div>
+        <div className="ep-book-card__icon"><ScribbleIcon name="check" size={28} /></div>
         <h2>Request sent to {first}</h2>
         <p>
           {first} will review your request and confirm the slot. Once it's accepted,
@@ -798,9 +781,12 @@ function BookForm({ expert, onBook, avail, availLoaded, initialListing }) {
       {/* What the learner agrees to by requesting — the same rule the server
           enforces (backend skills/cancellation.py). */}
       <p className="ep-book-policy">
-        Cancel for free until {expert.cancel_notice_hours ?? 12} hours before the session, or move it to another
-        time once. Later than that counts as a late cancellation and {expert.name.split(" ")[0]} may keep any
-        payment. Three late cancellations or missed sessions in 30 days pause new bookings for 7 days.
+        <ScribbleIcon name="info" size={14} />
+        <span>
+          Cancel for free until {expert.cancel_notice_hours ?? 12} hours before the session, or move it to another
+          time once. Later than that counts as a late cancellation and {expert.name.split(" ")[0]} may keep any
+          payment. Three late cancellations or missed sessions in 30 days pause new bookings for 7 days.
+        </span>
       </p>
 
       {msg && <div className={`ep-book-msg ${msg.startsWith("✓") ? "ok" : "err"}`}>{msg}</div>}

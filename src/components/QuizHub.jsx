@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "../contexts/AuthContext";
 import ScribbleIcon from "./icons/ScribbleIcon";
-import { HeroDeco, HeroVisual } from "./hero/HeroLook";
-import { QuizArt } from "./hero/HeroArt";
+import { HeroDeco, HeroPhoto } from "./hero/HeroLook";
+import heroPhoto from "../assets/hero/hero-quiz.webp";
 import {
   applyReview,
   buildAnswerPayload,
@@ -65,29 +65,32 @@ const QUIZ_PAGE_CSS = `
    ============================================================================ */
 
 .quiz-page{
-  --qz-emerald:#0F9D6B;
-  --qz-emerald-dark:#0B5B3E;
-  --qz-emerald-soft:#E7F6EE;
-  --qz-ink:#0B2E20;
-  --qz-ink-2:#2B4237;
-  --qz-body:#5E7469;
-  --qz-peach:#F6FAF7;
-  --qz-line:#EDF3EE;
-  --qz-line-2:#DFEAE3;
+  /* Derived from the sitewide palette in src/css/theme.css, so the quiz hub
+     cannot drift from the homepage the way the forum and Explore had. Keep
+     every value a var() — a literal here is how the drift starts. */
+  --qz-emerald:var(--sk-green);
+  --qz-emerald-dark:var(--sk-green-dark);
+  --qz-emerald-soft:var(--sk-mint);
+  --qz-ink:var(--sk-ink);
+  --qz-ink-2:var(--sk-ink-2);
+  --qz-body:var(--sk-body);
+  --qz-peach:var(--sk-paper);
+  --qz-line:var(--sk-line);
+  --qz-line-2:var(--sk-line-2);
   --qz-white:#fff;
 
-  --qz-violet:#7C5CFC;
-  --qz-blue:#3b82f6;
-  --qz-red:#E14D2A;
-  --qz-gold:#FFB21D;
-  --qz-teal:#12b3a6;
-  --qz-pink:#ec4e86;
+  --qz-violet:var(--sk-violet);
+  --qz-blue:var(--sk-blue);
+  --qz-red:var(--sk-red);
+  --qz-gold:var(--sk-gold);
+  --qz-teal:var(--sk-teal);
+  --qz-pink:var(--sk-pink);
 
-  --qz-font:'Poppins', system-ui, -apple-system, sans-serif;
+  --qz-font:var(--sk-font);
 
-  --qz-sh-sm:0 6px 22px rgba(11,46,32,.06);
-  --qz-sh:0 18px 46px rgba(11,91,62,.12);
-  --qz-sh-lg:0 30px 70px rgba(11,46,32,.14);
+  --qz-sh-sm:var(--sk-sh-sm);
+  --qz-sh:var(--sk-sh);
+  --qz-sh-lg:var(--sk-sh-lg);
 
   /* recommendation-cover treatment — tune these three in one place */
   --qz-cover-blur:6px;        /* higher = softer. 4px reads sharp, 12px reads abstract */
@@ -95,10 +98,10 @@ const QUIZ_PAGE_CSS = `
   --qz-cover-veil:.66;        /* white fade at the bottom, keeps the pill legible */
 
   /* question-status palette used by the navigator + review */
-  --qz-st-answered:#0F9D6B;
-  --qz-st-review:#7C5CFC;
+  --qz-st-answered:var(--sk-green);
+  --qz-st-review:var(--sk-violet);
   --qz-st-skipped:#F0A202;
-  --qz-st-wrong:#E14D2A;
+  --qz-st-wrong:var(--sk-red);
 
   font-family:var(--qz-font);
   color:var(--qz-ink);
@@ -120,7 +123,7 @@ const QUIZ_PAGE_CSS = `
 .quiz-page a{color:inherit;text-decoration:none}
 .quiz-page svg{display:block}
 .quiz-page ::selection{background:var(--qz-emerald);color:#fff}
-.quiz-page button{font-family:inherit}
+.quiz-page button,.quiz-page input,.quiz-page select,.quiz-page textarea{font-family:inherit}
 
 .quiz-page .qz-wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .quiz-page .qz-sec{position:relative;padding:clamp(56px,7.5vw,100px) 0}
@@ -2353,7 +2356,8 @@ export default function QuizHub() {
         <IconSprite />
 
         {/* ==================== 1 · HERO ==================== */}
-        <section className="fh-hero qz-fh hl-scope">
+        <section className="fh-hero qz-fh hl-scope has-photo">
+          <HeroPhoto src={heroPhoto} />
           <HeroDeco />
           <div className="fh-wrap">
             <div className="fh-body qz-rv">
@@ -2404,7 +2408,6 @@ export default function QuizHub() {
             </div>
 
             {/* Same hero look as the forum, blogs and Explore (components/hero). */}
-            <HeroVisual art={<QuizArt />} />
           </div>
         </section>
 

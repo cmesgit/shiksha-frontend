@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useExplore } from "../ExploreStore";
 import { useAuth } from "../../contexts/AuthContext";
+import { useAuthModal } from "../../contexts/AuthModalContext";
 import { toggleLike as toggleLikeApi } from "../exploreApi";
 import { CategoryIcon } from "./categoryIcons";
 import ScribbleIcon from "../../components/icons/ScribbleIcon";
@@ -76,7 +77,7 @@ export const fileGlyph = (ft) => ({ PDF: "PDF", DOCX: "DOC", PPT: "PPT" }[ft] ||
 
 // #rrggbb -> rgba(..., alpha), for the tinted icon chips.
 export function tint(hex, alpha) {
-  const h = (hex || "#125027").replace("#", "");
+  const h = (hex || "var(--sk-green-dark)").replace("#", "");
   const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
@@ -89,6 +90,7 @@ export function LikeButton({ doc, className = "" }) {
   // own. Without it a logged-out heart click 401s and apiClient's interceptor
   // hard-navigates the tab to /login with no `next`, losing the document.
   const { isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
   const nav = useNavigate();
   const [liked, setLiked] = useState(!!doc.is_liked);
   const [count, setCount] = useState(doc.likes_count ?? 0);
@@ -104,8 +106,7 @@ export function LikeButton({ doc, className = "" }) {
     e.stopPropagation();
     if (busy) return;
     if (!isAuthenticated) {
-      const back = window.location.pathname + window.location.search;
-      nav(`/login?next=${encodeURIComponent(back)}`);
+      openAuth({ mode: "login", reason: "community" });
       return;
     }
     setBusy(true);
@@ -150,7 +151,7 @@ export function DocCard({ doc }) {
   const nav = useNavigate();
   const { isSaved, toggleSave } = useExplore();
   const meta = doc.typeMeta || {};
-  const cover = `linear-gradient(135deg, ${meta.color || "#125027"}, #003223)`;
+  const cover = `linear-gradient(135deg, ${meta.color || "var(--sk-green-dark)"}, var(--sk-green-deep))`;
   const saved = isSaved(doc.id);
 
   return (
@@ -198,7 +199,7 @@ export function DocCard({ doc }) {
 export function MiniDocCard({ doc }) {
   const nav = useNavigate();
   const meta = doc.typeMeta || {};
-  const color = meta.color || "#125027";
+  const color = meta.color || "var(--sk-green-dark)";
   return (
     <article className="exp-doc-mini" onClick={() => nav(`/explore/doc/${doc.id}`)}>
       <div className="ic" style={{ background: tint(color, 0.13), border: `1px solid ${tint(color, 0.2)}`, color }}>
@@ -230,7 +231,7 @@ export function AuthorCard({ author }) {
 // ── collection card ───────────────────────────────────────────────────────────
 export function CollectionCard({ collection }) {
   const nav = useNavigate();
-  const bg = `linear-gradient(135deg, ${collection.color || "#125027"}, #003223)`;
+  const bg = `linear-gradient(135deg, ${collection.color || "var(--sk-green-dark)"}, var(--sk-green-deep))`;
   return (
     <article className="exp-col" style={{ background: bg }} onClick={() => nav(`/explore/collections/${collection.id}`)}>
       <div>
