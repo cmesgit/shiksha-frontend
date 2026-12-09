@@ -1,0 +1,158 @@
+/* Universities list + compare tray — mirrors the Admission Abroad board's
+   <!-- LIST --> and <!-- COMPARE TRAY --> blocks. Every value is copied from
+   the board's inline styles / <style> block. Prefix: axl-. */
+
+html:has(.axl-page) { overflow-x: clip }
+
+.axl-page, .axl-page *, .axl-tray, .axl-tray * { box-sizing: border-box }
+.axl-page input, .axl-page select, .axl-page textarea, .axl-page button,
+.axl-tray input, .axl-tray button { font-family: Poppins, sans-serif }
+.axl-page a { color: #125027; text-decoration: none }
+.axl-page a:hover { color: #0d7a67; text-decoration: underline }
+.axl-page :focus-visible, .axl-tray :focus-visible { outline: 2px solid #0d7a67; outline-offset: 2px; border-radius: 6px }
+
+/* The shell wraps children in .sc-wrap (padding clamp(18,2.5vw,26) top, clamp(36,5vw,56)
+   bottom, 1280 max). The board's page is full-bleed, so cancel all of that. */
+.axl-page {
+  margin: calc(-1 * clamp(18px, 2.5vw, 26px)) calc(50% - 50vw) calc(-1 * clamp(36px, 5vw, 56px));
+  min-height: 100vh; background-color: #fbfcfb;
+  background-image: linear-gradient(rgba(16,40,24,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(16,40,24,.04) 1px, transparent 1px);
+  background-size: 60px 60px; font-family: Poppins, sans-serif; color: #16281a; padding-bottom: 90px; line-height: normal;
+}
+.axl-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0 }
+
+/* breadcrumb */
+.axl-crumbbar { background: #fff; border-bottom: 1px solid rgba(18,45,30,.09) }
+.axl-crumb { max-width: 1240px; margin: 0 auto; padding: 12px clamp(16px,3.5vw,28px); display: flex; flex-wrap: wrap; gap: 7px; font: 600 12.5px Poppins, sans-serif; color: rgba(20,32,26,.7) }
+.axl-crumb-i { display: flex; gap: 7px; align-items: center }
+.axl-page a.axl-crumb-link { text-align: center; background: none; border: none; padding: 0; cursor: pointer; color: #125027; font: 700 12.5px Poppins, sans-serif }
+.axl-page a.axl-crumb-link:hover { color: #125027; text-decoration: none }
+.axl-crumb-cur { font-weight: 500 }
+.axl-crumb-sep { color: rgba(20,32,26,.5) }
+
+/* hero band */
+.axl-hero { background-color: #fbfcfb;
+  background-image: radial-gradient(700px 360px at 92% 0%, rgba(34,139,96,.14), transparent 70%), radial-gradient(520px 300px at 0% 100%, rgba(255,166,77,.18), transparent 70%), linear-gradient(90deg, rgba(255,255,255,.75), transparent 22%);
+  border-bottom: 1px solid rgba(18,45,30,.06) }
+.axl-hero-in { max-width: 1280px; margin: 0 auto; padding: clamp(26px,4vw,40px) clamp(16px,3.5vw,28px) clamp(22px,3vw,30px) }
+.axl-h1 { font: 800 clamp(24px,3vw,34px) Poppins, sans-serif; color: #125027; margin: 0 0 6px; letter-spacing: -.6px }
+.axl-hero-sub { font: 500 13.5px Poppins, sans-serif; color: rgba(20,32,26,.72); margin: 0 }
+
+.axl-main { max-width: 1280px; margin: 0 auto; padding: 20px clamp(16px,3.5vw,28px) 0 }
+.axl-filterbtn { display: none; align-items: center; gap: 8px; margin: 0 0 12px; padding: 9px 16px; border: 1.5px solid #125027; border-radius: 100px; background: #fff; font: 700 13px Poppins, sans-serif; color: #125027; cursor: pointer }
+.axl-cols { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start }
+
+/* sidebar */
+.axl-aside { flex: 1 1 250px; max-width: 100%; background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 18px }
+.axl-aside-head { display: flex; justify-content: space-between; align-items: center }
+.axl-aside-h { font: 800 14px Poppins, sans-serif; margin: 0 }
+.axl-clear-s { background: none; border: none; font: 700 12px Poppins, sans-serif; color: #A85200; cursor: pointer; padding: 0 }
+.axl-fs { border: none; margin: 0; padding: 0; min-width: 0 }
+.axl-lg { font: 700 11px Poppins, sans-serif; color: rgba(20,32,26,.7); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; padding: 0 }
+.axl-opts { display: flex; flex-direction: column; gap: 2px }
+.axl-opts-c { max-height: 230px; overflow-y: auto }
+.axl-opts-g { max-height: 250px; overflow-y: auto }
+.axl-opt { display: flex; align-items: center; gap: 9px; padding: 5px 0; font: 500 13px Poppins, sans-serif; color: #14201a; cursor: pointer }
+.axl-opt input { accent-color: #125027; width: 15px; height: 15px; margin: 3px 3px 3px 4px }
+.axl-opt-t { flex: 1 }
+.axl-opt-n { font-size: 11.5px; color: rgba(20,32,26,.66) }
+.axl-find { width: 100%; padding: 8px 11px; border: 1px solid rgba(18,45,30,.2); border-radius: 8px; font: 500 12.5px Poppins, sans-serif; margin-bottom: 6px }
+.axl-opt-b { display: flex; align-items: center; gap: 9px; font: 600 13px Poppins, sans-serif; color: #14201a; cursor: pointer }
+.axl-opt-b input { accent-color: #125027; width: 15px; height: 15px; margin: 3px 3px 3px 4px }
+.axl-opt-b-first { padding-top: 12px; border-top: 1px solid rgba(18,45,30,.08) }
+
+/* results column */
+.axl-res { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px }
+.axl-bar { background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 14px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.axl-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; background: #f4f7f4; border-radius: 9px; padding: 8px 12px }
+.axl-search input { flex: 1; min-width: 0; border: none; background: transparent; font: 500 13px Poppins, sans-serif; outline: none; margin: 0; padding: 0 }
+.axl-sort { display: flex; align-items: center; gap: 8px; font: 600 12.5px Poppins, sans-serif; color: rgba(20,32,26,.72) }
+.axl-sort select { padding: 8px 10px; border: 1px solid rgba(18,45,30,.2); border-radius: 8px; font: 600 12.5px Poppins, sans-serif; color: #14201a; background: #fff }
+.axl-view { display: flex; border: 1px solid rgba(18,45,30,.2); border-radius: 9px; overflow: hidden }
+.axl-view button { padding: 7px 12px; border: none; font: 600 12px Poppins, sans-serif; cursor: pointer; background: #fff; color: #125027 }
+.axl-view button[aria-pressed="true"] { background: #125027; color: #fff }
+
+.axl-pills { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; scrollbar-width: none }
+.axl-pills::-webkit-scrollbar { display: none }
+.axl-pill { padding: 7px 14px; border-radius: 100px; white-space: nowrap; font: 600 12.5px Poppins, sans-serif; cursor: pointer; border: 1px solid rgba(18,45,30,.18); background: #fff; color: #14201a }
+.axl-pill[aria-pressed="true"] { border-color: #125027; background: #125027; color: #fff }
+
+.axl-chips { display: flex; flex-wrap: wrap; gap: 7px }
+.axl-chip { padding: 6px 11px; border-radius: 100px; border: 1px solid #125027; background: rgba(18,80,39,.07); font: 600 12px Poppins, sans-serif; color: #125027; cursor: pointer }
+.axl-clear { padding: 6px 4px; border: none; background: none; font: 700 12px Poppins, sans-serif; color: #A85200; cursor: pointer; text-decoration: underline }
+
+/* fee badges */
+.axl-fee { font: 700 11px Poppins, sans-serif; border-radius: 100px; padding: 3px 10px; white-space: nowrap }
+.axl-fee-published { color: #125027; background: #e8f2ea }
+.axl-fee-policy { color: #8A4300; background: #FFF1E0 }
+.axl-fee-none { color: #6b3b00; background: #fde9d4 }
+
+/* compact */
+.axl-rows { background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 14px; overflow: hidden }
+.axl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid rgba(18,45,30,.08) }
+.axl-row-qs { width: 46px; flex: none; font: 800 13px Poppins, sans-serif; color: #8A4300 }
+.axl-row-tx { flex: 1 1 260px; min-width: 0 }
+.axl-page a.axl-row-name { display: inline-block; background: none; border: none; padding: 0; text-align: left; font: 700 14px/1.35 Poppins, sans-serif; color: #14201a; cursor: pointer }
+.axl-page a.axl-row-name:hover { color: #125027; text-decoration: underline }
+.axl-row-sub { font: 500 12px Poppins, sans-serif; color: rgba(20,32,26,.7); margin-top: 2px }
+.axl-cmp { display: flex; align-items: center; gap: 6px; font: 600 12px Poppins, sans-serif; color: rgba(20,32,26,.74); cursor: pointer }
+.axl-cmp input { accent-color: #125027; margin: 3px 3px 3px 4px }
+.axl-page a.axl-vbtn { display: inline-block; text-align: center; padding: 7px 14px; font: 700 12px Poppins, sans-serif; color: #125027; background: #fff; border: 1.5px solid #125027; border-radius: 8px; cursor: pointer }
+.axl-page a.axl-vbtn:hover { color: #125027; text-decoration: none }
+
+/* detailed card */
+.axl-card { background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 16px; padding: 18px; display: flex; flex-wrap: wrap; gap: 16px }
+.axl-flag { width: 56px; height: 56px; border-radius: 12px; background: #eaf5ee; display: flex; align-items: center; justify-content: center; flex: none; font-size: 28px }
+.axl-body { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px }
+.axl-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.axl-qs { font: 800 11px Poppins, sans-serif; color: #fff; background: #8A4300; border-radius: 100px; padding: 3px 10px }
+.axl-cont { font: 600 11px Poppins, sans-serif; color: #125027; background: #e8f2ea; border-radius: 100px; padding: 3px 10px }
+.axl-name { margin: 0; font: 700 17px/1.3 Poppins, sans-serif }
+.axl-page a.axl-name-b { display: inline; background: none; border: none; padding: 0; text-align: left; font: 700 17px/1.3 Poppins, sans-serif; color: #14201a; cursor: pointer; text-wrap: pretty }
+.axl-page a.axl-name-b:hover { color: #125027; text-decoration: underline }
+.axl-loc { font: 500 12.5px Poppins, sans-serif; color: rgba(20,32,26,.72) }
+.axl-tags { display: flex; flex-wrap: wrap; gap: 6px }
+.axl-tag { font: 600 11px Poppins, sans-serif; color: #125027; background: #f4f7f4; border: 1px solid #d8e6c8; border-radius: 6px; padding: 3px 8px }
+.axl-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 10px; border-top: 1px dashed rgba(18,45,30,.14); font: 500 12px Poppins, sans-serif; color: rgba(20,32,26,.72) }
+.axl-foot b { color: #14201a }
+.axl-side { flex: 0 1 170px; display: flex; flex-direction: column; gap: 8px; justify-content: center; flex-wrap: wrap }
+.axl-help { padding: 10px; font: 700 12.5px Poppins, sans-serif; color: #fff; background: #A85200; border: none; border-radius: 9px; cursor: pointer }
+.axl-help:hover { background: #8A4300 }
+.axl-page a.axl-details { display: block; text-align: center; padding: 9px; font: 700 12.5px Poppins, sans-serif; color: #125027; background: #fff; border: 1.5px solid #125027; border-radius: 9px; cursor: pointer }
+.axl-page a.axl-details:hover { background: #f4f7f4; color: #125027; text-decoration: none }
+.axl-addcmp { display: flex; align-items: center; justify-content: center; gap: 7px; font: 600 12px Poppins, sans-serif; color: rgba(20,32,26,.74); cursor: pointer; padding: 4px }
+.axl-addcmp input { accent-color: #125027; margin: 3px 3px 3px 4px }
+
+.axl-empty { background: #fff; border: 1px dashed rgba(18,45,30,.25); border-radius: 16px; padding: 36px; text-align: center; font: 500 14px Poppins, sans-serif; color: rgba(20,32,26,.72) }
+.axl-empty button { background: none; border: none; color: #125027; font: 700 14px Poppins, sans-serif; cursor: pointer; text-decoration: underline }
+
+.axl-pager { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px }
+.axl-pager-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px }
+.axl-pg { min-width: 38px; height: 38px; padding: 0 12px; border-radius: 10px; font: 600 13px Poppins, sans-serif; cursor: pointer; border: 1px solid rgba(18,45,30,.2); background: #fff; color: #14201a }
+.axl-pg[aria-current="page"] { border-color: #125027; background: #125027; color: #fff }
+.axl-pg-step { color: #125027 }
+.axl-pg-step:disabled { color: rgba(20,32,26,.4); cursor: default }
+.axl-gap { padding: 0 4px; font: 600 13px Poppins, sans-serif; color: rgba(20,32,26,.6) }
+.axl-pager-info { font: 500 12.5px Poppins, sans-serif; color: rgba(20,32,26,.72) }
+.axl-source { font: 500 12px/1.6 Poppins, sans-serif; color: rgba(20,32,26,.6); margin: 4px 0 0 }
+
+@media (max-width: 760px) {
+  .axl-filterbtn { display: inline-flex }
+  .axl-aside[data-open="false"] { display: none !important }
+  .axl-tray-chips { display: none !important }
+  .axl-side { flex-direction: row !important; flex-basis: 100% !important }
+  .axl-side > button, .axl-side > a { flex: 1 1 130px }
+}
+@media (max-width: 520px) {
+  .axl-flag { display: none !important }
+}
+
+/* compare tray */
+.axl-tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid rgba(18,45,30,.14); box-shadow: 0 -10px 30px -16px rgba(14,28,15,.35); font-family: Poppins, sans-serif; color: #16281a; line-height: normal }
+.axl-tray-in { max-width: 1240px; margin: 0 auto; padding: 12px clamp(16px,3.5vw,28px); display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.axl-tray-count { font: 800 13px Poppins, sans-serif }
+.axl-tray-chips { display: flex; gap: 7px; align-items: center; padding: 6px 11px; border-radius: 100px; background: #f4f7f4; border: 1px solid #d8e6c8; font: 600 12px Poppins, sans-serif }
+.axl-tray-chips button { background: none; border: none; padding: 0; cursor: pointer; color: rgba(20,32,26,.7); font-size: 12px }
+.axl-tray-sp { flex: 1 }
+.axl-tray a.axl-tray-go { display: inline-block; text-align: center; padding: 10px 22px; font: 700 13px Poppins, sans-serif; color: #fff; background: #125027; border: none; border-radius: 100px; cursor: pointer; text-decoration: none }
+.axl-tray a.axl-tray-go:hover { background: #0d3b1d; color: #fff; text-decoration: none }
