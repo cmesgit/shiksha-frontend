@@ -12,6 +12,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { verificationEnabled } from "./verificationApi";
 import TourHeaderButton from "../tour/TourHeaderButton";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
+import PageBack from "../components/PageBack";
 import "./Explore.css";
 import "./explore-refresh.css";
 
@@ -50,6 +51,7 @@ export default function ExploreToolbar() {
     <div className="exp-toolbar">
       <div className="exp-toolbar-in">
         <nav className="exp-toolbar-nav">
+          <PageBack inline />
           {links.map((l) => (
             <button key={l.to} className={`exp-tblink${l.match(pathname) ? " active" : ""}`} onClick={() => nav(l.to)} data-tour={`explore-toolbar.${l.to.replace(/^\/explore\/?/, "") || "home"}`}>{l.label}</button>
           ))}

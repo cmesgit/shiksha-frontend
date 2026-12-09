@@ -4,6 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 import ScribbleIcon from "./icons/ScribbleIcon";
 import { HeroDeco, HeroPhoto } from "./hero/HeroLook";
 import heroPhoto from "../assets/hero/hero-quiz.webp";
+import PageBack from "./PageBack";
 import {
   applyReview,
   buildAnswerPayload,
@@ -2399,6 +2400,7 @@ export default function QuizHub() {
           <HeroDeco />
           <div className="fh-wrap">
             <div className="fh-body qz-rv">
+              <PageBack inline />
               <span className="fh-badge"><i />Practice &amp; Assessment</span>
               <h1 className="fh-title">
                 <span className="fh-lead">Test your knowledge.</span>

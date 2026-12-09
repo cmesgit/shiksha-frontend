@@ -7,6 +7,7 @@ import { getBlogCardsPage } from "../api/contentApi";
 import { BLOG_CLASSES, BLOG_PAGE_SIZE, BLOG_SORTS, BLOG_SUBJECTS, blogFilters } from "../utils/blogBrowse";
 import "../css/Blogs.css";
 
+import PageBack from "./PageBack";
 const publishedLabel = (iso) => {
   const date = iso ? new Date(iso) : null;
   return date && !Number.isNaN(date.getTime())
@@ -147,6 +148,7 @@ export default function Blogs() {
         <HeroDeco />
         <div className="fh-wrap">
           <div className="fh-body">
+            <PageBack inline />
             <span className="fh-badge"><i />ShikshaCom blogs</span>
             <h1 className="fh-title">
               <span className="fh-lead">Make your next chapter</span>

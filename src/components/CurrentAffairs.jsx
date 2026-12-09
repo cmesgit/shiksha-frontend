@@ -42,6 +42,7 @@ import { HeroDeco, HeroPhoto } from "./hero/HeroLook";
 import heroPhoto from "../assets/hero/hero-affairs.webp";
 import "../css/CurrentAffairs.css";
 
+import PageBack from "./PageBack";
 // Mirrors AffairCategory in content/models.py. Kept as an explicit list
 // rather than derived from the rows so the filter bar is stable while
 // results change, and so an empty category still shows as a chip.
@@ -167,6 +168,7 @@ const CurrentAffairs = () => {
         <HeroDeco />
         <div className="fh-wrap">
           <div className="fh-body">
+            <PageBack inline />
             <span className="fh-badge"><i />Current affairs</span>
             <h1 className="fh-title">
               <span className="fh-lead">Stay exam-ready,</span>

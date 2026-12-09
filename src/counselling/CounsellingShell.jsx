@@ -9,6 +9,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import "./counselling.css";
 import useCounsellorsLive from "./useCounsellorsLive";
+import PageBack from "../components/PageBack";
 
 export const STEPS = [
   ["profile", "1 · Profile", "/counselling/profile"],
@@ -44,6 +45,7 @@ export default function CounsellingShell({ crumb = "", step = null, nav = null, 
     <div className={`sc-page${bare ? " sc-page--bare" : ""}${plain ? " sc-page--plain" : ""}`}>
       {!bare && <div className="sc-subbar">
         <div className="sc-subbar-in">
+          <PageBack inline />
           {nav || (
             <>
               <div className="sc-crumb">

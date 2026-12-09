@@ -5,6 +5,7 @@ import Footer from './Footer';
 import ScribbleIcon from './icons/ScribbleIcon';
 import { HeroDeco } from './hero/HeroLook';
 
+import PageBack from "./PageBack";
 /* The app is a real, working Android build but has not been submitted to the
    Play Store yet — there is no store listing to link to. Rather than wait on
    that, the APK itself is hosted directly (same Bunny storage zone the CMS
@@ -54,6 +55,7 @@ const DownloadApp = () => {
           <HeroDeco />
           <div className="fh-wrap">
             <div className="fh-body">
+              <PageBack inline />
               <span className="fh-badge"><i />Android · direct download</span>
               <h1 className="fh-title">
                 <span className="fh-lead">Shikshacom in your pocket.</span>

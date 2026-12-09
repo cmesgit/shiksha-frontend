@@ -163,9 +163,18 @@
   }
 }
 
-/* ── Back (every page but home) ── */
+/* ── Back (every page but home) ──
+   Lives in the page, under the bar. The row is zero-height and the button is
+   absolutely placed inside it, so no page's layout shifts; it lines up with
+   the logo's left edge (same 1400px column, same 24px/16px gutter). z-index
+   keeps it above page heroes but under the fixed header (1000). */
+.skn-pageback {
+  position: relative; z-index: 20; height: 0;
+  max-width: 1400px; margin: 0 auto; padding: 0 24px;
+}
 .skn-back {
-  flex: none; width: 38px; height: 38px; margin-right: 10px; border-radius: 50%;
+  position: absolute; top: 14px; left: 24px;
+  width: 38px; height: 38px; border-radius: 50%;
   display: grid; place-items: center; cursor: pointer;
   color: var(--sk-ink, #0b2e20); background: #fff; border: 1px solid rgba(11,46,32,.12);
   box-shadow: 0 4px 12px rgba(11,46,32,.06);
@@ -175,7 +184,15 @@
   transform: translateX(-2px); box-shadow: 0 8px 18px rgba(15,157,107,.28); }
 .skn-back:active { transform: translateX(-2px) scale(.94); }
 .skn-back:focus-visible { outline: 3px solid var(--sk-green, #0f9d6b); outline-offset: 2px; }
-@media (max-width: 640px) { .skn-back { width: 34px; height: 34px; margin-right: 6px; } }
+@media (max-width: 640px) { .skn-back { width: 34px; height: 34px; top: 10px; left: 16px; } }
+/* Inline: the first item of a page's own crumb/tab strip, or on the hero
+   badge's line. In flow, 28px, and
+   negative block margins so it never makes that strip any taller. */
+.skn-back.skn-back--inline {
+  position: static; flex: none; width: 28px; height: 28px;
+  display: inline-grid; vertical-align: middle;
+  margin: -6px 4px -6px 0; box-shadow: none;
+}
 
 /* ── Brand ── */
 .skn-brand {
