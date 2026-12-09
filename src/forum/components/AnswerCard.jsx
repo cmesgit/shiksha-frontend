@@ -43,7 +43,7 @@ export default function AnswerCard({ answer, canAccept, onAccept, onEdit, onDele
     if (!v || saving) return;
     setSaving(true);
     try { await onEdit(answer.id, v); setEditing(false); }
-    catch { showToast("Couldn't save your edit. Try again."); }
+    catch { /* onEdit's own toast reports the failure */ }
     finally { setSaving(false); }
   };
 
