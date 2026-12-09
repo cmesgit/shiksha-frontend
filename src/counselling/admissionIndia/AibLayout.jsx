@@ -210,7 +210,7 @@ export default function AibLayout({ crumbs = null, onCompareScreen = false, chil
             {children}
             <footer className="aib-foot">
               <span>Rankings: NIRF India Rankings 2025, Ministry of Education. Fees and courses are taken from official institution websites where verified; always confirm current details before applying.</span>
-              <span style={{ whiteSpace: "nowrap" }}>© 2026 ShikshaCom · Empowerment Through Education</span>
+              <span>© 2026 ShikshaCom · Empowerment Through Education</span>
             </footer>
           </>
         )}

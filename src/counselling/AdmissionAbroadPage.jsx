@@ -477,7 +477,7 @@ export default function AdmissionAbroadPage() {
           official university pages; visa and work rules change often — always confirm with the
           university and official immigration website before applying.
         </span>
-        <span style={{ whiteSpace: "nowrap" }}>© 2026 ShikshaCom · Empowerment Through Education</span>
+        <span>© 2026 ShikshaCom · Empowerment Through Education</span>
       </footer>
     </CounsellingShell>
   );

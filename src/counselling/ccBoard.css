@@ -108,7 +108,7 @@
 .ccb.ccb .sc-hero-art .a{font:400 13px/1.7 'Poppins',sans-serif;color:rgba(20,32,26,.6)}
 .ccb.ccb .sc-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(18,45,30,.14);border-radius:11px;padding:5px 6px 5px 16px;max-width:580px;margin-top:20px;transition:border-color .18s}
 .ccb.ccb .sc-search:focus-within{border-color:#1b9c85}
-.ccb.ccb .sc-search input{flex:1;border:none;outline:none;font:500 14px 'Poppins',sans-serif;background:transparent;color:#14201a;padding:9px 0}
+.ccb.ccb .sc-search input{flex:1;min-width:0;border:none;outline:none;font:500 14px 'Poppins',sans-serif;background:transparent;color:#14201a;padding:9px 0}
 .ccb.ccb .sc-search-hero{margin-top:16px;max-width:540px;box-shadow:0 8px 24px -18px rgba(14,28,15,.35)}
 .ccb.ccb .sc-guide-card{display:flex;flex-direction:column;gap:10px;min-height:172px;background:#ffffff;border:1px solid rgba(18,45,30,.07);border-radius:14px;padding:22px 22px;text-decoration:none;color:inherit;transition:box-shadow .18s,transform .18s,border-color .18s;cursor:pointer;box-shadow:0 1px 2px rgba(14,28,15,.03)}
 .ccb.ccb .sc-badge{align-self:flex-start;font:700 10px 'Poppins',sans-serif;padding:4px 11px;border-radius:7px;white-space:nowrap;letter-spacing:.2px}
@@ -1894,3 +1894,10 @@
 .ccb.ccb .sc-crumb a.sc-crumb-mid{color:#45524a;font-weight:500}
 .ccb.ccb .sc-crumb a.sc-crumb-mid:hover,.ccb.ccb .sc-crumb > a:hover{color:#125027;text-decoration:underline;text-underline-offset:3px}
 .ccb.ccb .sc-crumb-cur{color:rgba(20,32,26,.5);font-weight:500}
+
+/* Phones: the breadcrumb is nowrap end to end, so a long last crumb
+   ("Engineering admission in India") ran 26px past a 320px screen. Let it
+   wrap between words below 480px; desktop is unchanged. */
+@media (max-width: 480px) {
+  .ccb.ccb .sc-crumb, .ccb.ccb .sc-crumb span { white-space: normal }
+}

@@ -438,7 +438,10 @@
   .uc-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
-  .uc-page { grid-template-columns: 1fr; }
+  /* minmax(0,1fr), not 1fr: a bare 1fr track has an `auto` minimum, so the
+     results column grew to its min-content and overflowed 320–345px phones. */
+  .uc-page { grid-template-columns: minmax(0, 1fr); }
+  .uc-results { min-width: 0; }
   .uc-fbtn { display: inline-flex; }
   .uc-fpanel {
     position: fixed; top: 0; right: 0; bottom: 0; width: min(320px, 88vw); max-height: none; z-index: 130;

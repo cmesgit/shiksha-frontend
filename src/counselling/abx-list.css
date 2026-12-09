@@ -64,8 +64,8 @@ html:has(.axl-page) { overflow-x: clip }
 /* results column */
 .axl-res { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px }
 .axl-bar { background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 14px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
-.axl-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; background: #f4f7f4; border-radius: 9px; padding: 8px 12px }
-.axl-search input { flex: 1; min-width: 0; border: none; background: transparent; font: 500 13px Poppins, sans-serif; outline: none; margin: 0; padding: 0 }
+.axl-search { flex: 1 1 240px; min-width: 0; display: flex; align-items: center; gap: 8px; background: #f4f7f4; border-radius: 9px; padding: 8px 12px }
+.axl-search input { flex: 1; min-width: 0; width: 0; border: none; background: transparent; font: 500 13px Poppins, sans-serif; outline: none; margin: 0; padding: 0 }
 .axl-sort { display: flex; align-items: center; gap: 8px; font: 600 12.5px Poppins, sans-serif; color: rgba(20,32,26,.72) }
 .axl-sort select { padding: 8px 10px; border: 1px solid rgba(18,45,30,.2); border-radius: 8px; font: 600 12.5px Poppins, sans-serif; color: #14201a; background: #fff }
 .axl-view { display: flex; border: 1px solid rgba(18,45,30,.2); border-radius: 9px; overflow: hidden }

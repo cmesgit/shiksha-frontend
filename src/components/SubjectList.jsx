@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import ScribbleIcon from './icons/ScribbleIcon';
+import PageBack from './PageBack';
 import { resolveCourseVideo } from '../utils/courseVideo';
 import coverPlaceholder from '../assets/course-cover-placeholder.png';
 import { getPublicCatalog } from '../api/coursesApi';
@@ -199,9 +200,14 @@ const SubjectList = ({
         <div className="cd-hero__img" role="img" aria-label="Course cover" style={{ backgroundImage: `url(${heroImage})` }} />
         <div className="cd-hero__scrim" />
         <div className="cd-hero__inner">
-          <button type="button" className="cd-back" onClick={backToCatalog} aria-label="Back to all courses">
-            <ScribbleIcon name="arrow-left" size={14} />All courses
-          </button>
+          {/* Inline back, so the floating one (which sat on top of
+              "All courses" on phones) hides — see PageBack.jsx. */}
+          <div className="cd-backrow">
+            <PageBack inline />
+            <button type="button" className="cd-back" onClick={backToCatalog} aria-label="Back to all courses">
+              <ScribbleIcon name="arrow-left" size={14} />All courses
+            </button>
+          </div>
           <span className="cd-badge"><i /><span>{boardName} · {courseName}</span></span>
           <h1 className="cd-h1">{courseName} <span>Complete Academic Program</span></h1>
           <p className="cd-summary">{summaryText}</p>

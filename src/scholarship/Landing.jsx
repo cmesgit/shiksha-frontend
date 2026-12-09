@@ -193,7 +193,7 @@ export default function Landing() {
 
       {/* ── Benefits ─────────────────────────────────────────────────── */}
       <section style={{ padding: "64px 24px" }}>
-        <div style={{ maxWidth: 1240, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20 }}>
+        <div style={{ maxWidth: 1240, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 20 }}>
           {BENEFITS.map(([title, desc]) => (
             <div key={title} className="sch-card" style={{ padding: 26, transition: "transform .25s, box-shadow .25s" }}
               onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-6px)"; e.currentTarget.style.boxShadow = "var(--sch-shadow-benefit-hover)"; }}

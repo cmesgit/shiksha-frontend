@@ -551,3 +551,10 @@
    "fix" a rule that is already correct. */
 
 .ap-split:not(:has(.ap-media)) { grid-template-columns: minmax(0, 1fr); }
+
+/* The carousel dots are 8×8px — too small to hit with a finger. Grow the hit
+   area only (invisible ::before), so the dots look exactly as designed. */
+@media (pointer: coarse) {
+  .about-page .ap-mdot{position:relative}
+  .about-page .ap-mdot::before{content:"";position:absolute;inset:-12px -4px}
+}
