@@ -30,6 +30,7 @@
  * property that keeps the answer key off the wire mid-attempt.
  */
 import { API_URL } from "../config/urls";
+import { refreshSession } from "./refreshSession";
 
 const BASE = `${API_URL}/quizzes/public`;
 
@@ -75,6 +76,26 @@ async function request(path, { method = "GET", body, signal } = {}) {
 
   if (!res.ok) throw new QuizHubError(readDetail(payload, res.status), res.status, payload);
   return payload;
+}
+
+/* A signed-in attempt is readable and submittable only by its account. The
+   access token lasts an hour and this layer never refreshed it, so a learner
+   whose token expired mid-quiz was quietly treated as a guest and the submit
+   came back 404 — every answer lost. Attempt calls therefore refresh the
+   session once and retry on 404/401. A guest has no refresh cookie: the
+   refresh fails and the original error stands. */
+async function attemptRequest(path, options) {
+  try {
+    return await request(path, options);
+  } catch (err) {
+    if (!(err instanceof QuizHubError) || (err.status !== 404 && err.status !== 401)) throw err;
+    try {
+      await refreshSession();
+    } catch {
+      throw err;
+    }
+    return request(path, options);
+  }
 }
 
 function qs(params) {
@@ -125,11 +146,11 @@ export function startAttempt(slug) {
 }
 
 export function submitAttempt(attemptId, answers) {
-  return request(`/attempts/${attemptId}/submit/`, { method: "POST", body: { answers } });
+  return attemptRequest(`/attempts/${attemptId}/submit/`, { method: "POST", body: { answers } });
 }
 
 export function getAttemptReview(attemptId, signal) {
-  return request(`/attempts/${attemptId}/`, { signal });
+  return attemptRequest(`/attempts/${attemptId}/`, { signal });
 }
 
 /**
