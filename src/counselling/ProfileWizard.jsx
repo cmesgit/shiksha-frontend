@@ -41,6 +41,8 @@ function Chips({ options, selected, onToggle, single }) {
   );
 }
 
+const labelOf = (list, v) => (list.find(([k]) => k === v) || [v, v])[1];
+
 export default function ProfileWizard() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -193,13 +195,13 @@ export default function ProfileWizard() {
   };
 
   if (error && !ready) {
-    return <CounsellingShell crumb=" / Career Profile" step="profile">
+    return <CounsellingShell crumb=" / Career Profile" step="profile" board>
       <div className="sc-error">{error}</div>
     </CounsellingShell>;
   }
   if (!ready) {
     return (
-      <CounsellingShell crumb=" / Career Profile" step="profile">
+      <CounsellingShell crumb=" / Career Profile" step="profile" board>
         <div className="sc-skel" style={{ height: 46, maxWidth: 480, marginBottom: 16 }} />
         <div className="sc-skel" style={{ height: 240 }} />
       </CounsellingShell>
@@ -209,21 +211,20 @@ export default function ProfileWizard() {
   const current = step === 0 ? null : steps[step - 1];
 
   return (
-    <CounsellingShell crumb=" / Career Profile" step="profile">
+    <CounsellingShell crumb=" / Career Profile" step="profile" board>
       <div className="sc-wizard">
         <h1 className="sc-h1">Your career profile</h1>
         <p className="sc-sub">
-          A few short steps, tailored to where you are right now. This powers
-          your personalised path and your counsellor matches — you can change
-          it anytime.
+          A few quick steps. This powers your personalised path and your counsellor matches — you can change it anytime.
         </p>
 
+        {/* The board's chips: who it's for, the level, and (for a child)
+            their class and age — each one string in one span. */}
         {learner && (
           <div className="sc-known">
-            <span>For: {learner.display_name}</span>
-            {learner.current_class && <span>Class {learner.current_class}</span>}
-            {learner.stream && <span>{learner.stream[0].toUpperCase() + learner.stream.slice(1)} stream</span>}
-            {learner.board && <span>{learner.board.toUpperCase()}</span>}
+            <span>{"For: " + (audience && audience !== "self" ? labelOf(AUDIENCES, audience) : learner.display_name)}</span>
+            {level && <span>{labelOf(LEVELS, level)}</span>}
+            {audience === "child" && childClass && <span>{childClass + (childAge ? ` · ${childAge} yrs` : "")}</span>}
           </div>
         )}
 
@@ -237,8 +238,6 @@ export default function ProfileWizard() {
         <div className="sc-card">
           {step === 0 ? (
             <>
-              <h2 className="pw-steptitle">Getting started</h2>
-
               <div className="sc-field">
                 <label className="sc-label">Are you exploring options in India, abroad, or both? (select all that apply)</label>
                 <Chips options={LOCATIONS} selected={locations} onToggle={toggleLocation} />
@@ -252,34 +251,32 @@ export default function ProfileWizard() {
                   </div>
 
                   {showsAbroadNotice && (
-                    <div className="pw-abroad">
-                      <strong>Study abroad is included</strong>
-                      <p>Answer the same questions below. Your report will show study-abroad routes for each career that fits you, plus short guides on countries, tests, costs and visas.</p>
+                    <div style={{ margin: "6px 0 18px", padding: "16px 18px", border: "1px solid rgba(124,92,214,.28)", background: "rgba(124,92,214,.06)", borderRadius: "12px" }}>
+                      <div style={{ font: "700 14px 'Montserrat',sans-serif", color: "#4b2fa3", marginBottom: "4px" }}>Study abroad is included</div>
+                      <p style={{ font: "400 13px/1.6 'Poppins',sans-serif", color: "#4c5a51", margin: 0 }}>Answer the same questions below. Your report will show study-abroad routes for each career that fits you, plus short guides on countries, tests, costs and visas.</p>
                     </div>
                   )}
 
-                  <div className="sc-field">
-                    <label className="sc-label">Who is this assessment for?</label>
-                    <Chips options={AUDIENCES} selected={audience} single
-                      onToggle={(v) => setAudience(audience === v ? "" : v)} />
-                  </div>
+                  <label className="sc-label">Who is this assessment for?</label>
+                  <Chips options={AUDIENCES} selected={audience} single
+                    onToggle={(v) => setAudience(audience === v ? "" : v)} />
 
                   {audience === "child" && (
-                    <div className="sc-grid2 pw-child">
-                      <div className="sc-field">
-                        <label className="sc-label">Their class</label>
-                        <input className="sc-input" value={childClass} placeholder="e.g. 9"
+                    <>
+                      <div className="sc-field" style={{ marginTop: "18px" }}>
+                        <label className="sc-label">Your child&apos;s class</label>
+                        <input className="sc-input" value={childClass} placeholder="e.g. Class 8"
                           onChange={(e) => setChildClass(e.target.value)} />
                       </div>
                       <div className="sc-field">
-                        <label className="sc-label">Their age</label>
-                        <input className="sc-input" value={childAge} placeholder="e.g. 14"
+                        <label className="sc-label">Your child&apos;s age</label>
+                        <input className="sc-input" value={childAge} placeholder="e.g. 13"
                           onChange={(e) => setChildAge(e.target.value)} />
                       </div>
-                    </div>
+                    </>
                   )}
 
-                  <div className="sc-field">
+                  <div className="sc-field" style={{ marginTop: "18px" }}>
                     <label className="sc-label">Current level</label>
                     <Chips options={LEVELS} selected={level} single
                       onToggle={(v) => setLevel(level === v ? "" : v)} />
@@ -288,7 +285,6 @@ export default function ProfileWizard() {
             </>
           ) : (
             <>
-              <h2 className="pw-steptitle">{current.title}</h2>
               {current.fields.map((f) => (
                 <div key={f.key} className="sc-field">
                   <label className="sc-label">{f.label}</label>
@@ -352,14 +348,19 @@ export default function ProfileWizard() {
             <button className="sc-btn ghost" disabled={step === 0}
               onClick={() => { setError(""); setStep(step - 1); }}>← Back</button>
 
+            {/* As on the board: with no level picked there are no further
+                steps yet, so step 0 offers the finish button, which explains
+                what is missing (the board's own messages) instead of being
+                disabled. */}
             {step === 0 ? (
-              <button className="sc-btn green" disabled={!step0Valid}
+              <button className={level ? "sc-btn green" : "sc-btn"}
                 onClick={() => {
-                  if (!step0Valid) return;
+                  if (!locations.length) { setError("Let us know if this is for India or abroad first."); window.scrollTo(0, 0); return; }
+                  if (!step0Valid) { setError("Tell us who this is for and the current level first."); window.scrollTo(0, 0); return; }
                   setError("");
                   setStep(1);
                 }}>
-                {step0Valid ? `Next: ${steps[0]?.title || "Continue"} →` : "Pick a level to continue"}
+                {level ? `Next: ${steps[0]?.title || "Continue"} →` : "See my career path →"}
               </button>
             ) : step < steps.length ? (
               <button className="sc-btn green"

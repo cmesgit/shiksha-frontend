@@ -208,6 +208,7 @@ function CareersTab() {
       areas={INTEREST_AREAS}
       streams={STREAMS}
       facts={INDIA_FACTS}
+      from="hub-india"
     />
   );
 }

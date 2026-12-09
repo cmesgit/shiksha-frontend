@@ -42,7 +42,7 @@ const STREAM_SUB = {
 
 const sv = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
 
-export default function CareerExplorer({ careers, areas: INTEREST_AREAS, streams: STREAMS, facts, note }) {
+export default function CareerExplorer({ careers, areas: INTEREST_AREAS, streams: STREAMS, facts, note, from }) {
   const navigate = useNavigate();
   const [stream, setStream] = useState("all");
   const [picked, setPicked] = useState(() => new Set());
@@ -158,7 +158,7 @@ export default function CareerExplorer({ careers, areas: INTEREST_AREAS, streams
           <div className="ex-cards">
             {rows.map((c) => (
               <button key={c.key} type="button" className="ex-card"
-                onClick={() => navigate(`/counselling/careers/${encodeURIComponent(c.key)}`)}>
+                onClick={() => navigate(`/counselling/careers/${encodeURIComponent(c.key)}`, { state: { from } })}>
                 <span className="ex-card-top">
                   <span className="ex-ic" aria-hidden="true"><svg width="20" height="20" {...sv} strokeWidth="1.9"><path d={careerIconPath(c.key)} /></svg></span>
                   <span className="ex-card-h"><span className="ex-name">{c.label}</span><span className="ex-grp">{c.area}</span></span>

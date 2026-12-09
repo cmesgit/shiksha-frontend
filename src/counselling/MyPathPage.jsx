@@ -252,7 +252,7 @@ export default function MyPathPage() {
                 Still gated: a path title that is not a career (e.g. a broad
                 stream) has nowhere to link — see careerVocab.js. */}
             {hasFullDetail(p.title) && (
-              <Link className="sc-btn ghost sc-btn-sm-top" to={`/counselling/careers/${encodeURIComponent(toCareerKey(p.title))}`}>
+              <Link className="sc-btn ghost sc-btn-sm-top" to={`/counselling/careers/${encodeURIComponent(toCareerKey(p.title))}`} state={{ from: "path" }}>
                 Explore this career in detail →
               </Link>
             )}

@@ -2169,3 +2169,8 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
    board): near-white with a 60px hairline grid. Only on pages that opted
    into the board stylesheet via <CounsellingShell board>. */
 .ccb-root { min-height: 100vh; background-color: #fbfcfb; background-image: linear-gradient(rgba(16,40,24,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(16,40,24,.04) 1px, transparent 1px); background-size: 60px 60px; font-family: Poppins, sans-serif }
+
+/* Career detail (board markup): its two sticky bars are offset for the
+   site's fixed header — see useHeaderOffset in CareerDetailPage.jsx. */
+.ccb .stu-shell-content > .dsh > div[style*="position: sticky; top: 0px; z-index: 40"] { top: var(--cf-header-h, 78px) !important }
+.ccb .stu-shell-content > .dsh > .cftab-bar { top: calc(var(--cf-header-h, 78px) + 66px) !important }

@@ -172,6 +172,7 @@ function CareersTab() {
       areas={INTEREST_AREAS}
       streams={STREAMS}
       facts={ABROAD_FACTS}
+      from="hub-abroad"
       // The board prints both sentences under the grid. The pay source is
       // not decoration: a bare "$244k / year" with no provenance reads as a
       // promise rather than a national median.
