@@ -18,7 +18,7 @@ import { useAuthModal } from "../contexts/AuthModalContext";
 import { useExplore } from "./ExploreStore";
 import {
   getDocumentsByIds, listCollections, parseCount, getMe, getAuthor,
-  createCollection, deleteCollection, addDocumentToCollection,
+  createCollection, DEFAULT_COLLECTION_COLOR, deleteCollection, addDocumentToCollection,
   getMyUploads, deleteDocument,
 } from "./exploreApi";
 import { fileGlyph, DocCard, CollectionCard, AuthorCard, Loading } from "./components/ui";
@@ -77,7 +77,7 @@ export default function ExploreDashboardPage() {
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [authors, setAuthors] = useState(null);
-  const [collForm, setCollForm] = useState({ title: "", description: "", color: "var(--sk-green-dark)", visibility: "public" });
+  const [collForm, setCollForm] = useState({ title: "", description: "", color: DEFAULT_COLLECTION_COLOR, visibility: "public" });
   const [collBusy, setCollBusy] = useState(false);
   const [collError, setCollError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
@@ -158,7 +158,7 @@ export default function ExploreDashboardPage() {
         visibility: collForm.visibility,
       });
       setData((d) => ({ ...d, collections: [created, ...(d.collections || [])] }));
-      setCollForm({ title: "", description: "", color: "var(--sk-green-dark)", visibility: "public" });
+      setCollForm({ title: "", description: "", color: DEFAULT_COLLECTION_COLOR, visibility: "public" });
     } catch {
       setCollError("Couldn't create the collection. Try again.");
     } finally {
