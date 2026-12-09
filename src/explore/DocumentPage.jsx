@@ -31,7 +31,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   getDocument, reportDocument, recordDownload, recordView, toggleLike,
-  getMe, listCollections, createCollection, addDocumentToCollection,
+  getMe, listCollections, createCollection, DEFAULT_COLLECTION_COLOR, addDocumentToCollection,
 } from "./exploreApi";
 import { useExplore } from "./ExploreStore";
 import { useAuth } from "../contexts/AuthContext";
@@ -613,7 +613,7 @@ function AddToCollectionModal({ doc, onClose, onDone, onNeedsAuth }) {
     setError("");
     let created;
     try {
-      created = await createCollection({ title, description: "", color: "var(--sk-green-dark)", visibility });
+      created = await createCollection({ title, description: "", color: DEFAULT_COLLECTION_COLOR, visibility });
       setMine((cols) => [created, ...(cols || [])]);
       setNewTitle("");
       await addDocumentToCollection(created.id, doc.id);

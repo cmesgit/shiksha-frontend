@@ -240,7 +240,24 @@ export async function getCollection(id) {
 // Create a collection owned by the requesting user. payload: { title,
 // description, color, visibility }. Collections are identified by slug
 // (the `id` field on the returned/serialized collection is already the slug).
+// A collection's colour is DATA, stored server-side in a 9-char field and fed
+// to an <input type="color">, so it must be a hex literal — never a CSS
+// variable. The palette sweep in c79c2255 turned it into
+// "var(--sk-green-dark)", which the API rejects (max_length 9): every create
+// 400'd. Same value as the model default (documents.Collection.color).
+export const DEFAULT_COLLECTION_COLOR = "#125027";
+const HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
+
+// Drop a colour the API would refuse, so the server default applies instead
+// of the whole create failing.
+function withValidColor(payload) {
+  if (!payload || payload.color === undefined || HEX_COLOR.test(payload.color)) return payload;
+  const { color, ...rest } = payload; // eslint-disable-line no-unused-vars
+  return rest;
+}
+
 export async function createCollection(payload) {
+  payload = withValidColor(payload);
   if (USE_MOCK) {
     await wait(150);
     return { id: "c" + Date.now(), count: 0, curator: null, ...payload };
@@ -251,6 +268,7 @@ export async function createCollection(payload) {
 
 // Partial update of a collection the requesting user owns.
 export async function updateCollection(slug, payload) {
+  payload = withValidColor(payload);
   if (USE_MOCK) { await wait(120); return { id: slug, ...payload }; }
   const { data } = await api.patch(`/explore/collections/${slug}/`, payload);
   return data;
