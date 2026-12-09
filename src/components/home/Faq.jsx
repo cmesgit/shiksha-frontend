@@ -30,22 +30,35 @@ const css = `.faq{max-width:820px;margin:0 auto}
    WhyChooseShiksha's own compact variant (§3.7's pairing wrapper, built in
    ShikshaHome.jsx). New code, so --sk-* throughout, unlike the --coral
    full-width accordion above, which this doesn't touch. */
-.faq-compact-kicker{font-family:var(--sk-font);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--sk-green-dark)}
-.faq-compact-head h2{margin:16px 0 0;font-family:var(--sk-font);font-size:26px;font-weight:700;color:var(--sk-green-deep)}
-.faq-compact{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-.fqc-item{background:#fff;border:1px solid var(--sk-line-2);border-radius:12px}
-.fqc-item.open{background:var(--sk-mint);border-color:transparent}
-.fqc-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:transparent;border:none;cursor:pointer;font-family:var(--sk-font);font-size:15px;font-weight:600;color:var(--sk-ink);text-align:left}
-.fqc-item.open .fqc-q{padding-bottom:10px}
-.fqc-sym{font-size:18px;color:var(--sk-green);flex:none}
+.faq-compact-kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--sk-font);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-green-dark)}
+.faq-compact-kicker::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--sk-green)}
+.faq-compact-head h2{margin:16px 0 0;font-family:var(--sk-font);font-size:clamp(28px,3.1vw,40px);line-height:1.15;font-weight:700;letter-spacing:-.015em;color:var(--sk-green-deep)}
+.faq-compact-head .em{color:var(--sk-green-deep)}
+/* Editorial list — a question row and a hairline, no card chrome, matching
+   WhyChooseShiksha's compact numbered rows (design handoff "Why Choose FAQ -
+   Final", 2026-12-09, option 1b). */
+.faq-compact{display:flex;flex-direction:column;margin-top:4px}
+.fqc-item{border-bottom:1px solid var(--sk-line-2)}
+.fqc-item:last-child{border-bottom:none}
+.fqc-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;background:transparent;border:none;cursor:pointer;font-family:var(--sk-font);font-size:17px;font-weight:700;color:var(--sk-ink);text-align:left;transition:color .2s}
+.fqc-item:first-child .fqc-q{padding-top:0}
+.fqc-q:hover{color:var(--sk-green-dark)}
+.fqc-q:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px;border-radius:8px}
+.fqc-sym{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sk-mint);color:var(--sk-green-dark);font-size:17px;line-height:1;transition:background .2s,color .2s}
+.fqc-item.open .fqc-sym{background:var(--sk-green);color:#fff}
 .fqc-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.fqc-a-in{padding:0 20px 18px;font-family:var(--sk-font);font-size:14.5px;line-height:1.65;color:var(--sk-body)}
+.fqc-a-in{padding:0 46px 22px 0;font-family:var(--sk-font);font-size:14.5px;line-height:1.65;color:var(--sk-body)}
 .fqc-a-in>:first-child{margin-top:0}
 .fqc-a-in>:last-child{margin-bottom:0}
 .fqc-a-in p{margin:0 0 10px}
 .fqc-a-in ul,.fqc-a-in ol{margin:0 0 10px;padding-left:20px}
 .fqc-a-in a{color:var(--sk-green-dark)}
-.fqc-more{display:inline-block;margin-top:4px;font-family:var(--sk-font);font-size:13.5px;font-weight:600;color:var(--sk-green-dark);text-decoration:none}
+.fqc-more{display:inline-flex;align-items:center;gap:6px;margin-top:24px;font-family:var(--sk-font);font-size:14.5px;font-weight:600;color:var(--sk-green-dark);text-decoration:none;transition:gap .2s}
+.fqc-more:hover{gap:10px}
+.fqc-more:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){
+  .fqc-q,.fqc-sym,.fqc-more{transition:none}
+}
 /* Full-width variant only: scoped to this section rather than reusing the
    shared .wrap (ShikshaHome.css, 1180px/24px) that non-homepage pages also
    render through — matches the 1440px/16px width every other v5 homepage
