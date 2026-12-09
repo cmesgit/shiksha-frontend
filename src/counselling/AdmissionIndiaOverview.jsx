@@ -216,7 +216,7 @@ function Home() {
           <div className="aib-kicker">Guidance</div>
           <h2 className="aib-help-h2">Not sure where to start?</h2>
           <p className="aib-help-p">A ShikshaCom counsellor can help you shortlist institutions, pick the right entrance exam and track deadlines.</p>
-          <ul className="aib-ticks"><li>✓ Free one-to-one guidance</li><li>✓ Exam &amp; counselling support</li><li>✓ Shortlist based on your rank</li></ul>
+          <ul className="aib-ticks"><li>✓ One-to-one guidance</li><li>✓ Exam &amp; counselling support</li><li>✓ Shortlist based on your rank</li></ul>
           <button type="button" className="aib-cta" onClick={() => openLead("counsel")}>Talk to a counsellor →</button>
         </div>
         <div className="aib-help-r">

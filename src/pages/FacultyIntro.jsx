@@ -186,7 +186,7 @@ const CMP = [
   { k: "Who you teach", skill: "Anyone, any age", faculty: "Class 8–12 students", counsellor: "Class 6 to UG students" },
   { k: "What you teach", skill: "Your own course or 1-on-1", faculty: "CBSE / MBSE syllabus", counsellor: "Stream, exam, college and career choices" },
   { k: "Schedule", skill: "You set your own slots", faculty: "Academy assigns a timetable", counsellor: "You set your weekly hours" },
-  { k: "Payment", skill: "Per session / course", faculty: "Paid by the academy, per your agreement", counsellor: "Free for students" },
+  { k: "Payment", skill: "Per session / course", faculty: "Paid by the academy, per your agreement", counsellor: "—" },
   { k: "Screening", skill: "Open — no review", faculty: "Admin review · 1–3 days", counsellor: "Admin review" },
   { k: "Documents", skill: "None", faculty: "Qualifications + signed agreement", counsellor: "Qualifications, no documents to upload" },
 ];
