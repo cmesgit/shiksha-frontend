@@ -1757,7 +1757,7 @@ export default function QuizHub() {
   /* Slugs of sets this account has already submitted. Empty for a guest,
      which is why the "Completed" tick simply never appears for one. */
   const doneSlugs = useMemo(
-    () => new Set((summary?.recent || []).map((r) => r.set_slug)),
+    () => new Set(summary?.completed_slugs || (summary?.recent || []).map((r) => r.set_slug)),
     [summary]
   );
 
@@ -2004,7 +2004,9 @@ export default function QuizHub() {
         return;
       }
 
-      const minutes = card?.mins ?? 10;
+      /* The start response carries the set's own metadata; the card is only
+         a fallback. A set opened by link is often not on the loaded page. */
+      const minutes = started.minutes ?? card?.mins ?? 10;
       setRailOpen(false);
       setDialogOpen(false);
       setReviewFilter("all");
@@ -2014,7 +2016,9 @@ export default function QuizHub() {
           ...(card || {}),
           id: slug,
           slug,
-          title: card?.title || started.title || "Practice set",
+          title: started.title || card?.title || "Practice set",
+          subject: started.subject_slug || card?.subject,
+          subjectName: started.subject || card?.subjectName,
           mins: minutes,
           /* What was actually SERVED, which can be fewer than the set's
              target if curation has not caught up. */
@@ -2026,6 +2030,10 @@ export default function QuizHub() {
         marked: Array(questions.length).fill(false),
         seen: Array(questions.length).fill(false),
         left: minutes * 60,
+        /* A wall-clock deadline, not a counter: the counter was saved to
+           sessionStorage and resumed as-is, so time spent away from the tab
+           never counted. */
+        deadline: Date.now() + minutes * 60 * 1000,
         submitted: false,
         attemptId: started.attempt_id,
       });
@@ -2071,7 +2079,13 @@ export default function QuizHub() {
   useEffect(() => {
     if (!player || player.submitted) return;
     const t = setInterval(() => {
-      setPlayer((p) => (!p || p.submitted ? p : { ...p, left: Math.max(0, p.left - 1) }));
+      setPlayer((p) => {
+        if (!p || p.submitted) return p;
+        const left = p.deadline
+          ? Math.max(0, Math.round((p.deadline - Date.now()) / 1000))
+          : Math.max(0, p.left - 1);
+        return left === p.left ? p : { ...p, left };
+      });
     }, 1000);
     return () => clearInterval(t);
   }, [player?.quiz.id, player?.submitted]);
@@ -2142,7 +2156,11 @@ export default function QuizHub() {
 
   const pickAnswer = useCallback((k) => {
     setPlayer((p) => {
-      if (!p || p.submitted) return p;
+      if (!p || p.submitted || p.left <= 0) return p;
+      /* Keys 1-4 / a-d could select a 4th option on a 3-option question:
+         counted as answered here, sent as blank, shown as wrong. */
+      const options = p.quiz.questions[p.i]?.o?.length ?? 0;
+      if (k < 0 || k >= options) return p;
       const answers = [...p.answers];
       answers[p.i] = k;
       return { ...p, answers };
@@ -2151,7 +2169,7 @@ export default function QuizHub() {
 
   const clearAnswer = useCallback(() => {
     setPlayer((p) => {
-      if (!p) return p;
+      if (!p || p.submitted || p.left <= 0) return p;
       const answers = [...p.answers];
       answers[p.i] = null;
       return { ...p, answers };
@@ -2197,10 +2215,30 @@ export default function QuizHub() {
       showToast(`Attempt submitted — score ${review.score}/${review.total}`);
       refreshAfterAttempt();
     } catch (err) {
+      /* 409 = the server already graded it: an earlier submit landed but its
+         response was lost. Fetch the review instead of leaving the learner
+         on a paper they can never submit. */
+      if (err?.status === 409) {
+        try {
+          const review = await getAttemptReview(player.attemptId);
+          setPlayer((p) => (p ? {
+            ...p,
+            submitted: true,
+            score: review.score,
+            quiz: { ...p.quiz, questions: applyReview(p.quiz.questions, review) },
+          } : p));
+          refreshAfterAttempt();
+          return;
+        } catch { /* fall through to the toast */ }
+      }
       /* The attempt is NOT flipped to submitted on failure — the learner keeps
          their answers and can retry, rather than being dropped onto a review
          screen with no results in it. */
-      showToast(err.message);
+      showToast(
+        player.left <= 0
+          ? `${err.message} Time is up — press Submit to try again.`
+          : err.message
+      );
     } finally {
       submittingRef.current = false;
       setBusy(false);
