@@ -14,6 +14,7 @@ import { useAuth } from "../../contexts/AuthContext";
 // from ShikshaHome.css, imported once by the homepage composer
 // (ShikshaHome.jsx) — which is the only place this component renders.
 import CourseCard from "../courses/CourseCard";
+import CourseBanner from "../courses/CourseBanner";
 import "../../css/FeaturedCourses.css";
 import ScribbleIcon from "../icons/ScribbleIcon";
 
@@ -59,11 +60,23 @@ function CatIcon({ icon }) {
  * Spreads `c` so the navigation handlers still receive courseId/courseSlug/
  * to/state and keep working untouched. The added keys are display-only.
  */
+function homeBanner(c) {
+  const m = /class\s*(\d{1,2})/i.exec(c.title || "");
+  const stream = ["Science", "Commerce", "Arts"].find((x) => new RegExp(x, "i").test(`${c.title} ${c.lvl}`));
+  return m
+    ? <CourseBanner classLevel={Number(m[1])} subtitle={stream} />
+    : <CourseBanner exam />;
+}
+
 function toHomeCard(c) {
   return {
     ...c,
     categories: c.cats,
     image: c.img,
+    // No photo: a generated banner (class/stream art, or the exam art for
+    // competitive and board cards) on top of the cycling tint, so no card
+    // is a bare colour block. A real photo wins and suppresses it.
+    banner: c.img ? null : homeBanner(c),
     // The card's own artwork, used only when there is no photo. The full
     // linear-gradient() wrapper belongs here because `grad` stores the STOPS
     // only — the same split the admin preview got wrong.

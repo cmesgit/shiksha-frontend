@@ -55,7 +55,7 @@ const V = {
     // unreachable, so turning photos back on later is the one-prop flip the
     // spec asks for, not a rebuild. `titleInThumb` moves the title + level
     // chip into the tinted block instead of the body, per the same spec.
-    allowPhoto: false,
+    allowPhoto: true,
     titleInThumb: true,
   },
   catalog: {
