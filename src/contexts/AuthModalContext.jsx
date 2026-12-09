@@ -36,10 +36,14 @@ import { useAuth } from "./AuthContext";
 ════════════════════════════════════════════════════════════════ */
 
 const AuthModal = lazy(() => import("../auth/AuthModal.jsx"));
+// "Who's learning?" as a popup — what a multi-profile account sees after
+// signing in through the popup, instead of being sent to /pick-profile.
+const ProfilePickerModal = lazy(() => import("../pages/ProfilePickerModal.jsx"));
 
 const AuthModalContext = createContext({
   openAuth: () => {},
   closeAuth: () => {},
+  openProfilePicker: () => {},
 });
 
 export function AuthModalProvider({ children }) {
@@ -54,6 +58,16 @@ export function AuthModalProvider({ children }) {
     setOpts({ mode: "signup", reason: "default", next: here, ...o, _k: Date.now() });
   }, []);
   const closeAuth = useCallback(() => setOpts(null), []);
+
+  // Profile picker popup: `null` = closed, else { next, _k }.
+  const [picker, setPicker] = useState(null);
+  const openProfilePicker = useCallback((o = {}) => {
+    const here = typeof window !== "undefined"
+      ? window.location.pathname + window.location.search + window.location.hash
+      : "/";
+    setPicker({ next: here, ...o, _k: Date.now() });
+  }, []);
+  const closeProfilePicker = useCallback(() => setPicker(null), []);
 
   const { isAuthenticated } = useAuth();
   useEffect(() => {
@@ -83,14 +97,27 @@ export function AuthModalProvider({ children }) {
     return () => document.removeEventListener("click", onClick, true);
   }, [isAuthenticated, openAuth]);
 
-  const value = useMemo(() => ({ openAuth, closeAuth }), [openAuth, closeAuth]);
+  const value = useMemo(
+    () => ({ openAuth, closeAuth, openProfilePicker }),
+    [openAuth, closeAuth, openProfilePicker],
+  );
 
   return (
     <AuthModalContext.Provider value={value}>
       {children}
       {opts && (
         <Suspense fallback={null}>
-          <AuthModal key={opts._k} {...opts} onClose={closeAuth} />
+          <AuthModal
+            key={opts._k}
+            {...opts}
+            onClose={closeAuth}
+            onNeedsProfile={(next) => openProfilePicker({ next })}
+          />
+        </Suspense>
+      )}
+      {picker && (
+        <Suspense fallback={null}>
+          <ProfilePickerModal key={picker._k} next={picker.next} onClose={closeProfilePicker} />
         </Suspense>
       )}
     </AuthModalContext.Provider>

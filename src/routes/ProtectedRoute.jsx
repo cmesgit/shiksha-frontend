@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import SignInGate from "../components/live/SignInGate";
 
 /**
  * Uses <Navigate> instead of window.location.href = LOGIN_URL.
@@ -9,11 +10,21 @@ import { useAuth } from "../contexts/AuthContext";
  * can briefly flip auth state in a way that triggers repeated redirects.
  * <Navigate> stays within React Router and avoids the reload entirely.
  */
-const ProtectedRoute = ({ children }) => {
+/**
+ * `gate` — instead of the full /login page, keep the visitor on this URL and
+ * open the sign-in popup over a small card (SignInGate). Used by the Collab
+ * room routes, where leaving the link behind is the whole problem. Pass an
+ * object to override the card's copy: { title, body, backTo, backLabel }.
+ */
+const ProtectedRoute = ({ children, gate = null }) => {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
   if (loading) return null;
+
+  if (!isAuthenticated && gate) {
+    return <SignInGate {...(gate === true ? {} : gate)} />;
+  }
 
   if (!isAuthenticated) {
     try {
