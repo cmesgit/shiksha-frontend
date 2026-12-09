@@ -470,7 +470,7 @@ export default function ExpertProfilePage() {
                   )}
                   {locationLine && <span className="ep-panel__chip">📍 {locationLine}</span>}
                   {/* Cancellation policy (backend skills/cancellation.py). */}
-                  <span className="ep-panel__chip">🗓 Free cancellation up to {expert.cancel_notice_hours ?? 12} h before</span>
+                  <span className="ep-panel__chip">📅 Free cancellation up to {expert.cancel_notice_hours ?? 12} h before</span>
                   {expert.cancels_often && (
                     // 2+ late cancellations or no-shows by the teacher in 30 days.
                     <span className="ep-panel__chip ep-panel__chip--warn">⚠ Cancels often</span>
