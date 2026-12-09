@@ -155,7 +155,15 @@
   transition: transform .18s, box-shadow .2s, border-color .2s;
 }
 .exp-doc-mini:hover { transform: translateY(-3px); box-shadow: var(--shadow-h); border-color: transparent; }
-.exp-doc-mini .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
+.exp-doc-mini .thumb {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+  display: grid; place-items: center; font-size: 26px;
+}
+/* Absolute, so a tall page picture cannot stretch the 16:9 band. */
+.exp-doc-mini .thumb img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center;
+  display: block; background: #fff;
+}
 .exp-doc-mini h3 {
   font: 700 14px Poppins, sans-serif; color: var(--ink); margin: 0; line-height: 1.35;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -184,6 +192,19 @@
   background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px);
   background-size: 100% 26px;
 }
+/* First-page thumbnail: fills the cover, top of the page showing. The cover's
+   gradient stays underneath as the backdrop while it loads. */
+.exp-doc-cover .fthumb {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center;
+  display: block; background: #fff;
+}
+/* Over a page picture the ruled scrim reads as noise; a top shade keeps the
+   type badge and Save button legible on a white page instead. */
+.exp-doc-cover.has-thumb::after {
+  background-image: linear-gradient(rgba(0, 0, 0, .32), transparent 42%);
+  background-size: auto;
+}
+.exp-doc-cover .ftype, .exp-doc-cover .fsave { z-index: 1; }
 .exp-doc-cover .ficon { font: 900 30px var(--sk-font); opacity: .9; display: flex; align-items: center; justify-content: center; }
 .exp-doc-cover .ftype {
   position: absolute; top: 10px; left: 10px; background: rgba(0, 0, 0, .28); color: #fff;
