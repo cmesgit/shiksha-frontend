@@ -1,324 +1,249 @@
-// PLACEMENT: src/counselling/AdmissionIndiaDetailPage.jsx   (NEW FILE)
+// /admission/india/all/:rank — the DETAIL screen of the "Admission in India
+// v2" board, rebuilt to its markup and values over its own dataset.
+// `:rank` is the directory position (`pos`), identical to the old listRank
+// for all 980 rows, so existing links keep resolving. ?tab= selects
+// overview | courses | fees | admission.
 //
-// Admission in India → one institution, at /admission/india/all/:rank.
-// Built to the Admission in India v2 board, driven directly (clicked IIT
-// Madras, walked all four tabs, clicked Request brochure and + Add to
-// compare, clicked Compare now and back) — same discipline as
-// AbroadUniversityDetailPage.jsx, not inferred from the equivalent screen.
-//
-// ── Why this exists ───────────────────────────────────────────────────
-// The live directory opened a university's full profile in a `cf-drawer`
-// (Courses / Admission / Fees sections, no URL, no Similar institutions).
-// The board gives every institution its own routable page — breadcrumb, 4
-// tabs (Overview/Courses/Fees/Admission), a Similar institutions rail —
-// with NO sidebar "country at a glance" card, because India admission has
-// no per-destination guide the way a study-abroad country page does.
-//
-// ── :rank is `listRank`, not a name slug ─────────────────────────────
-// abroad100.js is a checked-unique 100 rows, so a name-derived slug was
-// safe. nirf980.js is 980 rows with name collisions close enough (campus
-// variants, near-identical institution names) that deriving a slug here
-// without re-verifying uniqueness on every build would be fragile.
-// `listRank` is already a unique, stable integer — use it directly.
-//
-// ── No per-institution prose exists in this dataset — none invented ───
-// abroad100.js carries curated `overview`/`academic`/`applying` paragraphs
-// per university. nirf980.js has NO such fields — only structured facts
-// (city/state/type/ownership/ranks/streams/exams) plus a lazy course/
-// entrance payload. The Overview tab below is therefore a fact table and
-// the institution's own NIRF category chips, never a written paragraph —
-// writing one would be inventing text this directory never had.
-//
-// ── Fees: the board shows a rupee figure; this dataset never verifies one ─
-// Same gap AdmissionIndiaAllPage.jsx already handles honestly (FEE_TEXT +
-// caveat, no amount). This page keeps that exact treatment rather than
-// inventing a number to match the artboard's mock figure.
-//
-// ── Similar institutions ──────────────────────────────────────────────
-// Verified against IIT Madras (type "IIT"): the list was IIT Bombay / Delhi
-// / Kanpur / Kharagpur — all type "IIT" — and skipped Indian Institute of
-// Science despite its Overall rank of 2, because IISc's type is "Public
-// research / specialised institute", not "IIT". Rule: same `type`, Overall
-// rank order, top 5, excluding self — not simply "next N by rank".
+// Every derived string (about fallback, facts, course note, fee intro,
+// similar institutions) is the board's own rule from its script.
 
-import React, { useEffect, useMemo, useState } from "react";
-import CounsellorCta from "./CounsellorCta";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import CounsellingShell from "./CounsellingShell";
-import AdmissionHelpModal from "./AdmissionHelpModal";
-import IndiaCompareBar from "./IndiaCompareBar";
-import { IndiaCompareProvider } from "./IndiaCompareContext";
-import { useIndiaCompare } from "./useIndiaCompare";
-import { NIRF_980 } from "./data/nirf980";
-import { rankStart, rankLabel, isBand, FEE_TEXT, rankParam } from "./data/nirfFacets";
+import React from "react";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import AibLayout, { Mono } from "./admissionIndia/AibLayout";
+import { useAib } from "./admissionIndia/aibContext";
+import { bestOf, detailPath, listLabel, locOf, mono, rankLabel, rnum } from "./admissionIndia/model";
 
-const DIRECTORY = "/admission/india/all";
+const TABS = [["overview", "Overview"], ["courses", "Courses"], ["fees", "Fees"], ["admission", "Admission"]];
 
-const TABS = [
-  ["overview", "Overview"],
-  ["courses", "Courses"],
-  ["fees", "Fees"],
-  ["admission", "Admission"],
-];
-
-const FactRow = ({ label, value, href }) => (
-  <div className="abu-fact">
-    <span className="abu-fact-label">{label}</span>
-    <span className="abu-fact-value">
-      {href ? <a href={href} target="_blank" rel="noreferrer">{value} ↗</a> : value}
-    </span>
-  </div>
-);
-
-export default function AdmissionIndiaDetailPage() {
+function Facts({ rows, mt = false }) {
   return (
-    <IndiaCompareProvider>
-      <AdmissionIndiaDetailPageInner />
-      <IndiaCompareBar />
-    </IndiaCompareProvider>
+    <div className={`aib-facts${mt ? " mt" : ""}`}>
+      {rows.map((f) => (
+        <div key={f.k} className="aib-fact">
+          <div className="aib-fact-k">{f.k}</div>
+          <div className="aib-fact-v">{f.v}</div>
+        </div>
+      ))}
+    </div>
   );
 }
 
-function AdmissionIndiaDetailPageInner() {
-  const { rank } = useParams();
+function Detail({ pos }) {
+  const { data, cmp, cmpToggle, openLead } = useAib();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const sel = data.byPos.get(pos);
+  if (!sel) return <Navigate replace to="/admission/india/all" />;
+
   const tab = TABS.some(([k]) => k === params.get("tab")) ? params.get("tab") : "overview";
-  const [helpOpen, setHelpOpen] = useState(false);
-  const { inCompare, toggle } = useIndiaCompare();
+  const setTab = (k) => { const n = new URLSearchParams(params); if (k === "overview") n.delete("tab"); else n.set("tab", k); setParams(n, { replace: true }); };
 
-  const row = useMemo(
-    () => NIRF_980.find((r) => r.listRank === Number(rank)),
-    [rank]
-  );
-
-  const [detail, setDetail] = useState(null);
-  const [detailFailed, setDetailFailed] = useState(false);
-
-  useEffect(() => {
-    if (!row) return;
-    let live = true;
-    setDetail(null);
-    setDetailFailed(false);
-    // Loaded here, not at module scope: the detail payload is ~450 KB and
-    // the directory list never renders any of it.
-    import("./data/nirf980-detail")
-      .then((m) => {
-        if (!live) return;
-        setDetail(m.NIRF_980_DETAIL.find((d) => d.listRank === row.listRank) || null);
-      })
-      .catch(() => live && setDetailFailed(true));
-    return () => { live = false; };
-  }, [row]);
-
-  // An unknown rank is a wrong URL, not an error worth a page — same
-  // precedent as AbroadUniversityDetailPage's unknown-slug handling.
-  if (!row) return <Navigate to={DIRECTORY} replace />;
-
-  const rankEntries = Object.entries(row.ranks);
-  const primary = rankEntries.find(([k]) => k === "Overall")
-    || [...rankEntries].sort((a, b) => rankStart(a[1]) - rankStart(b[1]))[0];
-
-  const similar = NIRF_980
-    .filter((r) => r.type === row.type && r.listRank !== row.listRank)
-    .sort((a, b) => rankStart(a.ranks.Overall) - rankStart(b.ranks.Overall))
-    .slice(0, 5);
-
-  const setTab = (next) => {
-    const p = new URLSearchParams(params);
-    if (next === "overview") p.delete("tab");
-    else p.set("tab", next);
-    setParams(p, { replace: true });
-  };
-
-  const website = detail?.website;
+  const b = bestOf(sel);
+  const loc = locOf(sel);
+  const cmpOn = cmp.includes(sel.pos);
+  const fees = sel.fees || [];
+  const srcs = [...new Set(fees.map((f) => f.src || ""))];
+  const oneSrc = fees.length > 1 && srcs.length === 1 ? srcs[0] : "";
+  const srcCol = !oneSrc && srcs.some(Boolean);
+  const progs = sel.programmes || [];
+  const cg = sel.courses || {};
+  const about = sel.about || `${sel.name} is a ${(sel.type || "").toLowerCase()} in ${loc}${b ? `, ranked ${b.rank} in the NIRF ${b.list} 2025 list` : ""}.${sel.areas ? ` Its academic areas cover ${sel.areas.toLowerCase()}.` : ""}`;
+  const facts = [
+    { k: "Location", v: loc }, { k: "Institution type", v: sel.type }, { k: "Ownership", v: sel.ownership }, { k: "Status", v: sel.status },
+    ...(sel.affiliation ? [{ k: "Affiliated to", v: sel.affiliation }] : []),
+    { k: "Approvals", v: sel.regulator }, { k: "Streams", v: (sel.streams || []).join(", ") }, { k: "Official website", v: sel.website || "Being verified" },
+  ].filter((f) => f.v && String(f.v).trim());
+  const rankChips = Object.entries(sel.nirf || {}).sort((a, c) => rnum(a[1]) - rnum(c[1])).map(([k, v]) => ({ list: listLabel(k), rank: v }));
+  const ug = sel.ugExams && sel.ugExams.length ? sel.ugExams : ["Not offered or not listed"];
+  const pg = sel.pgExams && sel.pgExams.length ? sel.pgExams : ["Not offered or not listed"];
+  const admFacts = [
+    { k: "Admission / counselling", v: sel.admissionRoute || "Institution admission portal" },
+    { k: "Typical programmes", v: sel.typicalProgrammes || "—" },
+    { k: "Fees", v: sel.feeKind === "verified" ? "Verified — see Fees tab" : sel.feeKind === "standard" ? "Standard tuition — see Fees tab" : "Not verified yet" },
+    { k: "Approvals", v: sel.regulator || "—" },
+  ];
+  const courseNote = sel.courseStatus === "partial" ? `Partly verified from the official site (${sel.courseSrc}). Items marked “not yet checked” still need confirmation.`
+    : sel.courseStatus === "verified" ? `✓ From the official programme list (${sel.courseSrc}). Confirm intake and campus before applying.`
+      : sel.courseStatus === "indicative" ? "Indicative only — this university’s full programme list has not been verified yet and may include more courses (for example engineering or management). Check the official website."
+        : "Course groups by stream. Specialisations, intake and campus availability vary — confirm on the official website.";
+  const courseNoteCls = sel.courseStatus === "indicative" || sel.courseStatus === "partial" ? "warn" : sel.courseStatus === "verified" ? "ok" : "plain";
+  const courseGroups = [["Undergraduate", cg.ug], ["Postgraduate", cg.pg], ["Doctoral / research", cg.dr]].filter((x) => x[1] && x[1].length);
+  const feeIntro = sel.feeKind === "verified" ? "Verified from the institution’s official fee documents. Fees change each year — confirm the current notice before applying."
+    : sel.feeKind === "standard" ? `Standard ${sel.type} tuition, set nationally. Hostel, mess and other institute charges vary — see the official fee notice.`
+      : "Fees change every year and differ by course and category.";
+  const feeNoteText = sel.feeKind === "standard" || sel.feeKind === "verified" ? sel.feeNoteText || "" : "";
+  const similar = data.all.filter((r) => r.pos !== sel.pos && r.type === sel.type && r.state === sel.state)
+    .concat(data.all.filter((r) => r.pos !== sel.pos && r.type === sel.type && r.state !== sel.state)).slice(0, 5);
+  const url = `https://${sel.website || ""}`;
+  const counsel = () => openLead("counsel", sel);
 
   return (
-    <CounsellingShell crumb=" / Admission in India">
-      <header className="abu-head">
-        <div className="abu-head-tx">
-          <h1 className="abu-h1">{row.name}</h1>
-          <p className="abu-sub">
-            {[row.city, row.state].filter(Boolean).join(", ")} · {row.type} · {row.ownership}
-            {website && (
-              <>
-                {" · "}
-                <a href={`https://${website.replace(/^https?:\/\//, "")}`} target="_blank" rel="noreferrer">
-                  {website.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
-                </a>
-              </>
+    <main className="aib-dmain">
+      <div className="aib-dhead">
+        <Mono r={sel} size={76} />
+        <div className="aib-dhead-mid">
+          <h1>{sel.name}</h1>
+          <div className="aib-dmeta">
+            <span>{loc}</span><span>{sel.type}</span><span>{sel.ownership}</span>
+            {sel.website && (
+              <span>
+                <a href={url} target="_blank" rel="noopener noreferrer">{sel.website} ↗<span className="sr-only"> (opens in a new tab)</span></a>
+                {sel.websiteVerify && <small> (verify)</small>}
+              </span>
             )}
-          </p>
-        </div>
-        <div className="abu-head-side">
-          {primary && (
-            <div className="abu-rankbox">
-              <b>{rankLabel(primary[1])}</b>
-              <small>NIRF 2025 {primary[0]}</small>
-            </div>
-          )}
-          <div className="abu-head-btns">
-            <button className="sc-btn abu-help" onClick={() => setHelpOpen(true)}>Request brochure</button>
-            <button className="sc-btn ghost" onClick={() => toggle(row.listRank)}>
-              {inCompare(row.listRank) ? "✓ In compare" : "+ Add to compare"}
-            </button>
           </div>
         </div>
-      </header>
+        <div className="aib-dhead-r">
+          <div className="aib-bestrank">
+            <div className="aib-bestrank-v">{b ? `#${b.rank}` : "—"}</div>
+            <div className="aib-bestrank-l">{b ? `NIRF ${b.list} 2025` : "Not in NIRF 2025 lists"}</div>
+          </div>
+          <div className="aib-dbtns">
+            <button type="button" className="aib-btn-brochure" onClick={() => openLead("brochure", sel)}>Request brochure</button>
+            <button type="button" className="aib-btn-outline" aria-pressed={cmpOn} onClick={() => cmpToggle(sel.pos)}>{cmpOn ? "✓ In compare" : "+ Add to compare"}</button>
+          </div>
+        </div>
+      </div>
 
-      <AdmissionHelpModal
-        open={helpOpen}
-        onClose={() => setHelpOpen(false)}
-        title="Request brochure"
-        subtitle={`Share your details and we'll send you ${row.name}'s brochure and help with admissions.`}
-        universityName={row.name}
-        domain="india"
-      />
-
-      <div className="sii-tabs" role="tablist" aria-label={row.name}>
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            className={`sii-tab${tab === key ? " on" : ""}`}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
+      <div role="tablist" aria-label="Institution sections" className="aib-dtabs">
+        {TABS.map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={`aib-dtab${tab === k ? " on" : ""}`} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
 
-      <div className="abu-grid">
-        <div className="abu-main">
+      <div className="aib-dcols">
+        <section className="aib-dbody">
           {tab === "overview" && (
-            <section className="abu-card">
-              <h2>About {row.name}</h2>
-              <div className="abu-facts">
-                <FactRow label="Location" value={[row.city, row.state].filter(Boolean).join(", ") || "—"} />
-                <FactRow label="Institution type" value={row.type} />
-                <FactRow label="Ownership" value={row.ownership} />
-                <FactRow label="Streams" value={row.streams.join(", ") || "—"} />
-                {website && (
-                  <FactRow
-                    label="Official website"
-                    value={website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                    href={`https://${website.replace(/^https?:\/\//, "")}`}
-                  />
-                )}
-              </div>
-              <h3 className="abu-subh">NIRF India Rankings 2025</h3>
-              <div className="abu-chips">
-                {rankEntries.map(([k, v]) => (
-                  <span key={k} className="sc-fchip ab-subject" title={isBand(v) ? `Banded, not a single position.` : undefined}>
-                    {k} {rankLabel(v)}
-                  </span>
-                ))}
-              </div>
-              <p className="abu-source">
-                Ranking source: NIRF India Rankings 2025, Ministry of Education.
-                {row.websiteVerify && " Website address from a known institutional domain, not re-checked this edition."}
-              </p>
-            </section>
-          )}
-
-          {tab === "courses" && (
-            <section className="abu-card">
-              <h2>Courses</h2>
-              <div className={`ab-fee ab-fee-${row.courseSource === "official" ? "published" : "partial"}`}>
-                <div className="ab-fee-label">
-                  {row.courseSource === "official"
-                    ? "From the institution's official programme list"
-                    : "Indicative course groups — not individually verified"}
-                </div>
-                {row.courseSource !== "official" && (
-                  <p className="ab-caveat">
-                    These are standard groups for this kind of institution, not a checked
-                    catalogue. Confirm the current offering on the official website.
-                  </p>
-                )}
-              </div>
-              {detailFailed && <p className="ab-caveat">Course list could not be loaded.</p>}
-              {!detailFailed && !detail && <p className="ab-caveat">Loading courses…</p>}
-              {detail && detail.courses.length > 0 && (
-                <ul className="in-courses">
-                  {detail.courses.map((c, i) => <li key={i}>{c}</li>)}
-                </ul>
-              )}
-            </section>
-          )}
-
-          {tab === "fees" && (
-            <section className="abu-card">
-              <h2>Fees</h2>
-              <div className={`ab-fee ab-fee-${row.feeStatus === "verified" ? "published" : row.feeStatus === "source_found" ? "partial" : "none"}`}>
-                <div className="ab-fee-label">{FEE_TEXT[row.feeStatus]}</div>
-                <p className="ab-caveat">
-                  {row.feeStatus === "verified"
-                    ? "Taken from the institution's own fee document. Fees change every year — confirm on the official website before applying."
-                    : "This directory does not show an estimated fee where it could not verify one. Check the current fee notice on the official website."}
-                </p>
-              </div>
-            </section>
-          )}
-
-          {tab === "admission" && (
-            <section className="abu-card">
-              <h2>Admission</h2>
-              {detailFailed && <p className="ab-caveat">Admission details could not be loaded.</p>}
-              {!detailFailed && !detail && <p className="ab-caveat">Loading…</p>}
-              {detail && (
-                <dl className="sc-kv in-kv">
-                  {detail.ugEntrance && (<><dt>Undergraduate</dt><dd>{detail.ugEntrance}</dd></>)}
-                  {detail.pgEntrance && (<><dt>Postgraduate &amp; research</dt><dd>{detail.pgEntrance}</dd></>)}
-                  {detail.admissionRoute && (<><dt>Admission route</dt><dd>{detail.admissionRoute}</dd></>)}
-                  {!detail.ugEntrance && !detail.pgEntrance && !detail.admissionRoute && (
-                    <><dt>Entrance</dt><dd>Not listed in this edition.</dd></>
-                  )}
-                </dl>
-              )}
-              {row.exams.length > 0 && (
+            <>
+              <h2>About {sel.name}</h2>
+              <p className="aib-about-p">{about}</p>
+              <Facts rows={facts} />
+              {rankChips.length > 0 && (
                 <>
-                  <h3 className="abu-subh">Entrance exams</h3>
-                  <div className="abu-chips">
-                    {row.exams.map((e) => <span key={e} className="sc-fchip ab-subject">{e}</span>)}
+                  <h3 className="sub">NIRF India Rankings 2025</h3>
+                  <div className="aib-rchips">
+                    {rankChips.map((c) => <span key={c.list} className="aib-rchip">{c.list} <b>{c.rank}</b></span>)}
                   </div>
                 </>
               )}
-            </section>
+            </>
           )}
-        </div>
 
-        <aside className="abu-side">
-          <div className="abu-sidecard abu-sidecard-cta">
-            <b>Need help applying here?</b>
-            <p>A ShikshaCom counsellor can help you shortlist, pick the right entrance exam and track deadlines.</p>
-            <CounsellorCta as="link" className="sc-btn white">Talk to counsellor</CounsellorCta>
-          </div>
+          {tab === "admission" && (
+            <>
+              <h2 className="tight">How admission works</h2>
+              <p className="aib-note">The usual route for this type of institution. Exams, eligibility and dates can differ by programme — check the official admission notice.</p>
+              <div className="aib-boxgrid">
+                <div className="aib-box"><h3>Undergraduate</h3><ul>{ug.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                <div className="aib-box"><h3>Postgraduate &amp; research</h3><ul>{pg.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              </div>
+              <Facts rows={admFacts} mt />
+            </>
+          )}
 
-          {similar.length > 0 && (
-            <div className="abu-sidecard">
-              <h3>Similar institutions</h3>
-              <ul className="abu-similar">
-                {similar.map((r) => (
-                  <li key={r.listRank}>
-                    <Link to={`${DIRECTORY}/${rankParam(r)}`}>
-                      <b>{r.name}</b>
-                      <small>
-                        {rankLabel(r.ranks.Overall)} · {r.type}
-                      </small>
-                    </Link>
-                  </li>
+          {tab === "courses" && (
+            <>
+              <h2 className="tight">Courses offered</h2>
+              <p className={`aib-note ${courseNoteCls}`}>{courseNote}</p>
+              <div className="aib-boxgrid courses">
+                {courseGroups.map(([label, items]) => (
+                  <div key={label} className="aib-box"><h3>{label}</h3><ul>{items.map((x) => <li key={x}>{x}</li>)}</ul></div>
                 ))}
-              </ul>
+              </div>
+              {progs.length > 0 && (
+                <>
+                  <h3 className="progs">Programmes on the institution’s official pages</h3>
+                  <p className="aib-progs-note">Observed on official pages. Confirm intake and campus before applying.</p>
+                  <ul className="aib-progs">{progs.map((p) => <li key={p}>{p}</li>)}</ul>
+                </>
+              )}
+            </>
+          )}
+
+          {tab === "fees" && (
+            <>
+              <h2 className="tight">Fees</h2>
+              <p className="aib-note fees">{feeIntro}</p>
+              {!fees.length ? (
+                <div className="aib-feenone">
+                  Course-wise fees for this institution have not been verified yet. Check the current fee notice on{" "}
+                  {sel.website
+                    ? <a href={url} target="_blank" rel="noopener noreferrer">{sel.website}<span className="sr-only"> (opens in a new tab)</span></a>
+                    : "the official website"}
+                  , or <button type="button" onClick={counsel}>talk to a counsellor</button>.
+                </div>
+              ) : (
+                <>
+                  <div className="aib-feewrap">
+                    <table className={`aib-feetable${srcCol ? " src" : ""}`}>
+                      <thead><tr>
+                        <th scope="col">Programme</th><th scope="col">Amount</th><th scope="col">Basis</th>
+                        {srcCol && <th scope="col">Source</th>}
+                      </tr></thead>
+                      <tbody>
+                        {fees.map((f, i) => (
+                          <tr key={`${f.prog}-${i}`}>
+                            <td className="aib-ft-prog">{f.prog}</td>
+                            <td className="aib-ft-amt">{f.amt}</td>
+                            <td className="aib-ft-basis">{f.basis}</td>
+                            {srcCol && <td className="aib-ft-src">{f.src}</td>}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {oneSrc && <p className="aib-fee-src"><b>Source:</b> {oneSrc}</p>}
+                  {feeNoteText && <p className="aib-fee-note">{feeNoteText}</p>}
+                </>
+              )}
+            </>
+          )}
+        </section>
+
+        <aside className="aib-daside">
+          <div className="aib-helpcard">
+            <h2>Need help applying here?</h2>
+            <p>A ShikshaCom counsellor can walk you through eligibility, entrance exams and deadlines.</p>
+            <button type="button" onClick={counsel}>Talk to counsellor</button>
+          </div>
+          {similar.length > 0 && (
+            <div className="aib-similar">
+              <h2>Similar institutions</h2>
+              <div className="aib-similar-list">
+                {similar.map((r) => (
+                  <button key={r.pos} type="button" className="aib-sim" onClick={() => { navigate(detailPath(r)); window.scrollTo(0, 0); }}>
+                    <span aria-hidden="true" className="aib-sim-mono">{mono(r.name)}</span>
+                    <span style={{ minWidth: 0 }}>
+                      <span className="aib-sim-n">{r.name}</span>
+                      <span className="aib-sim-s">{rankLabel(r)} · {r.state}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </aside>
       </div>
+    </main>
+  );
+}
 
-      <p className="ab-source">
-        Rankings: NIRF India Rankings 2025, Ministry of Education. Course and admission details
-        change every year — always confirm with the institution's own website before applying.
-      </p>
-    </CounsellingShell>
+function DetailCrumbs({ pos }) {
+  const { data } = useAib() || {};
+  return data?.byPos.get(pos)?.name || "";
+}
+
+export default function AdmissionIndiaDetailPage() {
+  const { rank } = useParams();
+  const pos = parseInt(rank, 10);
+  if (!Number.isFinite(pos)) return <Navigate replace to="/admission/india/all" />;
+  return (
+    <AibLayout crumbs={[
+      { label: "Admission in India", to: "/admission/india" },
+      { label: "All institutions", to: "/admission/india/all" },
+      { label: <DetailCrumbs pos={pos} /> },
+    ]}>
+      <Detail key={pos} pos={pos} />
+    </AibLayout>
   );
 }
