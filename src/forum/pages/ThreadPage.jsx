@@ -72,7 +72,7 @@ export default function ThreadPage() {
   };
   const onEditReply = async (replyId, content) => {
     try { await updateComment(replyId, content); showToast("Changes saved"); load(); }
-    catch (e) { showToast("Couldn't save your edit. Try again."); throw e; }
+    catch (e) { showToast(e?.response?.data?.detail || "Couldn't save your edit. Try again."); throw e; }
   };
   const onDeleteReply = async (replyId) => {
     if (!window.confirm("Delete this? This can't be undone.")) return;
