@@ -8,6 +8,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "./counselling.css";
+import "./ccBoard.css";
 import useCounsellorsLive from "./useCounsellorsLive";
 import PageBack from "../components/PageBack";
 
@@ -37,11 +38,15 @@ export const STEPS = [
 // the v3 board draws Study in India. Separate from `bare`: `bare` also removes
 // the sub-bar and swaps in the landing's cream gradient, whereas `plain` keeps
 // the breadcrumb and only changes the backdrop.
-export default function CounsellingShell({ crumb = "", step = null, nav = null, bare = false, plain = false, children }) {
+// `board` opts a page into the v3 board's own stylesheet (ccBoard.css, scoped
+// under .ccb) and the board's page backdrop. Opt-in per page while screens
+// are moved onto the board's markup one at a time; pages still on the older
+// hand-copied styles leave it off.
+export default function CounsellingShell({ crumb = "", step = null, nav = null, bare = false, plain = false, board = false, children }) {
   const { live: counsellorsLive } = useCounsellorsLive();
   const steps = counsellorsLive ? STEPS : STEPS.slice(0, 2);
   const stepIndex = steps.findIndex(([k]) => k === step);
-  return (
+  const page = (
     <div className={`sc-page${bare ? " sc-page--bare" : ""}${plain ? " sc-page--plain" : ""}`}>
       {!bare && <div className="sc-subbar">
         <div className="sc-subbar-in">
@@ -68,9 +73,12 @@ export default function CounsellingShell({ crumb = "", step = null, nav = null, 
           )}
         </div>
       </div>}
-      <div className="sc-wrap">{children}</div>
+      <div className="sc-wrap" style={board ? { position: "relative" } : undefined}>{children}</div>
     </div>
-  );
+    );
+  // The board's rules are scoped as `.ccb .sc-page …`, so .ccb must sit
+  // OUTSIDE .sc-page — on the same element, `.sc-page` rules would not match.
+  return board ? <div className="ccb ccb-root">{page}</div> : page;
 }
 
 // ── tiny shared helpers ──

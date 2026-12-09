@@ -60,6 +60,14 @@ export default function ProfileWizard() {
       : ""
   );
 
+  // ?location=india|abroad, set by the hub pages' "Get my … career report"
+  // buttons — the board opens the wizard with that region ticked. Applied
+  // only when the saved intake has no location yet, so it never overwrites
+  // an answer the learner already gave.
+  const locationParamRef = useRef(
+    ["india", "abroad"].includes(searchParams.get("location")) ? searchParams.get("location") : ""
+  );
+
   const [step, setStep] = useState(0);       // 0 = Step 0, then 1..N
   const [specs, setSpecs] = useState([]);
   const [learner, setLearner] = useState(null);
@@ -93,7 +101,11 @@ export default function ProfileWizard() {
       setSpecs(sp);
       setLearner(intake.learner);
       setInterests((intake.career_interests || []).map((x) => x.id));
-      setLocations(intake.location_preference || []);
+      setLocations(
+        (intake.location_preference || []).length
+          ? intake.location_preference
+          : locationParamRef.current ? [locationParamRef.current] : []
+      );
       setHelp(intake.help_needed || []);
       setAudience(intake.audience || audienceParamRef.current);
       // effective_level backfills from the learner's class for intakes that

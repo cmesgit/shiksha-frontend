@@ -40,10 +40,13 @@
 // one field that identifies them.
 
 import React, { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
-import ScribbleIcon from "../components/icons/ScribbleIcon";
 import { getGuide } from "../api/guidesApi";
+import { useAuth } from "../contexts/AuthContext";
+import { useAuthModal } from "../contexts/AuthModalContext";
+import GuideStageCard from "./GuideStageCard";
+import { ICON_PATHS } from "./ccIconPaths";
 import CareerExplorer from "./CareerExplorer";
 import { CAREER_DETAIL } from "./data/careerDetail";
 import {
@@ -58,12 +61,21 @@ import { GUIDE_SLUG, CHAPTER_MATCH, STEP_GROUPS } from "./data/abroadGuides";
 // product at /admission/abroad/universities, which still exists.
 // `?tab=courses` is kept as an alias so old links land on the careers tab
 // rather than silently falling back to the guide.
+// The board's per-guide glyph (its GI table), by STEP_GROUPS card key.
+const CARD_ICON = {
+  basics: "compass", countries: "globe", after12: "book", afterGrad: "award",
+  applications: "clipboard", costs: "coins", visa: "plane",
+};
+
+const sv = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+
 const TABS = [
   ["guide", "Guides"],
   ["careers", "Explore careers"],
 ];
 
 function GuideTab() {
+  const navigate = useNavigate();
   const [guide, setGuide] = useState(null);
 
   useEffect(() => {
@@ -78,10 +90,8 @@ function GuideTab() {
 
   if (guide === null) {
     return (
-      <div className="sab-step">
-        <div className="sab-stepcards">
-          {[0, 1].map((i) => <div key={i} className="sc-skel" style={{ height: 220 }} />)}
-        </div>
+      <div className="gc-grid">
+        {[0, 1].map((i) => <div key={i} className="sc-skel" style={{ height: 300 }} />)}
       </div>
     );
   }
@@ -110,64 +120,28 @@ function GuideTab() {
   return (
     <>
       {STEP_GROUPS.map((group) => (
-        <div className="sab-step" key={group.step}>
-          <div className="sab-step-head">
-            <span className="sab-step-badge">STEP {group.step}</span>
-            <h3>{group.label}</h3>
-            <p>{group.sub}</p>
-          </div>
-          <div className="sab-stepcards">
+        <section className="gc-group" key={group.step}>
+          <h2 className="gc-gh"><span className="lb2-step">Step {group.step}</span>{group.label}<small>{group.sub}</small></h2>
+          <div className="gc-grid">
             {group.cards.map((card) => {
               const ch = byslug.get(CHAPTER_MATCH[card.key]);
+              // Real section count of the matched chapter — never the
+              // board's own "N min read", which describes a mini-guide we
+              // don't have (see the header note).
               return (
-                <div className="sab-gcard" key={card.key}>
-                  <div className="sab-gcard-head">
-                    <span className="sab-gcard-ic"><ScribbleIcon name={card.icon} size={18} color="#fff" /></span>
-                    <span>
-                      <small>STEP {group.step}</small>
-                      <b>{card.tag}</b>
-                    </span>
-                  </div>
-                  <div className="sab-gcard-body">
-                    <h4>{card.title}</h4>
-                    <p>{card.desc}</p>
-                    <span className="sab-gcard-learn">What you’ll learn</span>
-                    <ul>
-                      {card.bullets.map((b) => (
-                        <li key={b}>
-                          <ScribbleIcon name="check" size={13} color="#6d5bd0" />
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="sab-gcard-foot">
-                    <span>{ch ? `${ch.section_count} topics` : "—"}</span>
-                    <Link
-                      className="sc-btn sii-cta--abroad sm"
-                      to={ch ? `/counselling/guides/${GUIDE_SLUG}?chapter=${ch.slug}` : `/counselling/guides/${GUIDE_SLUG}`}
-                    >
-                      Read guide →
-                    </Link>
-                  </div>
-                </div>
+                <GuideStageCard key={card.key} ab stage={`Step ${group.step}`} kicker={card.tag}
+                  title={card.title} blurb={card.desc} learn={card.bullets}
+                  meta={ch ? `${ch.section_count} topics` : "—"} icon={ICON_PATHS[CARD_ICON[card.key]]}
+                  onOpen={() => navigate(ch ? `/counselling/guides/${GUIDE_SLUG}?chapter=${ch.slug}` : `/counselling/guides/${GUIDE_SLUG}`)} />
               );
             })}
           </div>
-        </div>
+        </section>
       ))}
-
-      <p className="sab-gfoot">
-        Thinking of studying in India instead? <Link to="/counselling/india">Go to Study in India →</Link>
-      </p>
     </>
   );
 }
 
-// Same control set as /counselling/india — see CareerExplorer. Only the
-// dataset and the card's three fact labels differ: the abroad board prints
-// COURSE · TESTS · US MEDIAN PAY where India prints COURSE · ENTRANCE EXAM
-// · STARTING SALARY.
 const CAREERS = CAREER_ABROAD.map((c) => {
   const detail = CAREER_DETAIL[c.key] || {};
   return {
@@ -198,7 +172,6 @@ function CareersTab() {
       areas={INTEREST_AREAS}
       streams={STREAMS}
       facts={ABROAD_FACTS}
-      tone="abroad"
       // The board prints both sentences under the grid. The pay source is
       // not decoration: a bare "$244k / year" with no provenance reads as a
       // promise rather than a national median.
@@ -209,6 +182,9 @@ function CareersTab() {
 
 export default function StudyAbroadPage() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { openAuth } = useAuthModal();
   const raw = params.get("tab") === "courses" ? "careers" : params.get("tab");
   const tab = TABS.some(([k]) => k === raw) ? raw : "guide";
 
@@ -219,39 +195,39 @@ export default function StudyAbroadPage() {
     setParams(p, { replace: true });
   };
 
+  const startReport = () => {
+    const to = "/counselling/profile?location=abroad";
+    if (isAuthenticated) navigate(to);
+    else openAuth({ reason: "counselling", next: to });
+  };
+
   return (
-    <CounsellingShell crumb=" / Study abroad" plain>
-      {/* The board draws this hero exactly like Study in India's but in the
-          module's abroad indigo rather than green — same card, same glyph
-          tile, accent bar recoloured. .sii-head is shared with
-          StudyInIndiaPage, so the --abroad modifier is what keeps the two
-          apart; without it this page inherited the green bar. */}
-      <header className="sii-head sii-head--abroad">
-        <span className="sii-head-ic" aria-hidden="true">
-          <ScribbleIcon name="globe" size={22} color="#6d5bd0" />
-        </span>
-        <div className="sii-head-tx">
-          <h1 className="sc-h1">Study abroad</h1>
-          <p className="sc-sub">Short guides and careers for studying abroad.</p>
+    <CounsellingShell crumb=" / Study abroad" board>
+      <div className="hubp ab">
+        <header className="hubp-head">
+          <span className="hubp-ic" aria-hidden="true"><svg width="26" height="26" {...sv} strokeWidth="1.9"><path d={ICON_PATHS.globe} /></svg></span>
+          <div className="hubp-ht">
+            <h1 className="sc-h1" style={{ margin: "0 0 6px" }}>Study abroad</h1>
+            <p className="lb2-intro" style={{ margin: 0 }}>Short guides and careers for studying abroad.</p>
+          </div>
+          <button type="button" className="hubp-cta" onClick={startReport}>Get my abroad career report</button>
+        </header>
+        <div className="hubp-tabs" role="tablist" aria-label="Sections">
+          {TABS.map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key}
+              className={`hubp-tab${tab === key ? " on" : ""}`} onClick={() => pick(key)}>
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
-        <Link className="sc-btn sii-cta--abroad" to="/counselling/profile">Get my abroad career report →</Link>
-      </header>
 
-      <div className="sii-tabs" role="tablist" aria-label="Study abroad">
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            className={`sii-tab${tab === key ? " on" : ""}`}
-            onClick={() => pick(key)}
-          >
-            {label}
-          </button>
-        ))}
+        {tab === "guide" ? <div className="hubp-pane"><GuideTab /></div> : <CareersTab />}
+
+        {/* The board draws this row under BOTH tabs. */}
+        <div className="hubp-other"><span>Thinking of studying in India instead?</span>
+          <button type="button" className="cf-alt-b" onClick={() => navigate("/counselling/india")}>Go to Study in India →</button>
+        </div>
       </div>
-
-      {tab === "guide" ? <GuideTab /> : <CareersTab />}
     </CounsellingShell>
   );
 }

@@ -14,7 +14,7 @@ import { getGuide, getGuideIndex, toGuideCard } from "../api/guidesApi";
 import CounsellingShell from "./CounsellingShell";
 import { buildCareerPath } from "./careerPath";
 import { hasFullDetail, toCareerKey } from "./careerVocab";
-import { GuideCard } from "./LandingPage";
+import { GuideCard } from "./GuideCard";
 import useCounsellorsLive from "./useCounsellorsLive";
 import { CAREER_COLLEGES } from "./data/careerColleges";
 import {

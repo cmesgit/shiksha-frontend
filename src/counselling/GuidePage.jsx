@@ -24,7 +24,7 @@ import { useAuth } from "../contexts/AuthContext";
 import CounsellingShell from "./CounsellingShell";
 import Block from "./GuideBlocks";
 import { getGuide, getGuideChapter, getGuideIndex, getGuideProgress, saveGuideProgress, recordGuideView, toGuideCard } from "../api/guidesApi";
-import { GuideCard } from "./LandingPage";
+import { GuideCard } from "./GuideCard";
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 

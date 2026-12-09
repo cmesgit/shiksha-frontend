@@ -40,9 +40,9 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Clock, Compass, GraduationCap, Lightbulb, Target } from "lucide-react";
 import CounsellingShell from "./CounsellingShell";
-import ScribbleIcon from "../components/icons/ScribbleIcon";
+import { ICON_PATHS } from "./ccIconPaths";
+import GuideStageCard from "./GuideStageCard";
 import { getGuideIndex, getGuide, toGuideCard } from "../api/guidesApi";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuthModal } from "../contexts/AuthModalContext";
@@ -62,7 +62,7 @@ const TABS = [
 // Everything else on this object is board copy (see the header note).
 const STAGE_CARDS = [
   {
-    n: 1, label: "For Class 6–8", icon: Lightbulb,
+    n: 1, label: "For Class 6–8", icon: "bulb",
     lead: "middle-school", stages: ["middle"],
     title: "Middle School Guide (Classes 6–8)",
     blurb: "Know yourself, build good habits and start exploring careers — no pressure to decide yet.",
@@ -73,7 +73,7 @@ const STAGE_CARDS = [
     ],
   },
   {
-    n: 2, label: "For Class 9–10", icon: Target,
+    n: 2, label: "For Class 9–10", icon: "target",
     lead: "secondary-school", stages: ["secondary", "after-10"],
     title: "Class 9 & 10 Guide: Boards, Skills & Choosing a Stream",
     blurb: "Build a strong base, prepare for boards smartly and pick the right stream after Class 10.",
@@ -84,7 +84,7 @@ const STAGE_CARDS = [
     ],
   },
   {
-    n: 3, label: "For Class 11–12", icon: Compass,
+    n: 3, label: "For Class 11–12", icon: "compass",
     lead: "class-11-12", stages: ["class-11-12", "after-12"],
     title: "Class 11 & 12 Guide: Streams, Entrance Exams & Next Steps",
     blurb: "Your stream explained, key entrance exams, colleges in India and how to plan for after Class 12.",
@@ -95,7 +95,7 @@ const STAGE_CARDS = [
     ],
   },
   {
-    n: 4, label: "For college students", icon: GraduationCap,
+    n: 4, label: "For college students", icon: "award",
     lead: "undergraduate", stages: ["ug", "pg"],
     title: "Undergraduate (UG) Guide: Courses, Exams & Careers",
     blurb: "UG degrees after Class 12, entrance exams, admissions, college types and what comes after graduation.",
@@ -107,53 +107,13 @@ const STAGE_CARDS = [
   },
 ];
 
-function StageCard({ card, meta }) {
-  const Icon = card.icon;
-  return (
-    <article className="sii-stage">
-      <header className="sii-stage-head">
-        <span className="sii-stage-ic" aria-hidden="true"><Icon size={18} strokeWidth={2} /></span>
-        <span className="sii-stage-n">Stage {card.n}</span>
-        <h3>{card.label}</h3>
-      </header>
+const sv = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
 
-      <div className="sii-stage-body">
-        <h4 className="sii-stage-title">{card.title}</h4>
-        <p className="sii-stage-blurb">{card.blurb}</p>
-
-        <p className="sii-stage-kicker">What you’ll learn</p>
-        <ul className="sii-stage-learn">
-          {card.learn.map((line) => (
-            <li key={line}>
-              <Check size={15} strokeWidth={2.6} aria-hidden="true" />
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
-
-        <footer className="sii-stage-foot">
-          {/* Real figures, not the board's "5 min read · 9 topics" — see
-              the header note. Rendered only once the lead guide's detail
-              has resolved, so the row never shows a placeholder number. */}
-          <span className="sii-stage-meta">
-            {meta ? (
-              <>
-                <Clock size={14} aria-hidden="true" />
-                {meta.minutes ? `${meta.minutes} min read · ` : ""}
-                {meta.topics} topic{meta.topics === 1 ? "" : "s"}
-              </>
-            ) : null}
-          </span>
-          <Link className="sc-btn green sm sii-stage-go" to={`/counselling/guides/${card.lead}`}>
-            Read guide <span aria-hidden="true">→</span>
-          </Link>
-        </footer>
-      </div>
-    </article>
-  );
-}
+// Real figures, not the board's "5 min read · 9 topics" — see the header note.
+const metaLine = (m) => (m ? `${m.minutes ? `${m.minutes} min read · ` : ""}${m.topics} topic${m.topics === 1 ? "" : "s"}` : "");
 
 function GuidesTab({ guides, loading }) {
+  const navigate = useNavigate();
   const [meta, setMeta] = useState({});
 
   // Which of the four stages the CMS actually has guides for. A stage that
@@ -187,7 +147,7 @@ function GuidesTab({ guides, loading }) {
 
   if (loading) {
     return (
-      <div className="sii-stages">
+      <div className="gc-grid">
         {[0, 1, 2, 3].map((i) => <div key={i} className="sc-skel" style={{ height: 300 }} />)}
       </div>
     );
@@ -206,8 +166,12 @@ function GuidesTab({ guides, loading }) {
   }
 
   return (
-    <div className="sii-stages">
-      {cards.map((card) => <StageCard key={card.n} card={card} meta={meta[card.lead]} />)}
+    <div className="gc-grid">
+      {cards.map((card) => (
+        <GuideStageCard key={card.n} stage={`Stage ${card.n}`} kicker={card.label} title={card.title}
+          blurb={card.blurb} learn={card.learn} meta={metaLine(meta[card.lead])} icon={ICON_PATHS[card.icon]}
+          onOpen={() => navigate(`/counselling/guides/${card.lead}`)} />
+      ))}
     </div>
   );
 }
@@ -288,41 +252,33 @@ export default function StudyInIndiaPage() {
   };
 
   return (
-    <CounsellingShell crumb=" / Study in India" plain>
-      <header className="sii-head">
-        <span className="sc-explore-ic" aria-hidden="true">
-          <ScribbleIcon name="home" size={22} />
-        </span>
-        <div className="sii-head-tx">
-          <h1 className="sc-h1">Study in India</h1>
-          <p className="sc-sub">Short guides and careers for studying in India.</p>
+    <CounsellingShell crumb=" / Study in India" board>
+      <div className="hubp">
+        <header className="hubp-head">
+          <span className="hubp-ic" aria-hidden="true"><svg width="26" height="26" {...sv} strokeWidth="1.9"><path d={ICON_PATHS.home} /></svg></span>
+          <div className="hubp-ht">
+            <h1 className="sc-h1" style={{ margin: "0 0 6px" }}>Study in India</h1>
+            <p className="lb2-intro" style={{ margin: 0 }}>Short guides and careers for studying in India.</p>
+          </div>
+          <button type="button" className="hubp-cta" onClick={startReport}>Get my India career report</button>
+        </header>
+        <div className="hubp-tabs" role="tablist" aria-label="Sections">
+          {TABS.map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key}
+              className={`hubp-tab${tab === key ? " on" : ""}`} onClick={() => setTab(key)}>
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
-        <button type="button" className="sc-btn green" onClick={startReport}>
-          Get my India career report
-        </button>
-      </header>
 
-      <div className="sii-tabs" role="tablist" aria-label="Study in India">
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={`sii-tab${tab === key ? " on" : ""}`}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+        {tab === "guides"
+          ? <div className="hubp-pane"><GuidesTab guides={guides} loading={loading} /></div>
+          : <CareersTab />}
 
-      {tab === "guides" ? <GuidesTab guides={guides} loading={loading} /> : <CareersTab />}
-
-      {/* The board draws this row under BOTH tabs. */}
-      <div className="sii-crosslink">
-        Also considering studying abroad?{" "}
-        <Link to="/counselling/abroad">Go to Study abroad <span aria-hidden="true">→</span></Link>
+        {/* The board draws this row under BOTH tabs. */}
+        <div className="hubp-other"><span>Also considering studying abroad?</span>
+          <button type="button" className="cf-alt-b" onClick={() => navigate("/counselling/abroad")}>Go to Study abroad →</button>
+        </div>
       </div>
     </CounsellingShell>
   );
