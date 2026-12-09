@@ -1,0 +1,53 @@
+// The Career Counselling v3 board's ICONS table (path data) and its
+// career → icon map (EXIC), verbatim from the board file.
+export const ICON_PATHS = {
+    book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+    palette: "M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a4 4 0 0 0 4-4 9 9 0 0 0-9-9z M7.5 10.5h.01 M10.5 7.5h.01 M14.5 7.5h.01",
+    heart: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z",
+    users: "M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9.5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8",
+    activity: "M22 12h-4l-3 9L9 3l-3 9H2",
+    refresh: "M23 4v6h-6 M1 20v-6h6 M20.5 9a9 9 0 0 0-14.9-3.4L1 10 M3.5 15a9 9 0 0 0 14.9 3.4L23 14",
+    help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M9.6 9a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.6 M12 17h.01",
+    compass: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M16 8l-2.5 5.5L8 16l2.5-5.5z",
+    target: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2",
+    check: "M20 6 9 17l-5-5",
+    clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6.5V12l3.5 2",
+    calendar: "M4 5h16v16H4z M4 10h16 M8.5 3v4 M15.5 3v4",
+    brain: "M9.5 18h5 M10 22h4 M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z",
+    monitor: "M3 4h18v12H3z M8.5 20h7 M12 16v4",
+    flask: "M9 2h6 M10 2v6.2L4.6 18a2 2 0 0 0 1.7 3h11.4a2 2 0 0 0 1.7-3L14 8.2V2 M7.5 14h9",
+    globe: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M2.5 12h19 M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20",
+    briefcase: "M3 7.5h18v13H3z M8.5 7.5V4h7v3.5 M3 13h18",
+    scale: "M12 3v18 M5.5 21h13 M4 7.5h16 M7 7.5l-3 6.5h6z M17 7.5l-3 6.5h6z",
+    pen: "M12 20h9 M16.5 3.5a2.12 2.12 0 0 1 3 3L7.5 18.5 3 20l1.5-4.5z",
+    rocket: "M5.5 13c-1.5 1.5-2 5.5-2 5.5s4-.5 5.5-2 1.4-3.6 0-5-4 .5-3.5 1.5z M14.5 4.5C17 2 21.5 2.5 21.5 2.5s.5 4.5-2 7L13 16l-5-5z M13.5 9.5h.01",
+    leaf: "M11 20A7 7 0 0 1 4 13c0-6.5 8-9.5 16-9.5 0 8.5-3 16.5-9 16.5z M4 21c3-6.5 7-9.5 12-11.5",
+    award: "M8.5 21h7 M12 16.5V21 M12 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11",
+    alert: "M12 3 2 20.5h20L12 3z M12 9.5v5 M12 17.5h.01",
+    lock: "M4.5 11h15v10h-15z M8 11V7a4 4 0 0 1 8 0v4",
+    home: "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
+    plane: "M2.5 12 21.5 3.5 13 22.5l-2-8.5z",
+    chart: "M3 3v18h18 M7 15l4-5 3.5 3.5L20 7",
+    moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+    user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
+    coins: "M12 1.5v21 M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+    layers: "m12 2.5 9 4.5-9 4.5-9-4.5z M3 12l9 4.5 9-4.5 M3 16.8l9 4.5 9-4.5",
+    cpu: "M6.5 6.5h11v11h-11z M10 2.5v4 M14 2.5v4 M10 17.5v4 M14 17.5v4 M2.5 10h4 M2.5 14h4 M17.5 10h4 M17.5 14h4",
+    sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 1.5v2.5 M12 20v2.5 M4.2 4.2l1.8 1.8 M18 18l1.8 1.8 M1.5 12H4 M20 12h2.5 M4.2 19.8 6 18 M18 6l1.8-1.8",
+    mic: "M12 2.5a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0v-6a3 3 0 0 0-3-3z M19 10.5v.5a7 7 0 0 1-14 0v-.5 M12 18.5v3 M8.5 21.5h7",
+    message: "M21 15a2 2 0 0 1-2 2H7.5L3 21.5V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+    shield: "M12 2.5 4 5.5V11c0 5 3.4 9.4 8 10.8 4.6-1.4 8-5.8 8-10.8V5.5z",
+    eye: "M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+    map: "M9 3 3 5.5v16L9 19l6 2.5 6-2.5v-16L15 5.5z M9 3v16 M15 5.5v16",
+    wrench: "M14.5 6a5 5 0 0 0 6.4 6.4L21 12a5 5 0 0 1-8 4l-6.6 6.6a2.1 2.1 0 0 1-3-3L10 13a5 5 0 0 1 4-8z",
+    music: "M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    grid: "M3.5 3.5h7v7h-7z M13.5 3.5h7v7h-7z M3.5 13.5h7v7h-7z M13.5 13.5h7v7h-7z",
+    star: "M12 2.5 15 9l7 .9-5.1 4.8 1.3 6.8L12 18.3 5.8 21.5l1.3-6.8L2 9.9 9 9z",
+    bulb: "M9.5 18h5 M10 21.5h4 M12 2.5a6.5 6.5 0 0 0-3.8 11.8V17h7.6v-2.7A6.5 6.5 0 0 0 12 2.5z",
+    clipboard: "M8.5 3.5h7v3h-7z M15.5 5H18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2.5 M8.5 11h7 M8.5 15h4",
+};
+
+// Career key → ICON_PATHS key. Unlisted careers fall back to "compass".
+export const CAREER_ICON = { Engineering: "wrench", Medical: "activity", IT: "monitor", "Data Science": "chart", Business: "briefcase", Law: "scale", Finance: "coins", AI: "cpu", Design: "palette", "Civil Services": "award", Psychology: "brain", Architecture: "grid", Pharmacy: "flask", Cybersecurity: "lock", Media: "mic", "Government Jobs": "clipboard", Defence: "shield", Teaching: "book", Biotechnology: "layers", "Hotel Management": "home", Aviation: "plane", Animation: "eye", Fashion: "pen", Entrepreneurship: "rocket", Research: "bulb", Agriculture: "leaf", Environment: "globe", Sports: "target", "Fine Arts": "star", Music: "music" };
+
+export const careerIconPath = (key) => ICON_PATHS[CAREER_ICON[key]] || ICON_PATHS.compass;

@@ -8,6 +8,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "./counselling.css";
+import "./ccBoard.css";
 import useCounsellorsLive from "./useCounsellorsLive";
 import PageBack from "../components/PageBack";
 
@@ -37,11 +38,15 @@ export const STEPS = [
 // the v3 board draws Study in India. Separate from `bare`: `bare` also removes
 // the sub-bar and swaps in the landing's cream gradient, whereas `plain` keeps
 // the breadcrumb and only changes the backdrop.
-export default function CounsellingShell({ crumb = "", step = null, nav = null, bare = false, plain = false, children }) {
+// `board` opts a page into the v3 board's own stylesheet (ccBoard.css, scoped
+// under .ccb) and the board's page backdrop. Opt-in per page while screens
+// are moved onto the board's markup one at a time; pages still on the older
+// hand-copied styles leave it off.
+export default function CounsellingShell({ crumb = "", step = null, nav = null, bare = false, plain = false, board = false, children }) {
   const { live: counsellorsLive } = useCounsellorsLive();
   const steps = counsellorsLive ? STEPS : STEPS.slice(0, 2);
   const stepIndex = steps.findIndex(([k]) => k === step);
-  return (
+  const page = (
     <div className={`sc-page${bare ? " sc-page--bare" : ""}${plain ? " sc-page--plain" : ""}`}>
       {!bare && <div className="sc-subbar">
         <div className="sc-subbar-in">
@@ -50,9 +55,26 @@ export default function CounsellingShell({ crumb = "", step = null, nav = null, 
             <>
               <div className="sc-crumb">
                 <Link to="/counselling">Career Counselling</Link>
-                {crumb && <span>{crumb}</span>}
+                {Array.isArray(crumb)
+                  // [label, to?] parts: the board links every part but the
+                  // last ("Guides" → the library), see its crumbParts.
+                  ? crumb.map(([label, to], i) => (
+                    <React.Fragment key={label}>
+                      <span className="sc-crumb-sep" aria-hidden="true">/</span>
+                      {to && i < crumb.length - 1
+                        ? <Link className="sc-crumb-mid" to={to}>{label}</Link>
+                        : <span className="sc-crumb-cur" aria-current="page">{label}</span>}
+                    </React.Fragment>
+                  ))
+                  : crumb && <span>{crumb}</span>}
               </div>
-              {step && stepIndex !== -1 && (
+              {/* The v3 board draws no visible rail: `showSteps` is true only
+                  on its profile wizard, and even there the rail's <sc-for>
+                  has no body, so it renders an empty box. Its stylesheet's
+                  later `.sc-steps` rule (the guides' numbered timeline) also
+                  restyles this rail into a squashed column, which is what
+                  dev showed. Board pages show the crumb alone. */}
+              {!board && step && stepIndex !== -1 && (
                 <div className="sc-steps">
                   {steps.map(([k, label, to], i) => {
                     const cls = `sc-step${k === step ? " on" : i < stepIndex ? " done" : ""}`;
@@ -68,9 +90,12 @@ export default function CounsellingShell({ crumb = "", step = null, nav = null, 
           )}
         </div>
       </div>}
-      <div className="sc-wrap">{children}</div>
+      <div className="sc-wrap" style={board ? { position: "relative" } : undefined}>{children}</div>
     </div>
-  );
+    );
+  // The board's rules are scoped as `.ccb .sc-page …`, so .ccb must sit
+  // OUTSIDE .sc-page — on the same element, `.sc-page` rules would not match.
+  return board ? <div className="ccb ccb-root">{page}</div> : page;
 }
 
 // ── tiny shared helpers ──

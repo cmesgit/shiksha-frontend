@@ -102,10 +102,12 @@
 .sc-guide-card.lib-card-teal { border-top: 3px solid rgba(27,156,133,.45) }
 .sc-guide-card.lib-card-orange { border-top: 3px solid rgba(227,148,0,.45) }
 .sc-guide-card.lib-card-green { border-top: 3px solid rgba(18,80,39,.45) }
+.sc-guide-card.lib-card-violet { border-top: 3px solid rgba(124,92,214,.45) }
 .sc-badge { align-self: flex-start; font: 700 10px 'Poppins', sans-serif; padding: 4px 11px; border-radius: 7px; white-space: nowrap; letter-spacing: .2px }
 .sc-badge.green { color: #125027; background: rgba(18,80,39,.08) }
 .sc-badge.teal { color: #0d7a67; background: rgba(27,156,133,.11) }
 .sc-badge.orange { color: #b06000; background: rgba(255,143,1,.12) }
+.sc-badge.violet { color: #5b3fb5; background: rgba(124,92,214,.1) }
 .sc-guide-title { font: 700 16px/1.35 'Montserrat', sans-serif; color: #14201a; letter-spacing: -.3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em }
 .sc-guide-blurb { font: 400 13px/1.6 'Poppins', sans-serif; color: rgba(20,32,26,.58); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .sc-guide-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 4px; gap: 8px }
@@ -2137,3 +2139,47 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
 /* Become-a-counsellor page + link (D6) */
 .sc-lede { font: 400 14px/1.65 'Poppins', sans-serif; color: rgba(14,28,15,.72); margin: 0 }
 .sc-lede a { color: #125027 }
+
+/* Profile wizard — "Study abroad is included" (v3 board, PROFILE WIZARD
+   step 0; values transcribed from the board's inline style). Replaces the
+   orange "coming soon" .pw-notice, which is no longer used for abroad. */
+.pw-abroad { margin: 6px 0 18px; padding: 16px 18px; border: 1px solid rgba(124,92,214,.28); background: rgba(124,92,214,.06); border-radius: 12px }
+.pw-abroad strong { display: block; font: 700 14px 'Montserrat', sans-serif; color: #4b2fa3; margin-bottom: 4px }
+.pw-abroad p { font: 400 13px/1.6 'Poppins', sans-serif; color: #4c5a51; margin: 0 }
+
+/* My Path — India / Abroad report (v3 board .rep-tabs/.ab-route/.ab-warn/
+   .top-cols; final cascade values, incl. the board's later .rep-tabs
+   override and --r-sm). */
+.rep-tabs { display: inline-flex; gap: 4px; padding: 4px; background: #eef3ef; border: none; border-radius: 12px; margin: 0 0 18px }
+.rep-tab { padding: 9px 18px; border: none; border-radius: 9px; background: transparent; font: 600 13.5px 'Poppins', sans-serif; color: #45524a; cursor: pointer }
+.rep-tab:hover { background: rgba(255,255,255,.6); color: #125027 }
+.rep-tab.on { background: #fff; color: #125027; box-shadow: 0 2px 8px -3px rgba(14,28,15,.3) }
+.rep-tab:focus-visible { outline: 3px solid rgba(27,156,133,.45); outline-offset: 2px }
+.ab-route { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; margin: 10px 0 8px; padding: 12px 14px; background: rgba(124,92,214,.05); border: 1px solid rgba(124,92,214,.16); border-radius: 10px }
+.ab-route .ab-k { font: 700 10.5px 'Poppins', sans-serif; color: #4b2fa3; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px }
+.ab-route .ab-v { font: 500 12.5px/1.5 'Poppins', sans-serif; color: #26332b }
+.ab-warn { font: 500 12.5px/1.55 'Poppins', sans-serif; color: #7a4300; background: rgba(255,143,1,.1); border-radius: 8px; padding: 8px 12px; margin: 0 0 8px }
+.top-cols { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 12px }
+.top-cols-k { font: 700 11px 'Poppins', sans-serif; color: #5a675f; text-transform: uppercase; letter-spacing: .05em; margin-right: 4px }
+.top-col { display: inline-flex; align-items: baseline; gap: 6px; font: 600 12px 'Poppins', sans-serif; color: #125027; background: rgba(18,80,39,.06); border: 1px solid rgba(18,80,39,.12); border-radius: 100px; padding: 4px 11px }
+.top-col em { font-style: normal; font-weight: 500; color: #5a675f; font-size: 11px }
+.ab-guides-intro { font: 400 13.5px/1.6 'Poppins', sans-serif; color: #4c5a51; margin: -6px 0 14px; max-width: 680px }
+@media (max-width: 760px) { .rep-tab { min-height: 40px } }
+/* The v3 board's page backdrop (its outermost div, inline-styled on the
+   board): near-white with a 60px hairline grid. Only on pages that opted
+   into the board stylesheet via <CounsellingShell board>. */
+.ccb-root { min-height: 100vh; background-color: #fbfcfb; background-image: linear-gradient(rgba(16,40,24,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(16,40,24,.04) 1px, transparent 1px); background-size: 60px 60px; font-family: Poppins, sans-serif }
+
+/* Career detail (board markup): its two sticky bars are offset for the
+   site's fixed header — see useHeaderOffset in CareerDetailPage.jsx. */
+.ccb .stu-shell-content > .dsh > div[style*="position: sticky; top: 0px; z-index: 40"] { top: var(--cf-header-h, 78px) !important }
+.ccb .stu-shell-content > .dsh > .cftab-bar { top: calc(var(--cf-header-h, 78px) + 66px) !important }
+
+/* Board guide reader (BoardGuidePage): the board's sticky table of contents
+   sits 16px below ITS header, which scrolls away; ours is position:fixed, so
+   keep the same 16px below the live site header (--cf-header-h, measured by
+   useHeaderOffset). Phones make .art-side static, as the board does. */
+.ccb.ccb .art .art-side { top: calc(var(--cf-header-h, 78px) + 16px) }
+/* …and its reading-progress bar is fixed at top:0 of the window, which is
+   behind our fixed header; run it along the header's bottom edge instead. */
+.ccb.ccb .art .art-prog { top: var(--cf-header-h, 78px) }

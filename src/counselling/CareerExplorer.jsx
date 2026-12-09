@@ -12,50 +12,49 @@
 // So the strip is passed in as `facts` rather than branched on inside, and
 // the component holds no India- or abroad-specific knowledge at all.
 //
+// 2026-12-09: markup moved onto the board's own (.ex-* classes, styled by
+// ccBoard.css) — the previous hand-copied sii-* version drifted on every
+// size and colour. Must render inside a `.hubp` wrapper (StudyInIndiaPage /
+// StudyAbroadPage), whose `.ab` modifier gives the abroad colours.
+//
 // Extracted from StudyInIndiaPage on 2026-11-18 when the abroad tab was
 // built. Behaviour is unchanged from the India version — the comments below
 // record findings that were verified by driving the board, and are the
 // reason several obvious-looking simplifications would be wrong.
 
 import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  Activity, Atom, BookMarked, BookOpen, Briefcase, DollarSign, Eye, FileText,
-  FlaskConical, Globe, Hotel, Landmark, Layers, LayoutGrid, Leaf, Lightbulb,
-  LineChart, Lock, Mic, Monitor, Music, Navigation, Palette, PenTool, Rocket,
-  Scale, Search, Shield, Star, Target, Wrench,
-} from "lucide-react";
-
-const CAREER_ICONS = {
-  Activity, Atom, BookOpen, Briefcase, DollarSign, Eye, FileText,
-  FlaskConical, Globe, Hotel, Landmark, Layers, LayoutGrid, Leaf,
-  Lightbulb, LineChart, Lock, Mic, Monitor, Music, Navigation, Palette,
-  PenTool, Rocket, Scale, Shield, Star, Target, Wrench,
-};
+import { useNavigate } from "react-router-dom";
+import { careerIconPath } from "./ccIconPaths";
 
 const SORTS = [
   ["popular", "Most popular"],
   ["az", "A to Z"],
 ];
 
-// `firstSentence` moved to ./careerBlurb — a file exporting both a
-// component and a plain function breaks React Fast Refresh.
+// The board's second line on each stream chip (its EXS table), verbatim.
+const STREAM_SUB = {
+  all: "Show everything",
+  pcm: "Physics, Chemistry, Maths",
+  pcb: "Physics, Chemistry, Biology",
+  commerce: "Accounts, Business, Economics",
+  arts: "History, Pol. Sci., Psychology…",
+};
 
-// `tone="abroad"` recolours the accents to the module's abroad indigo. The
-// board draws this tab in each section's own colour — green on Study in
-// India, indigo on Study abroad — while the layout is identical.
-export default function CareerExplorer({ careers, areas: INTEREST_AREAS, streams: STREAMS, facts, note, tone }) {
+const sv = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+
+export default function CareerExplorer({ careers, areas: INTEREST_AREAS, streams: STREAMS, facts, note, from }) {
+  const navigate = useNavigate();
   const [stream, setStream] = useState("all");
   const [picked, setPicked] = useState(() => new Set());
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("popular");
+  const [showF, setShowF] = useState(false);
 
   const needle = q.trim().toLowerCase();
 
   // The sidebar's counts are computed over stream + search but NOT over the
   // area checkboxes — verified on the board: ticking one area leaves the
-  // other eight counts untouched. Computing them over the area selection
-  // too would zero every box the moment one was ticked.
+  // other eight counts untouched.
   const base = useMemo(
     () => careers.filter(
       (c) => (stream === "all" || c.streams.includes(stream)) &&
@@ -73,9 +72,7 @@ export default function CareerExplorer({ careers, areas: INTEREST_AREAS, streams
   const rows = useMemo(() => {
     const kept = picked.size ? base.filter((c) => picked.has(c.area)) : base;
     // "Most popular" IS the dataset's array order, so it needs no sort.
-    return sort === "az"
-      ? [...kept].sort((a, b) => a.label.localeCompare(b.label))
-      : kept;
+    return sort === "az" ? [...kept].sort((a, b) => a.label.localeCompare(b.label)) : kept;
   }, [base, picked, sort]);
 
   const toggleArea = (area) => {
@@ -88,152 +85,108 @@ export default function CareerExplorer({ careers, areas: INTEREST_AREAS, streams
 
   const clearAll = () => { setStream("all"); setPicked(new Set()); setQ(""); };
 
-  const streamLabel = STREAMS.find(([k]) => k === stream)?.[1];
-  const hasFilters = stream !== "all" || picked.size > 0 || needle !== "";
+  const applied = [];
+  if (stream !== "all") applied.push({ label: STREAMS.find(([k]) => k === stream)?.[1], aria: "Remove stream filter", remove: () => setStream("all") });
+  INTEREST_AREAS.filter((a) => picked.has(a)).forEach((a) => applied.push({ label: a, aria: "Remove " + a, remove: () => toggleArea(a) }));
+  if (needle) applied.push({ label: `"${q.trim()}"`, aria: "Clear search", remove: () => setQ("") });
 
   return (
-    <section className={`sii-careers${tone === "abroad" ? " sii-careers--abroad" : ""}`}>
-      <p className="sii-stream-kicker">Your stream in Class 11–12</p>
-      <div className="sii-streams" role="group" aria-label="Filter by stream">
-        {STREAMS.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={stream === key}
-            className={`sii-stream${stream === key ? " on" : ""}`}
-            onClick={() => setStream(key)}
-          >
-            {label}
-          </button>
-        ))}
+    <div className="hubp-pane ex">
+      <div className="ex-step">
+        <span className="ex-step-k">Your stream in Class 11–12</span>
+        <div className="ex-streams" role="group" aria-label="Your stream">
+          {STREAMS.map(([key, label]) => (
+            <button key={key} type="button" className={`ex-st${stream === key ? " on" : ""}`}
+              aria-pressed={stream === key} onClick={() => setStream(key)}>
+              <span className="ex-st-t">{label}</span><span className="ex-st-s">{STREAM_SUB[key]}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="sii-careers-body">
-        <aside className="sii-facets">
-          <p className="sii-facet-kicker">Interest area</p>
-          <ul className="sii-areas">
-            {INTEREST_AREAS.map((area) => {
-              const n = counts[area];
-              return (
-                <li key={area} className={n === 0 && !picked.has(area) ? "off" : ""}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={picked.has(area)}
-                      disabled={n === 0 && !picked.has(area)}
-                      onChange={() => toggleArea(area)}
-                    />
-                    <span className="sii-area-name">{area}</span>
-                    <span className="sii-area-n">{n}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-
-          <p className="sii-facet-kicker">Search careers</p>
-          <div className="sc-search sii-career-search">
-            <Search size={16} aria-hidden="true" />
-            <input
-              aria-label="Search careers"
-              placeholder="e.g. doctor, design, pilot"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
+      <div className="ex-grid">
+        <button type="button" className="ex-ftoggle" onClick={() => setShowF(!showF)} aria-expanded={showF}>
+          <svg width="16" height="16" {...sv} strokeWidth="2.2"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          <span>{(showF ? "Hide filters" : "Filters") + (applied.length ? ` (${applied.length})` : "")}</span>
+        </button>
+        <aside className={`ex-side${showF ? " open" : ""}`} aria-label="Filters">
+          <div className="ex-side-sec">
+            <span className="ex-step-k">Interest area</span>
+            <ul className="ex-checks">
+              {INTEREST_AREAS.map((area) => {
+                const on = picked.has(area);
+                const n = counts[area];
+                return (
+                  <li key={area}>
+                    <button type="button" className={`ex-ck${on ? " on" : ""}${n === 0 && !on ? " zero" : ""}`}
+                      role="checkbox" aria-checked={on} onClick={() => toggleArea(area)}>
+                      <span className="ex-box"><svg width="12" height="12" {...sv} strokeWidth="3.2"><path d="M5 12l5 5 9-10" /></svg></span>
+                      <span className="ex-ck-l">{area}</span><span className="ex-ck-n">{n}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div className="ex-side-sec">
+            <label className="ex-step-k" htmlFor="ex-q">Search careers</label>
+            <div className="ex-search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+              <input id="ex-q" placeholder="e.g. doctor, design, pilot" value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
           </div>
         </aside>
 
-        <div className="sii-careers-main">
-          <div className="sii-sortbar">
-            <label className="sii-sort-lb" htmlFor="sii-sort">Sort</label>
-            <select
-              id="sii-sort"
-              className="sii-sort"
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-            >
-              {SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select>
+        <section className="ex-res" aria-live="polite">
+          <div className="ex-bar hubp-bar">
+            <label className="ex-sort"><span>Sort</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </label>
           </div>
-
-          {hasFilters && (
-            <div className="sii-pills">
-              {stream !== "all" && (
-                <button type="button" className="sii-pill" onClick={() => setStream("all")}>
-                  {streamLabel} <span aria-hidden="true">×</span>
-                  <span className="sii-sr">Remove stream filter</span>
-                </button>
-              )}
-              {INTEREST_AREAS.filter((a) => picked.has(a)).map((a) => (
-                <button key={a} type="button" className="sii-pill" onClick={() => toggleArea(a)}>
-                  {a} <span aria-hidden="true">×</span>
-                  <span className="sii-sr">Remove interest area filter</span>
+          {applied.length > 0 && (
+            <div className="ex-applied">
+              {applied.map((a) => (
+                <button key={a.aria} type="button" className="ex-tag" onClick={a.remove} aria-label={a.aria}>
+                  <span>{a.label}</span><span className="ex-tag-x" aria-hidden="true">×</span>
                 </button>
               ))}
-              {needle !== "" && (
-                <button type="button" className="sii-pill" onClick={() => setQ("")}>
-                  “{q.trim()}” <span aria-hidden="true">×</span>
-                  <span className="sii-sr">Clear search</span>
-                </button>
-              )}
-              <button type="button" className="sii-clear" onClick={clearAll}>Clear all</button>
+              <button type="button" className="ex-clear" onClick={clearAll}>Clear all</button>
             </div>
           )}
-
-          {rows.length === 0 ? (
-            <div className="sii-noresult">
-              <p className="sii-noresult-h">No careers match these filters.</p>
-              <p>Try removing an area or choosing “All streams”.</p>
-              <button type="button" className="sii-clear" onClick={clearAll}>Clear all filters</button>
-            </div>
-          ) : (
-            <div className="sii-career-grid">
-              {rows.map((c) => {
-                const Icon = CAREER_ICONS[c.icon] || Lightbulb;
-                return (
-                  <article key={c.key} className="sii-career">
-                    <header className="sii-career-top">
-                      <span className="sii-career-ic" aria-hidden="true">
-                        <Icon size={18} strokeWidth={2} />
-                      </span>
-                      <div className="sii-career-id">
-                        <h3>{c.label}</h3>
-                        <p className="sii-career-area">{c.area}</p>
-                      </div>
-                    </header>
-
-                    {c.blurb && <p className="sii-career-blurb">{c.blurb}</p>}
-
-                    <p className="sii-career-subj">
-                      <BookMarked size={14} aria-hidden="true" />
-                      <span className="sii-career-subj-lb">Subjects:</span>
-                      <b>{c.subjects}</b>
-                    </p>
-
-                    <dl className="sii-career-facts">
-                      {facts.map(([label, field]) => (
-                        <div key={field}><dt>{label}</dt><dd>{c[field]}</dd></div>
-                      ))}
-                    </dl>
-
-                    <Link
-                      className="sii-career-go"
-                      to={`/counselling/careers/${encodeURIComponent(c.key)}`}
-                    >
-                      View career details <span aria-hidden="true">→</span>
-                    </Link>
-                  </article>
-                );
-              })}
+          <div className="ex-cards">
+            {rows.map((c) => (
+              <button key={c.key} type="button" className="ex-card"
+                onClick={() => navigate(`/counselling/careers/${encodeURIComponent(c.key)}`, { state: { from } })}>
+                <span className="ex-card-top">
+                  <span className="ex-ic" aria-hidden="true"><svg width="20" height="20" {...sv} strokeWidth="1.9"><path d={careerIconPath(c.key)} /></svg></span>
+                  <span className="ex-card-h"><span className="ex-name">{c.label}</span><span className="ex-grp">{c.area}</span></span>
+                </span>
+                <span className="ex-sum">{c.blurb}</span>
+                <span className="ex-subj">
+                  <svg width="13" height="13" {...sv} strokeWidth="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                  Subjects: <b>{c.subjects}</b>
+                </span>
+                <span className="ex-facts">
+                  {facts.map(([label, field]) => (
+                    <span key={field} className="ex-f"><span className="ex-fk">{label}</span><span className="ex-fv">{c[field]}</span></span>
+                  ))}
+                </span>
+                <span className="ex-go">View career details<svg width="14" height="14" {...sv} strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              </button>
+            ))}
+          </div>
+          {rows.length === 0 && (
+            <div className="sc-empty"><b>No careers match these filters.</b><br />Try removing an area or choosing &quot;All streams&quot;.<br />
+              <button type="button" className="ex-clear" style={{ marginTop: 10 }} onClick={clearAll}>Clear all filters</button>
             </div>
           )}
-
-          {/* The abroad board prints a footnote under the grid naming the
-              careers it hides and the source of its pay column. India has
-              no equivalent, so this is opt-in. */}
-          {note && rows.length > 0 && <p className="sii-careers-note">{note}</p>}
-        </div>
+          {/* Abroad only: the board's footnote naming the careers it hides
+              and the source of the pay column. */}
+          {note && <p className="ex-note">{note}</p>}
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

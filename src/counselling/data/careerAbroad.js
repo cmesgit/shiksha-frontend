@@ -49,20 +49,15 @@
  *
  * Array order IS the board's "Most popular" sort.
  *
- * ── ⚠ `blurb` is present on 18 of 29, deliberately ───────────────────
- * The board's card blurb is CSS-clamped to two lines. On 18 cards the
- * sentence fits and was transcribed whole; on the other 11 it is cut
- * mid-sentence with an ellipsis, so the full text is only on that career's
- * detail screen and has NOT been captured yet.
- *
- * Those 11 are left WITHOUT a blurb rather than stored truncated. The card
- * renders nothing where it is absent, which is honest; a stored fragment
- * would render as a sentence that stops dead. Do NOT fall back to
- * `CAREER_DETAIL[key].overview` — that is India-specific prose and puts
- * "India's largest…" on a Study-abroad card.
- *
- * Missing: Medical, IT, Data Science, AI, Architecture, Teaching,
- * Hotel Management, Fashion, Entrepreneurship, Environment, Sports.
+ * ── `blurb` — all 29, from the board's own data file (2026-12-09) ─────
+ * The board computes each card line as the first sentence of its
+ * careerAbroad.js `intro`, cut at 150 characters with "…". Eleven of these
+ * were missing until the board's data file became readable; they are now
+ * copied from that computation verbatim. One exception: Teaching, where the
+ * board's sentence splitter stops at "(e.g." — a splitter bug, not copy —
+ * so the whole first sentence is stored and the card's 2-line clamp trims
+ * it. Do NOT fall back to `CAREER_DETAIL[key].overview` — that is
+ * India-specific prose and puts "India's largest…" on a Study-abroad card.
  */
 
 export const PAY_SOURCE = "US pay figures are BLS May 2025 medians.";
@@ -84,6 +79,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Medical", label: "Medicine (Doctor)", icon: "Activity",
+    blurb: "Medicine abroad works differently in each country: the UK and Australia offer 5–6 year undergraduate medicine, while the USA and Canada teach MD…",
     area: "Health & life sciences",
     subjects: "Biology + Chemistry",
     course: "MBBS / MBChB", tests: "NEET UG, UCAT, MCAT, IELTS/TOEFL",
@@ -91,6 +87,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "IT", label: "IT & Software", icon: "Monitor",
+    blurb: "Computer Science abroad is a 3–4 year BS/BSc, with an MS in CS or Software Engineering after a B.Tech/BCA being the most popular route for Indian…",
     area: "Computers & data",
     subjects: "Maths",
     course: "BS / BSc Computer Science", tests: "SAT, GRE General Test, IELTS/TOEFL",
@@ -98,6 +95,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Data Science", label: "Data Science", icon: "LineChart",
+    blurb: "Data Science abroad is mostly studied as an MS/MSc in Data Science or Business Analytics after a bachelor's in engineering, maths, statistics or…",
     area: "Computers & data",
     subjects: "Maths",
     course: "BSc Data Science / Statistics", tests: "GRE General Test, IELTS/TOEFL",
@@ -130,6 +128,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "AI", label: "Artificial Intelligence", icon: "Atom",
+    blurb: "AI is usually studied as a Computer Science degree with an AI focus, or a specialised MS/MSc in AI or Machine Learning after a bachelor's.",
     area: "Computers & data",
     subjects: "Maths",
     course: "BSc Computer Science (AI)", tests: "SAT, GRE General Test, IELTS/TOEFL",
@@ -163,6 +162,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Architecture", label: "Architecture", icon: "LayoutGrid",
+    blurb: "Architecture abroad is a BArch or BSc Architecture followed by an MArch; becoming a licensed architect needs that country's registration.",
     area: "Engineering & building",
     subjects: "Maths (+ portfolio)",
     course: "BArch / BSc Architecture", tests: "Portfolio, IELTS/TOEFL",
@@ -202,6 +202,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Teaching", label: "Teaching", icon: "BookOpen",
+    blurb: "Teaching abroad usually needs a degree plus a teaching qualification recognised in that country (e.g. PGCE in the UK, a state licence in the USA).",
     area: "Teaching & research",
     subjects: "Any stream",
     course: "BA / BEd", tests: "IELTS/TOEFL",
@@ -217,6 +218,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Hotel Management", label: "Hotel Management", icon: "Hotel",
+    blurb: "Hospitality abroad is a 3–4 year BBA or BSc in International Hospitality Management, with Switzerland, the USA, the UK and Australia the most popular.",
     area: "Sports, travel & hospitality",
     subjects: "Any stream",
     course: "BBA International Hospitality Management", tests: "IELTS/TOEFL",
@@ -240,6 +242,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Fashion", label: "Fashion", icon: "PenTool",
+    blurb: "Fashion abroad is a BA in Fashion Design or Fashion Management and an MA Fashion; London, New York, Milan and Paris are the main hubs.",
     area: "Creative, design & media",
     subjects: "Any stream (portfolio)",
     course: "BA Fashion Design / Management", tests: "Portfolio, IELTS/TOEFL",
@@ -247,6 +250,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Entrepreneurship", label: "Entrepreneurship", icon: "Rocket",
+    blurb: "Entrepreneurship abroad is studied through business degrees with a venture focus, or an MBA / MSc in Innovation & Entrepreneurship.",
     area: "Business & money",
     subjects: "Any stream",
     course: "BBA / BSc Entrepreneurship", tests: "SAT, GMAT (Focus Edition), IELTS/TOEFL",
@@ -270,6 +274,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Environment", label: "Environmental Science", icon: "Globe",
+    blurb: "Environmental studies abroad include BSc Environmental Science and MSc programmes in Environmental Engineering, Climate or Sustainability.",
     area: "Nature & environment",
     subjects: "Science preferred",
     course: "BSc Environmental Science", tests: "GRE General Test, IELTS/TOEFL",
@@ -278,6 +283,7 @@ export const CAREER_ABROAD = [
   },
   {
     key: "Sports", label: "Sports", icon: "Target",
+    blurb: "Sports abroad is a BSc in Sport & Exercise Science or Sports Management, and an MSc in Sports Science, Physiotherapy or Sports Management.",
     area: "Sports, travel & hospitality",
     subjects: "Any stream",
     course: "BSc Sport & Exercise Science", tests: "IELTS/TOEFL",

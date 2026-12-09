@@ -1,475 +1,250 @@
-// PLACEMENT: src/counselling/AdmissionIndiaOverview.jsx   (NEW FILE)
+// /admission/india — the HOME screen of the "Admission in India v2" board
+// (claude.ai/artifact/4nxDHtLVf2…#artboard-0ddbb1c5e887), rebuilt to the
+// board's own markup and inline values (see admissionIndia/admissionIndia.css)
+// over the board's own dataset (admissionIndia/model.js).
 //
-// "Admission in India v2" — the artboard at
-// claude.ai/artifact/4nxDHtLVf2…#artboard-0ddbb1c5e887, built to its shape:
-// hero → stats band → Explore institutions → a FIVE-ROW ranking preview →
-// How admission works → Guidance / Before you apply.
+// Order, copy and behaviour follow the board: hero → "at a glance" strip →
+// Explore (Stream / Exam / State / Type, 4 tiles then "View all (N)") →
+// Top-ranked by NIRF 2025 (stream pills, five rows) → How admission works →
+// Guidance + Before you apply (+ "About this data").
 //
-// ── Why this is an overview and not the directory ────────────────────
-// The artboard's ranking block is a short preview with an explicit
-// "All 980 institutions →" link beside it, not a paginated list. The full
-// directory therefore stays at /admission/india/all, which keeps its
-// existing deep links (?state=, ?stream=, ?q=) working — every control on
-// this page is a doorway into that route rather than a second copy of it.
-//
-// ── Where this page deliberately does NOT match the picture ──────────
-//   * Stream counts. The artboard shows Science 334, Management 330 and a
-//     combined "Arts, Science & Commerce" 292. Our facets are derived from
-//     each profile's own course text and give different totals. Those are
-//     reported as derived. Reshaping the taxonomy to hit the mockup's
-//     numbers would invent a classification and attribute it to NIRF — and
-//     292 is exactly the count of byte-identical TEMPLATE course blocks,
-//     so that facet would be backed by placeholder text.
-//   * "41+ entrance exams". We derived exactly 41 and print 41; the "+"
-//     would claim knowledge of more than we have.
-//   * "Mapped to every college". 253 of 980 profiles list no entrance exam
-//     at all, so the directory-wide wording is used instead.
-// Everything else — copy, order, chip sets, the five-step process, the
-// guidance card and the checklist — follows the artboard.
+// Two deliberate wording differences from the board, both in the strip:
+//   * "41 entrance exams", not "41+": the dataset maps exactly 41.
+//   * "Mapped across the directory", not "Mapped to every college": 253 of
+//     the 980 rows list no entrance exam, so "every" would be false.
 
 import React, { useMemo, useState } from "react";
-import useCounsellorCtaAction from "./useCounsellorCtaAction";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import CounsellingShell from "./CounsellingShell";
-import AdmissionHelpModal from "./AdmissionHelpModal";
-import { NIRF_980 } from "./data/nirf980";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import AibLayout from "./admissionIndia/AibLayout";
+import { useAib } from "./admissionIndia/aibContext";
+import {
+  DATA_NOTES, ICONS, PAGE, PLURAL, POPULAR, STEPS, STREAM_CAT, detailPath, locOf, rnum,
+} from "./admissionIndia/model";
 
-const DIRECTORY = "/admission/india/all";
+const listHref = (params = {}) => {
+  const sp = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => [].concat(v).forEach((x) => x && sp.append(k, x)));
+  const qs = sp.toString();
+  return `/admission/india/all${qs ? `?${qs}` : ""}`;
+};
 
-const POPULAR = [
-  ["IITs", "IIT"],
-  ["NITs", "NIT"],
-  ["IIMs", "IIM"],
-  ["AIIMS", "AIIMS"],
-  ["NLUs", "National Law University"],
-  ["Central universities", "Central university"],
-];
-
-// The board shows four facet cards collapsed and the rest behind the
-// toggle — the same preview size the Admission Abroad browse block uses.
-const FACET_PREVIEW = 4;
-
-const BROWSE_TABS = [
-  ["stream", "Stream"],
-  ["exam", "Exam"],
-  ["state", "State"],
-  ["type", "Type"],
-];
-
-// The artboard's chip row for the ranking table. "Colleges" is NIRF's
-// College list; the dataset keys it singular, so the label and the key are
-// kept apart rather than renaming the data to match a picture.
-const CATEGORIES = [
-  ["Overall", "All"],
-  ["Engineering", "Engineering"],
-  ["Management", "Management"],
-  ["College", "Colleges"],
-  ["Pharmacy", "Pharmacy"],
-  ["Law", "Law"],
-  ["Agriculture", "Agriculture"],
-  ["Medical", "Medical"],
-  ["Architecture", "Architecture"],
-  ["Dental", "Dental"],
-];
-
-// A NIRF rank is EITHER a position (number) OR a band ("101-150"). Keep them
-// distinct — printing "#101" for a band invents a position never held.
-const rankStart = (v) =>
-  v === undefined ? Infinity : typeof v === "number" ? v : parseInt(v, 10);
-const rankLabel = (v) =>
-  v === undefined ? "—" : typeof v === "number" ? `#${v}` : `#${v.replace("-", "–")}`;
-
-const Icon = ({ d, circle }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {circle && <circle cx="12" cy="10" r="3" />}
-    <path d={d} />
-  </svg>
+const Icon = ({ d, size = 20, stroke = "#125027", sw = 1.9 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 
-const STAT_ICON = {
-  institutions: "M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5",
-  states: "M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z",
-  exams: "M9 11l2 2 4-4M4 5h16v16H4z",
-};
-
-// The artboard gives each facet card its own glyph (a gear for Engineering,
-// a flask for Science, a case for Management, a book for the arts group).
-// Matched on the leading word so a stream we have not seen still renders —
-// an unknown value falls back to the building mark rather than nothing.
-const FACET_ICON = [
-  [/^engineer/i, "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 14a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 21 10a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1"],
-  [/^(science|physic|chemi|bio)/i, "M9 3h6M10 3v6.5L5.2 18A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-3L14 9.5V3"],
-  [/^(manage|business|commerce)/i, "M4 7h16v13H4zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 12h16"],
-  [/^(art|human|law|educat|doctoral)/i, "M4 5a2 2 0 0 1 2-2h11v18H6a2 2 0 0 1-2-2zM17 3h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-2"],
-  [/^(medic|dental|pharma|nurs)/i, "M12 7v10M7 12h10M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"],
-  [/^(comput|information|data)/i, "M3 5h18v11H3zM8 21h8M12 16v5"],
-  [/^architect/i, "M3 21h18M6 21V8l6-5 6 5v13M10 21v-6h4v6"],
-];
-const facetIcon = (name) => {
-  const hit = FACET_ICON.find(([re]) => re.test(name));
-  return hit ? hit[1] : STAT_ICON.institutions;
-};
-
-export default function AdmissionIndiaOverview() {
+function Home() {
+  const { data, openLead } = useAib();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const [tab, setTab] = useState("stream");
-  // Per-tab, and reset when the tab changes: switching from an expanded
-  // Stream list to State should land on State's preview, not drop the
-  // reader into 32 open cards they did not ask for.
-  const [expanded, setExpanded] = useState(false);
-  const [category, setCategory] = useState("Overall");
+  const { all, streams, states, types, exams } = data;
+
   const [q, setQ] = useState("");
-  const [stream, setStream] = useState("");
-  const [helpOpen, setHelpOpen] = useState(false);
-  const talkToCounsellor = useCounsellorCtaAction(() => setHelpOpen(true));
+  const [hStream, setHStream] = useState("");
+  const [exTab, setExTab] = useState("stream");
+  const [exAll, setExAll] = useState(false);
+  const [hs, setHs] = useState("All");
+  const [aboutOpen, setAboutOpen] = useState(false);
 
-  const facets = useMemo(() => {
-    const tally = (fn) => {
-      const m = new Map();
-      NIRF_980.forEach((r) => fn(r).forEach((v) => v && m.set(v, (m.get(v) || 0) + 1)));
-      return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    };
-    return {
-      stream: tally((r) => r.streams),
-      exam: tally((r) => r.exams),
-      state: tally((r) => [r.state]),
-      type: tally((r) => [r.type]),
-    };
-  }, []);
+  const go = (params) => navigate(listHref(params));
 
-  // The artboard shows five rows. Rank ascending within the chosen NIRF
-  // list, bands ordered by where the band starts.
-  const top5 = useMemo(
-    () =>
-      NIRF_980
-        .filter((r) => r.ranks[category] !== undefined)
-        .sort((a, b) => rankStart(a.ranks[category]) - rankStart(b.ranks[category]))
-        .slice(0, 5),
-    [category],
-  );
-
-  const search = (e) => {
-    e.preventDefault();
-    const p = new URLSearchParams();
-    if (q.trim()) p.set("q", q.trim());
-    if (stream) p.set("stream", stream);
-    navigate(`${DIRECTORY}${p.toString() ? `?${p}` : ""}`);
+  const exploreTab = (t) => {
+    setExTab(t);
+    setExAll(true);
+    setTimeout(() => { document.getElementById("adm-explore-h")?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   };
 
-  const facetHref = (key, value) => `${DIRECTORY}?${key}=${encodeURIComponent(value)}`;
+  const exTiles = useMemo(() => {
+    if (exTab === "exam") return exams.map(([k, c]) => ({ key: k, label: k, sub: `${c} institutions`, icon: ICONS._exam, params: { exam: k } }));
+    if (exTab === "state") return states.map(([k, c]) => ({ key: k, label: k, sub: `${c} institutions`, icon: ICONS._state, params: { state: k } }));
+    if (exTab === "type") return types.map(([k, c]) => ({ key: k, label: PLURAL[k] || k, sub: `${c} institutions`, icon: ICONS._type, params: { type: k } }));
+    return streams.map(([k, c]) => ({ key: k, label: k, sub: `${c} institutions`, icon: ICONS[k] || ICONS._default, params: { stream: k } }));
+  }, [exTab, exams, states, types, streams]);
+  const shownTiles = exAll ? exTiles : exTiles.slice(0, 4);
 
-  // /admission/india?program=… was the curated ENGINEERING list's deep-link
-  // shape before this overview took the route. Those links live in career
-  // pages and in users' bookmarks, and ?program= means nothing here — hand
-  // them on rather than silently dropping the filter and showing a page that
-  // ignores what was asked for.
-  const program = params.get("program");
-  if (program) {
-    return <Navigate replace to={`/admission/india/engineering?program=${encodeURIComponent(program)}`} />;
-  }
+  // Top-ranked: the board's hsList rule.
+  const hsCat = STREAM_CAT[hs];
+  const hsRows = useMemo(() => {
+    const list = hs === "All"
+      ? all.filter((r) => r.rank).sort((a, b) => a.rank - b.rank)
+      : all.filter((r) => (r.streams || []).includes(hs))
+        .map((r) => ({ r, k: hsCat && r.nirf && r.nirf[hsCat] ? rnum(r.nirf[hsCat]) : 9000 + (r.nirfSort || 999) }))
+        .sort((a, b) => a.k - b.k).map((x) => x.r);
+    return list.slice(0, 5).map((r) => {
+      const v = hs === "All" ? r.rank : (hsCat && r.nirf && r.nirf[hsCat]) || "";
+      return { r, rankNo: v ? `#${v}` : "—" };
+    });
+  }, [all, hs, hsCat]);
+  const hsTabs = ["All", ...streams.map((x) => x[0]).filter((k) => STREAM_CAT[k])];
+  const hsNote = hs === "All" ? "Ranked by NIRF Overall 2025." : hsCat ? `Ranked by the NIRF ${hsCat} 2025 list.` : "Ordered by each institution’s best NIRF 2025 rank.";
+  const hsAllLabel = hs === "All" ? `All ${all.length} institutions` : `All ${(streams.find((x) => x[0] === hs) || [0, 0])[1]} in ${hs.toLowerCase()}`;
+
+  const strip = [
+    { t: `${all.length.toLocaleString("en-IN")} institutions`, d: "Ranked in NIRF 2025", icon: ICONS._type, aria: `Browse all ${all.length} institutions`, onClick: () => go({}) },
+    { t: `${states.length} states & UTs`, d: "Colleges across India", icon: ICONS._state, aria: "Explore institutions by state", onClick: () => exploreTab("state") },
+    { t: `${exams.length} entrance exams`, d: "Mapped across the directory", icon: ICONS._exam, aria: "Explore institutions by entrance exam", onClick: () => exploreTab("exam") },
+  ];
 
   return (
-    <CounsellingShell crumb=" / Admission in India">
-      <div className="ai-hero ab-hero">
-        <span className="ab-badge">Admissions 2026–27 · NIRF 2025</span>
-        <h1 className="sc-h1">Admission in <em>India</em>.</h1>
-        <p className="ab-sub">
-          Profiles, courses, fees, entrance exams and official websites for all{" "}
-          {NIRF_980.length} NIRF 2025-ranked universities, colleges and institutes.
-        </p>
-
-        <form className="in-searchrow" onSubmit={search} role="search">
-          <div className="in-searchfield">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                 strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="College, course, city or exam"
-              aria-label="Search institutions"
-            />
-          </div>
-          <select
-            className="in-searchstream"
-            value={stream}
-            onChange={(e) => setStream(e.target.value)}
-            aria-label="Filter by stream"
-          >
-            <option value="">All streams</option>
-            {facets.stream.map(([value]) => (
-              <option key={value} value={value}>{value}</option>
+    <main className="aib-home">
+      <section className="aib-hero">
+        <div className="aib-hero-in">
+          <div className="aib-eyebrow"><span aria-hidden="true" className="aib-eyebrow-dot" />{PAGE.eyebrow}</div>
+          <h1 className="aib-h1">{PAGE.titleA} <span>{PAGE.titleB}</span></h1>
+          <p className="aib-sub">
+            <span className="aib-sub-long">{PAGE.subtitle}</span>
+            <span className="aib-sub-short">{`${all.length} NIRF-ranked institutions — courses, fees, exams and websites in one place.`}</span>
+          </p>
+          <form role="search" className="aib-search" onSubmit={(e) => { e.preventDefault(); go({ q: q.trim(), stream: hStream }); }}>
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="rgba(20,32,26,.55)" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <label htmlFor="adm-q" className="sr-only">Search college, course, city or exam</label>
+            <input id="adm-q" className="aib-search-q" placeholder="College, course, city or exam" value={q} onChange={(e) => setQ(e.target.value)} />
+            <label htmlFor="adm-hstream" className="sr-only">Stream</label>
+            <select id="adm-hstream" className="aib-search-sel" value={hStream} onChange={(e) => setHStream(e.target.value)}>
+              <option value="">All streams</option>
+              {streams.map(([k]) => <option key={k} value={k}>{k}</option>)}
+            </select>
+            <button type="submit" className="aib-search-btn">Search</button>
+          </form>
+          <div className="aib-trend">
+            <span className="aib-trend-label">Popular:</span>
+            {POPULAR.map(([label, p]) => (
+              <button key={label} type="button" className="aib-trend-chip" onClick={() => go(p)}>{label}</button>
             ))}
-          </select>
-          <button className="sc-btn green in-searchbtn" type="submit">Search</button>
-        </form>
-
-        <div className="sc-tags ab-popular">
-          <span className="ab-popular-label">Popular:</span>
-          {POPULAR.map(([label, value]) => (
-            <Link key={value} className="sc-fchip" to={facetHref("type", value)}>
-              {label}
-            </Link>
-          ))}
+          </div>
+          <p className="aib-source">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d7f50" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+            <span>Source: NIRF India Rankings 2025, Ministry of Education · Updated November 2026</span>
+          </p>
         </div>
-
-        {/* The artboard keeps the hero source line to one sentence and puts
-            the coverage caveats behind "About this data" lower down. The
-            detailed numbers live there rather than being dropped. */}
-        <p className="ab-source">
-          Source: NIRF India Rankings 2025, Ministry of Education · Updated November 2026
-        </p>
-      </div>
-
-      <section className="in-statband" aria-label="Directory at a glance">
-        <Link className="in-stat" to={DIRECTORY}>
-          <span className="in-stat-ico"><Icon d={STAT_ICON.institutions} /></span>
-          <span>
-            <b>{NIRF_980.length} institutions</b>
-            <small>Ranked in NIRF 2025 →</small>
-          </span>
-        </Link>
-        <Link className="in-stat" to={`${DIRECTORY}#in-directory`}>
-          <span className="in-stat-ico"><Icon d={STAT_ICON.states} circle /></span>
-          <span>
-            <b>{facets.state.length} states &amp; UTs</b>
-            <small>Colleges across India →</small>
-          </span>
-        </Link>
-        <Link className="in-stat" to={`${DIRECTORY}?tab=exam`}>
-          <span className="in-stat-ico"><Icon d={STAT_ICON.exams} /></span>
-          <span>
-            <b>{facets.exam.length} entrance exams</b>
-            <small>Mapped across the directory →</small>
-          </span>
-        </Link>
       </section>
 
-      <section className="ab-browse" aria-label="Explore institutions">
-        <div className="in-kicker">Browse</div>
-        <h2 className="ab-h2">Explore institutions</h2>
-        <p className="ab-lede">Browse by what matters to you.</p>
-
-        <div className="ab-tabs" role="tablist">
-          {BROWSE_TABS.map(([key, label]) => (
-            <button
-              key={key}
-              role="tab"
-              aria-selected={tab === key}
-              className={`ab-tab${tab === key ? " on" : ""}`}
-              aria-controls="in-facet-grid"
-              onClick={() => { setTab(key); setExpanded(false); }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="ab-facet-grid in-facet-grid" id="in-facet-grid">
-          {(expanded ? facets[tab] : facets[tab].slice(0, FACET_PREVIEW)).map(([value, count]) => (
-            <Link key={value} className="sc-card ab-facet in-facet" to={facetHref(tab, value)}>
-              <span className="in-facet-ico"><Icon d={facetIcon(value)} /></span>
-              <span>
-                <span className="ab-facet-name">{value}</span>
-                <span className="ab-facet-count">
-                  {count} {count === 1 ? "institution" : "institutions"}
+      <section aria-label="At a glance" className="aib-feat-band">
+        <ul className="aib-feat">
+          {strip.map((fs) => (
+            <li key={fs.d}>
+              <button type="button" className="aib-feat-btn" aria-label={fs.aria} onClick={fs.onClick}>
+                <span aria-hidden="true" className="aib-feat-ic"><Icon d={fs.icon} size={24} stroke="#0f4a2a" sw={1.8} /></span>
+                <span>
+                  <b className="aib-feat-t">{fs.t}</b>
+                  <span className="aib-feat-d">{fs.d} <span className="aib-feat-go" aria-hidden="true">→</span></span>
                 </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="adm-explore-h" className="aib-sec">
+        <div className="aib-kicker">Browse</div>
+        <h2 id="adm-explore-h" className="aib-h2">Explore institutions</h2>
+        <p className="aib-lede">Browse by what matters to you.</p>
+        <div role="tablist" aria-label="Explore by" className="aib-extabs">
+          {[["stream", "Stream"], ["exam", "Exam"], ["state", "State"], ["type", "Type"]].map(([k, l]) => (
+            <button key={k} type="button" role="tab" aria-selected={exTab === k} className={`aib-extab${exTab === k ? " on" : ""}`}
+              onClick={() => { setExTab(k); setExAll(false); }}>{l}</button>
+          ))}
+        </div>
+        <div id="adm-ex-grid" className="aib-exgrid">
+          {shownTiles.map((tl) => (
+            <button key={tl.key} type="button" className="aib-extile" onClick={() => go(tl.params)}>
+              <span aria-hidden="true" className="aib-exic"><Icon d={tl.icon} /></span>
+              <span style={{ minWidth: 0 }}>
+                <span className="aib-extile-l">{tl.label}</span>
+                <span className="aib-extile-s">{tl.sub}</span>
               </span>
-            </Link>
+            </button>
           ))}
         </div>
-
-        {/* The board EXPANDS this grid in place and flips the label to
-            "Show less" — driven on it, not inferred. It used to leave the
-            screen for the directory, which is a different thing from
-            "show me the rest of the list". Same correction the Admission
-            Abroad browse block needed. A tab short enough to show whole
-            renders no toggle at all. */}
-        {facets[tab].length > FACET_PREVIEW && (
-          <div className="in-viewall">
-            <button
-              type="button"
-              className="sc-btn ghost"
-              aria-expanded={expanded}
-              aria-controls="in-facet-grid"
-              onClick={() => setExpanded((v) => !v)}
-            >
-              {expanded ? "Show less" : `View all (${facets[tab].length})`}
+        {exTiles.length > 4 && (
+          <div className="aib-exmore">
+            <button type="button" className="aib-outline-pill" aria-expanded={exAll} aria-controls="adm-ex-grid" onClick={() => setExAll((x) => !x)}>
+              {exAll ? "Show less" : `View all (${exTiles.length})`}
             </button>
           </div>
         )}
-
-        {tab === "stream" && (
-          <p className="ab-caveat in-facet-note">
-            Streams are grouped by the courses each profile lists. For the{" "}
-            {NIRF_980.filter((r) => r.courseSource !== "official").length} institutions without an
-            official programme list, those courses are indicative rather than checked.
-          </p>
-        )}
-        {tab === "exam" && (
-          <p className="ab-caveat in-facet-note">
-            {NIRF_980.filter((r) => !r.exams.length).length} institutions list no entrance exam in
-            this edition. That is missing information, not an indication that none is required.
-          </p>
-        )}
       </section>
 
-      <section className="ab-rankings" aria-label="Top-ranked by NIRF 2025">
-        <div className="ab-rankings-head">
+      <section aria-labelledby="adm-top-h" className="aib-sec">
+        <div className="aib-rk-headrow">
           <div>
-            <div className="in-kicker">Rankings</div>
-            <h2 className="ab-h2">Top-ranked by NIRF 2025</h2>
-            <p className="ab-lede">Ranked by NIRF {category === "Overall" ? "Overall" : category} 2025.</p>
+            <div className="aib-kicker">Rankings</div>
+            <h2 id="adm-top-h" className="aib-h2">Top-ranked by NIRF 2025</h2>
+            <p className="aib-lede">{hsNote}</p>
           </div>
-          <Link className="in-allink" to={DIRECTORY}>
-            All {NIRF_980.length} institutions →
-          </Link>
+          <button type="button" className="aib-textlink" onClick={() => go(hs === "All" ? {} : { stream: hs })}>{hsAllLabel} →</button>
         </div>
-
-        <div className="sc-tags in-cats">
-          {CATEGORIES.map(([key, label]) => (
-            <button
-              key={key}
-              className={`sc-fchip${category === key ? " on" : ""}`}
-              onClick={() => setCategory(key)}
-            >
-              {label}
+        <div role="tablist" aria-label="Streams" className="aib-pills">
+          {hsTabs.map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={hs === k} className={`aib-pill${hs === k ? " on" : ""}`} onClick={() => setHs(k)}>
+              {k === "Arts, Science & Commerce" ? "Colleges" : k}
             </button>
           ))}
         </div>
-
-        <table className="in-table">
-          <thead>
-            <tr>
-              <th scope="col">Rank</th>
-              <th scope="col">Institution</th>
-              <th scope="col">Type</th>
-              <th scope="col"><span className="sc-sr">Open</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {top5.map((r) => (
-              <tr key={r.listRank}>
-                <td className="in-td-rank">{rankLabel(r.ranks[category])}</td>
-                <td>
-                  <Link className="in-td-name" to={`${DIRECTORY}?q=${encodeURIComponent(r.name)}`}>
-                    {r.name}
-                  </Link>
-                  <span className="in-td-place">{[r.city, r.state].filter(Boolean).join(", ")}</span>
-                </td>
-                <td className="in-td-type">{r.type}</td>
-                <td className="in-td-go" aria-hidden="true">›</td>
-              </tr>
+        <div className="aib-rk">
+          <div className="aib-rk-head" aria-hidden="true"><span>Rank</span><span>Institution</span><span className="aib-rk-type">Type</span><span /></div>
+          <ol>
+            {hsRows.map(({ r, rankNo }) => (
+              <li key={r.pos}>
+                <button type="button" className="aib-rk-row" aria-label={`View details for ${r.name}`} onClick={() => navigate(detailPath(r))}>
+                  <span className="aib-rk-no">{rankNo}</span>
+                  <span style={{ minWidth: 0 }}><span className="aib-rk-name">{r.name}</span><span className="aib-rk-loc">{locOf(r)}</span></span>
+                  <span className="aib-rk-type">{r.type}</span>
+                  <span aria-hidden="true" className="aib-rk-go">›</span>
+                </button>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ol>
+        </div>
       </section>
 
-      <section className="in-process" aria-label="How admission works">
-        <div className="in-kicker">Process</div>
-        <h2 className="ab-h2">How admission works</h2>
-        <p className="ab-lede">Five steps from choosing a course to confirming your seat.</p>
-        <ol className="in-steps">
-          {[
-            ["Choose a course", "Pick a stream — engineering, medical, management, law, arts or science."],
-            ["Check the exam", "Find the entrance exam: JEE, NEET, CUET, CLAT, CAT and more."],
-            ["Apply & appear", "Register before the deadline and take the exam."],
-            ["Counselling", "Fill choices in JoSAA, MCC, CSAS or state counselling."],
-            ["Confirm your seat", "Verify documents and pay fees to secure admission."],
-          ].map(([title, detail], i) => (
-            <li key={title}>
-              <span className="in-step-n">{i + 1}</span>
-              <span className="in-step-title">{title}</span>
-              <span className="in-step-detail">{detail}</span>
+      <section aria-labelledby="adm-steps-h" className="aib-sec">
+        <div className="aib-kicker">Process</div>
+        <h2 id="adm-steps-h" className="aib-h2">How admission works</h2>
+        <p className="aib-lede">Five steps from choosing a course to confirming your seat.</p>
+        <ol className="aib-steps">
+          {STEPS.map((st) => (
+            <li key={st.n} className="aib-step">
+              <div className="aib-step-top"><span aria-hidden="true" className="aib-step-n">{st.n}</span><span aria-hidden="true" className="aib-step-line" /></div>
+              <b className="aib-step-t">{st.t}</b>
+              <p className="aib-step-d">{st.d}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="sc-card in-guidance">
-        <div>
-          <div className="in-kicker">Guidance</div>
-          <h2 className="ab-h2">Not sure where to start?</h2>
-          <p className="ab-lede">
-            A ShikshaCom counsellor can help you shortlist institutions, pick the right
-            entrance exam and track deadlines.
-          </p>
-          <ul className="in-ticks">
-            <li>Free one-to-one guidance</li>
-            <li>Exam &amp; counselling support</li>
-            <li>Shortlist based on your rank</li>
-          </ul>
-          <button className="sc-btn green" onClick={talkToCounsellor}>Talk to a counsellor →</button>
+      <section className="aib-help">
+        <div className="aib-help-l">
+          <div className="aib-kicker">Guidance</div>
+          <h2 className="aib-help-h2">Not sure where to start?</h2>
+          <p className="aib-help-p">A ShikshaCom counsellor can help you shortlist institutions, pick the right entrance exam and track deadlines.</p>
+          <ul className="aib-ticks"><li>✓ Free one-to-one guidance</li><li>✓ Exam &amp; counselling support</li><li>✓ Shortlist based on your rank</li></ul>
+          <button type="button" className="aib-cta" onClick={() => openLead("counsel")}>Talk to a counsellor →</button>
         </div>
-
-        <div>
-          <div className="in-kicker">Before you apply</div>
-          <ul className="in-checks">
-            <li>
-              Shortlist 8–10 institutions — a mix of ambitious, moderate and safe choices — and
-              check each one’s eligibility (subjects, minimum marks, age) before filling exam forms.
-            </li>
-            <li>
-              Register early for every entrance exam you need. JEE Main, NEET-UG, CUET, CLAT and
-              CAT forms usually close months before the exam.
-            </li>
-            <li>
-              An exam rank alone doesn’t give you a seat — register separately for counselling
-              (JoSAA, MCC, CSAS or your state portal) and fill choices carefully.
-            </li>
-            <li>
-              Keep documents ready: Class 10 &amp; 12 mark sheets, category / EWS / PwD and
-              domicile certificates, photo ID and passport-size photos.
-            </li>
-            <li>
-              Check the official fee notice, hostel charges and scholarships before you pay the
-              seat-acceptance fee.
-            </li>
+        <div className="aib-help-r">
+          <h3 className="aib-help-h3">Before you apply</h3>
+          <ul className="aib-notices">
+            {PAGE.notices.map((n) => <li key={n}><span aria-hidden="true">✓</span><span>{n}</span></li>)}
           </ul>
-
-          {/* The artboard links "About this data". Rather than a dead link, the
-              actual coverage numbers — the same ones the profiles carry — so a
-              reader can judge how much of this directory is verified. */}
-          <details className="in-about">
-            <summary>About this data</summary>
-            <ul>
-              <li>
-                Rankings: NIRF India Rankings 2025, Ministry of Education. NIRF 2026 had not
-                been published when this directory was compiled.
-              </li>
-              <li>
-                <b>{NIRF_980.filter((r) => r.courseSource === "official").length} of {NIRF_980.length}</b>{" "}
-                profiles have a course list taken from the institution’s own programme pages.
-                The rest show indicative groups for that kind of institution.
-              </li>
-              <li>
-                <b>{NIRF_980.filter((r) => r.feeStatus === "verified").length} of {NIRF_980.length}</b>{" "}
-                have fees from an official fee document. Where a fee could not be verified the
-                profile says so — it never shows an estimate.
-              </li>
-              <li>
-                <b>{NIRF_980.filter((r) => r.websiteVerify).length}</b> website addresses come from
-                known institutional domains and were not re-checked for this edition.
-              </li>
-              <li>
-                Stream and exam groupings are ours, derived from each profile’s course and
-                entrance text — not an official taxonomy.
-              </li>
+          <button type="button" className="aib-about-btn" aria-expanded={aboutOpen} aria-controls="adm-about-data" onClick={() => setAboutOpen((x) => !x)}>
+            {aboutOpen ? "Hide data notes" : "About this data"}
+          </button>
+          {aboutOpen && (
+            <ul id="adm-about-data" className="aib-about">
+              {DATA_NOTES.map((n) => <li key={n}>{n}</li>)}
             </ul>
-          </details>
+          )}
         </div>
       </section>
-
-      <AdmissionHelpModal
-        open={helpOpen}
-        onClose={() => setHelpOpen(false)}
-        title="Talk to a counsellor"
-        subtitle="Share your details and a ShikshaCom counsellor will call you back."
-        domain="india"
-      />
-    </CounsellingShell>
+    </main>
   );
+}
+
+export default function AdmissionIndiaOverview() {
+  const [params] = useSearchParams();
+  // /admission/india?program=… was the curated ENGINEERING list's deep-link
+  // shape before this overview took the route (career pages + bookmarks).
+  const program = params.get("program");
+  if (program) {
+    return <Navigate replace to={`/admission/india/engineering?program=${encodeURIComponent(program)}`} />;
+  }
+  return <AibLayout><Home /></AibLayout>;
 }

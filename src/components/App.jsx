@@ -31,7 +31,8 @@ const GeneralStudies   = lazy(() => import("./GeneralStudies"));
 const Blogs            = lazy(() => import("./Blogs"));
 const BlogDetail       = lazy(() => import("./BlogDetail"));
 const CounsellingLanding    = lazy(() => import("../counselling/LandingPage"));
-const CounsellingGuide      = lazy(() => import("../counselling/GuidePage"));
+const CounsellingGuide      = lazy(() => import("../counselling/GuideRoute"));
+const CounsellingLibrary    = lazy(() => import("../counselling/GuideLibraryPage"));
 const CounsellingProfile    = lazy(() => import("../counselling/ProfileWizard"));
 const CounsellingSpark      = lazy(() => import("../counselling/SparkFinder"));
 const CounsellingPath       = lazy(() => import("../counselling/MyPathPage"));
@@ -615,7 +616,7 @@ function App() {
         {/* The standalone Career Guidance Library is retired: the design
             reaches guides through Study in India's Guides tab, not a separate
             index. Old links and bookmarks redirect there rather than 404. */}
-        <Route path="/counselling/guides"             element={<Navigate to="/counselling/india" replace />} />
+        <Route path="/counselling/guides"             element={<Page><CounsellingLibrary /></Page>} />
         <Route path="/counselling/guides/:slug"       element={<Page><CounsellingGuide /></Page>} />
         <Route path="/counselling/profile"            element={<Page key={cKey}><CounsellingProfile /></Page>} />
         <Route path="/counselling/spark"              element={<Page key={cKey}><CounsellingSpark /></Page>} />
@@ -648,9 +649,9 @@ function App() {
             other abroad screen. */}
         <Route path="/admission/abroad/compare"       element={<Page><AdmissionAbroad screen="compare" /></Page>} />
         <Route path="/admission/india/all"            element={<Page><AdmissionIndiaAll /></Page>} />
-        {/* One institution. Route param is `listRank` (nirf980.js's own
-            unique integer), not a name slug — 980 rows have near-collisions
-            a derived slug can't be trusted against. */}
+        {/* One institution. Route param is the directory position (`pos` in
+            admissionIndia.json, the old nirf980 `listRank`), not a name slug —
+            980 rows have near-collisions a derived slug can't be trusted against. */}
         <Route path="/admission/india/all/:rank"      element={<Page><AdmissionIndiaDetail /></Page>} />
         {/* The sticky compare bar's "Compare now". */}
         <Route path="/admission/india/compare"        element={<Page><AdmissionIndiaCompare /></Page>} />
