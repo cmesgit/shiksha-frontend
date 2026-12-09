@@ -36,6 +36,7 @@ const CounsellingProfile    = lazy(() => import("../counselling/ProfileWizard"))
 const CounsellingSpark      = lazy(() => import("../counselling/SparkFinder"));
 const CounsellingPath       = lazy(() => import("../counselling/MyPathPage"));
 const CounsellingMatches    = lazy(() => import("../counselling/MatchesPage"));
+const CounsellingJoin       = lazy(() => import("../counselling/JoinCounsellorPage"));
 const CounsellingCounsellor = lazy(() => import("../counselling/CounsellorPage"));
 const CounsellingAssessment = lazy(() => import("../counselling/AssessmentPage"));
 const CounsellingCareer     = lazy(() => import("../counselling/CareerDetailPage"));
@@ -659,6 +660,7 @@ function App() {
             ?program= (admissionLinks.js). */}
         <Route path="/admission/india/engineering"    element={<Page><AdmissionIndia /></Page>} />
         <Route path="/counselling/counsellors"        element={<Page key={cKey}><CounsellingMatches /></Page>} />
+        <Route path="/counselling/join"               element={<Page key={cKey}><CounsellingJoin /></Page>} />
         <Route path="/counselling/counsellors/:id"    element={<Page key={cKey}><CounsellingCounsellor /></Page>} />
         <Route path="/counselling/appointments/:id/assessment"
                element={<Page key={cKey}><CounsellingAssessment /></Page>} />

@@ -29,6 +29,7 @@ import { AUDIENCES } from "./wizardSteps";
 import ExampleReportCard from "./ExampleReportCard";
 import CounsellingShell, { initialsOf, gradOf } from "./CounsellingShell";
 import useCounsellorsLive from "./useCounsellorsLive";
+import JoinCounsellorLink from "./JoinCounsellorLink";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
 
 const SearchIcon = () => <ScribbleIcon name="search" size={16} color="rgba(14,28,15,.45)" />;
@@ -335,6 +336,7 @@ export default function LandingPage() {
               <span className="sc-cslr-soon-tag">Video call</span>
               <span className="sc-cslr-soon-tag">Class 6 to UG</span>
             </div>
+            <JoinCounsellorLink style={{ marginTop: 10 }} />
           </div>
           <button className="sc-btn ghost" onClick={() => start()}>Get my free career report →</button>
         </div>
