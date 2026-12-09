@@ -35,6 +35,7 @@
 .study-card:hover { border-color: #8eb7a5; box-shadow: 0 8px 24px color-mix(in srgb, var(--sk-green-deep) 5%, transparent); }
 .study-card-link { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
 .study-card-cover { aspect-ratio: 16 / 9; background: #e9f3ed; overflow: hidden; }
+.study-card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .study-card-placeholder { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(135deg, #e9f4ed, #dcece4); color: var(--blogs-accent); font-weight: 600; }
 .study-card-body { display: flex; flex: 1; flex-direction: column; padding: 20px; }
 .study-card-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; color: var(--blogs-muted); font-size: 11px; font-weight: 600; line-height: 1.7; }
