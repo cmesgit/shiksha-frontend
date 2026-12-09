@@ -469,6 +469,12 @@ export default function ExpertProfilePage() {
                     </span>
                   )}
                   {locationLine && <span className="ep-panel__chip">📍 {locationLine}</span>}
+                  {/* Cancellation policy (backend skills/cancellation.py). */}
+                  <span className="ep-panel__chip">🗓 Free cancellation up to {expert.cancel_notice_hours ?? 12} h before</span>
+                  {expert.cancels_often && (
+                    // 2+ late cancellations or no-shows by the teacher in 30 days.
+                    <span className="ep-panel__chip ep-panel__chip--warn">⚠ Cancels often</span>
+                  )}
                   {/* The design's "Goal: …" chip is CUT. mastery_target is an
                       integer field, so this rendered a bare "🎯 3" — a number
                       with no unit and no label, which tells a visitor nothing. */}
@@ -788,6 +794,14 @@ function BookForm({ expert, onBook, avail, availLoaded, initialListing }) {
       <textarea className="ep-book-note" rows={4} value={note}
         placeholder="e.g. I want to improve my Python skills, especially around data structures…"
         onChange={e => setNote(e.target.value)} />
+
+      {/* What the learner agrees to by requesting — the same rule the server
+          enforces (backend skills/cancellation.py). */}
+      <p className="ep-book-policy">
+        Cancel for free until {expert.cancel_notice_hours ?? 12} hours before the session, or move it to another
+        time once. Later than that counts as a late cancellation and {expert.name.split(" ")[0]} may keep any
+        payment. Three late cancellations or missed sessions in 30 days pause new bookings for 7 days.
+      </p>
 
       {msg && <div className={`ep-book-msg ${msg.startsWith("✓") ? "ok" : "err"}`}>{msg}</div>}
 

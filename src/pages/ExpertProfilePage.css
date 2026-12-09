@@ -349,3 +349,8 @@
   font-weight: 800;
   color: var(--sk-ink-2, #425f7f);
 }
+
+/* Cancellation policy (2026-12-09). */
+.ep-panel__chip--warn { color: #ffd59a; }
+.ep-book-policy { margin: 4px 0 14px; padding: 11px 13px; border-radius: 12px; background: rgba(4,31,9,.05);
+  color: #3f5a4c; font-size: 12.5px; line-height: 1.55; }
