@@ -6,14 +6,20 @@
 // admitted teachers and people who were ALREADY counsellors — so an outside
 // counsellor could not reach the form at all, and prod had 0 counsellors.
 //
-// This page explains the role, makes sure the visitor is signed in (the
-// auth modal returns here via `next`, which only accepts same-site paths —
-// hence a page on this site rather than a link straight to the console),
-// then hands over to the console, where the form and the review status live.
+// This page explains the role, makes sure the visitor is signed in, then
+// hands over to the console, where the form and the review status live.
+//
+// Sign-in is two plain links to /register and /login with ?next= back here
+// (a same-site path, so a page on this site rather than a link straight to
+// the console). Plain links, not useAuthModal(), on purpose: where the
+// sign-up popup exists, AuthModalProvider intercepts exactly these links and
+// opens the popup carrying `next`; where it doesn't (prod, until that work is
+// released), the full /login and /register pages honour `next` themselves.
+// One file, correct on both.
 
 import React from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import { useAuthModal } from "../contexts/AuthModalContext";
 import { TEACHER_URL } from "../config/urls";
 import CounsellingShell from "./CounsellingShell";
 
@@ -28,8 +34,7 @@ const STEPS = [
 
 export default function JoinCounsellorPage() {
   const { isAuthenticated } = useAuth();
-  const { openAuth } = useAuthModal();
-  const next = "/counselling/join";
+  const next = encodeURIComponent("/counselling/join");
 
   return (
     <CounsellingShell crumb=" / Become a counsellor">
@@ -54,12 +59,8 @@ export default function JoinCounsellorPage() {
           <a className="sc-btn" href={APPLY_URL}>Continue to the application →</a>
         ) : (
           <>
-            <button className="sc-btn" onClick={() => openAuth({ mode: "signup", reason: "counselling", next })}>
-              Create an account to apply
-            </button>
-            <button className="sc-btn ghost" onClick={() => openAuth({ mode: "login", reason: "counselling", next })}>
-              I already have an account
-            </button>
+            <Link className="sc-btn" to={`/register?next=${next}`}>Create an account to apply</Link>
+            <Link className="sc-btn ghost" to={`/login?next=${next}`}>I already have an account</Link>
           </>
         )}
       </div>
