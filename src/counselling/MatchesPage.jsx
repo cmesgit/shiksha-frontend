@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { getCounsellors, getMatches } from "../api/counselling";
 import { submitContactMessage } from "../api/contentApi";
+import JoinCounsellorLink from "./JoinCounsellorLink";
 import CounsellingShell, { initialsOf, gradOf, matchPercent, EXPERIENCE_LABELS } from "./CounsellingShell";
 
 // Same validation AdmissionHelpModal.jsx uses -- the backend (ContactMessage)
@@ -174,6 +175,7 @@ export default function MatchesPage() {
           <Link to="/counselling/india" style={{ color: "#1b9c85", fontWeight: 700 }}>read the guides</Link>{" "}
           meanwhile.
           <CounsellorAlertForm />
+          <JoinCounsellorLink />
         </div>
       ) : (
         <div className="sc-grid2" style={{ marginTop: 18 }}>
