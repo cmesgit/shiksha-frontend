@@ -174,6 +174,10 @@ export default function AdmissionAbroadPage() {
     return ["Worldwide", ...ordered, ...have.filter((r) => !ordered.includes(r))];
   }, [facets]);
 
+  const regionCount = region === "Worldwide"
+    ? ABROAD_100.length
+    : ABROAD_100.filter((r) => r.region === region).length;
+
   const preview = useMemo(() => {
     const rows = region === "Worldwide" ? ABROAD_100 : ABROAD_100.filter((r) => r.region === region);
     // No name tiebreak: Array.prototype.sort is stable, so equal qsSort keeps
@@ -351,10 +355,15 @@ export default function AdmissionAbroadPage() {
             <div className="in-kicker">Rankings</div>
             <h2 className="ab2-h2">Top-ranked by QS {edition}</h2>
             <p className="ab2-lede">
-              The world's highest-ranked universities in QS World University Rankings {edition}.
+              {region === "Worldwide"
+                ? `The world's highest-ranked universities in QS World University Rankings ${edition}.`
+                : `Highest-ranked universities in ${region} (QS ${edition}).`}
             </p>
           </div>
-          <Link className="ab2-allink" to={DIRECTORY}>All {ABROAD_100.length} universities →</Link>
+          <Link className="ab2-allink"
+                to={region === "Worldwide" ? DIRECTORY : `${DIRECTORY}?region=${encodeURIComponent(region)}`}>
+            {region === "Worldwide" ? `All ${regionCount} universities` : `All ${regionCount} in ${region}`} →
+          </Link>
         </div>
 
         <div className="ab2-regions" role="tablist" aria-label="World region">

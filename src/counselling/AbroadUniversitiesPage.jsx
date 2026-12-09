@@ -183,12 +183,15 @@ export default function AbroadUniversitiesPage() {
   // "Top universities abroad" unless exactly ONE facet is active — with two
   // filters there is no honest single noun for the page, so it falls back.
   const heading = useMemo(() => {
+    // Board: a lone QS-top-50 toggle or a lone search term retitles the page.
+    if (!active.length && topOnly) return "QS top 50 universities abroad";
+    if (!active.length && q.trim()) return `Results for \u201c${q.trim()}\u201d`;
     if (active.length !== 1) return "Top universities abroad";
     const [key, value] = active[0];
     if (key === "country" || key === "region") return `Universities in ${value}`;
     if (key === "funding") return `${fundingLabel(value)} abroad`;
     return `${value} universities abroad`;
-  }, [active]);
+  }, [active, topOnly, q]);
 
   const sortNote = (SORTS.find(([k]) => k === sort) || SORTS[0])[2];
   const clearAll = () => {
