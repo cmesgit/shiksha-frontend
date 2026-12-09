@@ -26,6 +26,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import liveSessionService from "../../api/liveSessionService";
 import ScribbleIcon from "../icons/ScribbleIcon";
+import PrivateTransferPanel from "./assistance/PrivateTransferPanel";
 
 function expiresIn(iso) {
   if (!iso) return "—";
@@ -243,6 +244,13 @@ export default function FilesPanel({ sessionId, isHost, currentUserId, limits, s
           ends, or when the host removes them. Everyone in the room can upload; only the host can
           delete someone else's file.
         </p>
+
+        {/* RC-018. An ADDITION, below the room's own files, never a
+          * replacement: a file shared with the room and a file sent to one
+          * person are different promises, and merging the two lists would
+          * make it impossible to tell which one you just sent. Renders null
+          * unless both feature flags are on and this tab is bound. */}
+        <PrivateTransferPanel />
       </div>
     </aside>
   );
