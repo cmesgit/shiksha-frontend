@@ -114,8 +114,16 @@ export default function ProfileWizard() {
   }, [isAuthenticated]);
 
   const steps = useMemo(() => stepsFor(level), [level]);
-  const abroadOnly = locations.length === 1 && locations[0] === "abroad";
+  // The v3 board treats abroad as a REGION of the same report, not a
+  // separate product: everyone answers the same questions, and the report
+  // gets an Abroad view (MyPathPage). "Not sure yet" is exclusive of the
+  // other two, as on the board.
   const showsAbroadNotice = locations.includes("abroad");
+  const toggleLocation = (v) => {
+    if (v === "unsure") { setLocations(locations.includes("unsure") ? [] : ["unsure"]); return; }
+    const rest = locations.filter((x) => x !== "unsure");
+    setLocations(rest.includes(v) ? rest.filter((x) => x !== v) : [...rest, v]);
+  };
   const totalDots = 1 + steps.length;
 
   const setAnswer = (key, value) => setAnswers((a) => ({ ...a, [key]: value }));
@@ -123,11 +131,8 @@ export default function ProfileWizard() {
   const toggleIn = (list, value) =>
     list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
 
-  // Step 0 is complete once location, audience and level are chosen. Abroad
-  // -only skips the rest entirely, so it never needs the other two.
-  const step0Valid = abroadOnly
-    ? true
-    : locations.length > 0 && !!audience && !!level;
+  // Step 0 is complete once location, audience and level are chosen.
+  const step0Valid = locations.length > 0 && !!audience && !!level;
 
   const finish = async () => {
     if (interests.length === 0) {
@@ -223,35 +228,23 @@ export default function ProfileWizard() {
               <h2 className="pw-steptitle">Getting started</h2>
 
               <div className="sc-field">
-                <label className="sc-label">Are you exploring options in India, abroad, or both?</label>
-                <Chips options={LOCATIONS} selected={locations}
-                  onToggle={(v) => setLocations(toggleIn(locations, v))} />
+                <label className="sc-label">Are you exploring options in India, abroad, or both? (select all that apply)</label>
+                <Chips options={LOCATIONS} selected={locations} onToggle={toggleLocation} />
               </div>
 
-              {showsAbroadNotice && (
-                <div className="pw-notice">
-                  <strong>Abroad guidance is coming soon.</strong>
-                  <p>
-                    {abroadOnly
-                      ? "Assessment and personalised reports for studying abroad aren't available yet. A counsellor can still talk you through your options today."
-                      : "Assessment and personalised reports for studying abroad aren't available yet — we'll continue building your report from the India-focused questions below."}
-                  </p>
-                  {abroadOnly && (
-                    <div className="pw-notice-cta">
-                      <Link className="sc-btn green" to="/counselling/counsellors">Talk to a counsellor →</Link>
-                      <Link className="sc-btn ghost" to="/counselling/india">Explore career guides →</Link>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {!abroadOnly && (
-                <>
+              <>
                   <div className="sc-field">
                     <label className="sc-label">What do you need help with?</label>
                     <Chips options={HELP_OPTIONS} selected={help}
                       onToggle={(v) => setHelp(toggleIn(help, v))} />
                   </div>
+
+                  {showsAbroadNotice && (
+                    <div className="pw-abroad">
+                      <strong>Study abroad is included</strong>
+                      <p>Answer the same questions below. Your report will show study-abroad routes for each career that fits you, plus short guides on countries, tests, costs and visas.</p>
+                    </div>
+                  )}
 
                   <div className="sc-field">
                     <label className="sc-label">Who is this assessment for?</label>
@@ -279,8 +272,7 @@ export default function ProfileWizard() {
                     <Chips options={LEVELS} selected={level} single
                       onToggle={(v) => setLevel(level === v ? "" : v)} />
                   </div>
-                </>
-              )}
+              </>
             </>
           ) : (
             <>
@@ -344,8 +336,7 @@ export default function ProfileWizard() {
           )}
         </div>
 
-        {!abroadOnly && (
-          <div className="sc-wiznav">
+        <div className="sc-wiznav">
             <button className="sc-btn ghost" disabled={step === 0}
               onClick={() => { setError(""); setStep(step - 1); }}>← Back</button>
 
@@ -369,7 +360,6 @@ export default function ProfileWizard() {
               </button>
             )}
           </div>
-        )}
       </div>
     </CounsellingShell>
   );
