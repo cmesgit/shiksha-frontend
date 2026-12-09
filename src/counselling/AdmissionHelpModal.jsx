@@ -43,12 +43,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { submitContactMessage } from "../api/contentApi";
+import "./abx-guide.css";   // lead-modal styles (axg-lm-*), copied from the board
 
-// Same pattern PhoneGate.jsx already validates against — Indian mobile,
-// 10 digits, first digit 6-9. Backend does not enforce a phone format
-// (CharField, no validators), so this is UX only; the message still gets
-// through with a malformed number rather than losing the lead over a typo.
-const PHONE_RE = /^[6-9]\d{9}$/;
+// The board's own validation (its submitLead): Indian mobile with an
+// optional +91/91 prefix, spaces/dashes ignored, first digit 6-9. The backend
+// does not enforce a phone format, so this is UX only.
+const PHONE_RE = /^(\+?91)?[6-9]\d{9}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function AdmissionHelpModal({ open, onClose, title, subtitle, defaultCountry = "", universityName, domain = "abroad" }) {
@@ -58,9 +58,8 @@ export default function AdmissionHelpModal({ open, onClose, title, subtitle, def
   const [country, setCountry] = useState(defaultCountry);
   const [course, setCourse] = useState("");
   const [consent, setConsent] = useState(false);
-  const [errors, setErrors] = useState({});
+  const [errMsg, setErrMsg] = useState("");
   const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState("");
   const [done, setDone] = useState(false);
   const firstFieldRef = useRef(null);
 
@@ -70,8 +69,8 @@ export default function AdmissionHelpModal({ open, onClose, title, subtitle, def
   useEffect(() => {
     if (open) {
       setName(""); setMobile(""); setEmail(""); setCourse("");
-      setCountry(defaultCountry); setConsent(false); setErrors({});
-      setFailed(""); setDone(false);
+      setCountry(defaultCountry); setConsent(false); setErrMsg("");
+      setDone(false);
       document.body.style.overflow = "hidden";
       requestAnimationFrame(() => firstFieldRef.current?.focus());
     } else {
@@ -91,15 +90,13 @@ export default function AdmissionHelpModal({ open, onClose, title, subtitle, def
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setFailed("");
+    setErrMsg("");
 
-    const next = {};
-    if (!name.trim()) next.name = true;
-    if (!PHONE_RE.test(mobile.trim())) next.mobile = true;
-    if (email.trim() && !EMAIL_RE.test(email.trim())) next.email = true;
-    if (!consent) next.consent = true;
-    setErrors(next);
-    if (Object.keys(next).length) return;
+    const phone = mobile.replace(/[\s-]/g, "");
+    if (!name.trim()) return setErrMsg("Please enter your full name.");
+    if (!PHONE_RE.test(phone)) return setErrMsg("Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8 or 9).");
+    if (email.trim() && !EMAIL_RE.test(email.trim())) return setErrMsg("Please check your email address.");
+    if (!consent) return setErrMsg("Please tick the consent box so a counsellor can contact you.");
 
     const messageLines =
       domain === "india"
@@ -122,7 +119,7 @@ export default function AdmissionHelpModal({ open, onClose, title, subtitle, def
       await submitContactMessage({
         name: name.trim(),
         email: email.trim(),
-        phone: mobile.trim(),
+        phone: phone.slice(-10),
         role: "student",
         topic: "admissions",
         message: messageLines.join(" "),
@@ -130,7 +127,7 @@ export default function AdmissionHelpModal({ open, onClose, title, subtitle, def
       });
       setDone(true);
     } catch (err) {
-      setFailed(
+      setErrMsg(
         err?.response?.status === 429
           ? "That's a lot of requests from this connection — please wait a little while and try again."
           : "Sorry — that couldn't be sent just now. Please try again in a moment."
@@ -141,83 +138,63 @@ export default function AdmissionHelpModal({ open, onClose, title, subtitle, def
   };
 
   return createPortal(
-    <div className="ahm-mask" onClick={onClose}>
-      <div className="ahm-box" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="ahm-head">
-          <div>
-            <h2>{title}</h2>
-            <p>{subtitle}</p>
-          </div>
-          <button className="ahm-x" onClick={onClose} aria-label="Close">×</button>
-        </div>
+    <div className="axg-lm-mask" onClick={onClose}>
+      <div className="axg-lm-box" role="dialog" aria-modal="true" aria-labelledby="ab-lead-title" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="axg-lm-x" onClick={onClose} aria-label="Close">✕</button>
 
         {done ? (
-          <div className="ahm-done" role="status" aria-live="polite">
-            <span className="ahm-done-tick" aria-hidden="true">✓</span>
-            <h3>Thanks — we've got it.</h3>
-            <p>
-              A ShikshaCom counsellor will call you on {mobile} about
-              {domain === "india" ? " admissions." : " study abroad admissions."}
+          <div className="axg-lm-done" role="status" aria-live="polite">
+            <div aria-hidden="true" className="axg-lm-tick">✓</div>
+            <h2 id="ab-lead-title" className="axg-lm-dh">Request received</h2>
+            <p className="axg-lm-dp">
+              {domain === "india" ? "A ShikshaCom counsellor" : "A ShikshaCom study abroad counsellor"} will contact you shortly.
             </p>
-            <button className="sc-btn green" onClick={onClose}>Close</button>
+            <button type="button" className="axg-lm-close" onClick={onClose}>Close</button>
           </div>
         ) : (
-          <form onSubmit={onSubmit} noValidate>
-            <label className="ahm-field">
-              <span>Full name <i aria-hidden="true">*</i></span>
-              <input ref={firstFieldRef} value={name} onChange={(e) => setName(e.target.value)}
-                     type="text" autoComplete="name"
-                     className={errors.name ? "ahm-err" : ""} />
-              {errors.name && <small className="ahm-errtx">Please tell us your name.</small>}
-            </label>
-
-            <label className="ahm-field">
-              <span>Mobile number <i aria-hidden="true">*</i></span>
-              <input value={mobile} onChange={(e) => setMobile(e.target.value)}
-                     placeholder="10-digit Indian mobile" inputMode="numeric"
-                     type="text" autoComplete="tel"
-                     className={errors.mobile ? "ahm-err" : ""} />
-              <small className="ahm-hint">
-                We'll only use this to call you about {domain === "india" ? "admissions" : "study abroad admissions"}.
-              </small>
-              {errors.mobile && <small className="ahm-errtx">Enter a 10-digit mobile number starting with 6, 7, 8 or 9.</small>}
-            </label>
-
-            <label className="ahm-field">
-              <span>Email (optional)</span>
-              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email"
-                     className={errors.email ? "ahm-err" : ""} />
-              {errors.email && <small className="ahm-errtx">That doesn't look like a valid email address.</small>}
-            </label>
-
-            {domain !== "india" && (
-              <label className="ahm-field">
-                <span>Preferred country</span>
-                <input value={country} onChange={(e) => setCountry(e.target.value)} type="text" />
+          <>
+            <h2 id="ab-lead-title" className="axg-lm-h">{title}</h2>
+            <p className="axg-lm-p">{subtitle}</p>
+            <form onSubmit={onSubmit} noValidate className="axg-lm-form">
+              <div className="axg-lm-f">
+                <label htmlFor="ab-name">Full name <span aria-hidden="true">*</span></label>
+                <input id="ab-name" ref={firstFieldRef} autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div className="axg-lm-f">
+                <label htmlFor="ab-phone">Mobile number <span aria-hidden="true">*</span></label>
+                <input id="ab-phone" type="tel" inputMode="numeric" autoComplete="tel" required placeholder="10-digit Indian mobile"
+                       value={mobile} onChange={(e) => setMobile(e.target.value)} aria-describedby="ab-phone-hint" />
+                <span id="ab-phone-hint" className="axg-lm-hint">
+                  We'll only use this to call you about {domain === "india" ? "admissions" : "study abroad admissions"}.
+                </span>
+              </div>
+              <div className="axg-lm-f">
+                <label htmlFor="ab-email">Email (optional)</label>
+                <input id="ab-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              {domain !== "india" && (
+                <div className="axg-lm-f">
+                  <label htmlFor="ab-country">Preferred country</label>
+                  <input id="ab-country" value={country} onChange={(e) => setCountry(e.target.value)} />
+                </div>
+              )}
+              <div className="axg-lm-f">
+                <label htmlFor="ab-course">{domain === "india" ? "Course you're interested in" : "Course / study level"}</label>
+                <input id="ab-course" value={course} onChange={(e) => setCourse(e.target.value)}
+                       placeholder={domain === "india" ? "e.g. B.Tech Computer Science" : "e.g. MS Computer Science"} />
+              </div>
+              <label className="axg-lm-consent">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                <span>
+                  I agree that ShikshaCom may contact me by phone, SMS, WhatsApp or email about
+                  {domain === "india" ? " admissions" : " study abroad admissions"}, and I have read
+                  the privacy policy. I can withdraw consent at any time.
+                </span>
               </label>
-            )}
-
-            <label className="ahm-field">
-              <span>{domain === "india" ? "Course you're interested in" : "Course / study level"}</span>
-              <input value={course} onChange={(e) => setCourse(e.target.value)} type="text"
-                     placeholder={domain === "india" ? "e.g. B.Tech Computer Science" : "e.g. MS Computer Science"} />
-            </label>
-
-            <label className={`ahm-consent${errors.consent ? " ahm-err" : ""}`}>
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>
-                I agree that ShikshaCom may contact me by phone, SMS, WhatsApp or email about
-                {domain === "india" ? " admissions" : " study abroad admissions"}, and I have read
-                the privacy policy. I can withdraw consent at any time.
-              </span>
-            </label>
-
-            {failed && <p className="ahm-errtx ahm-failed">{failed}</p>}
-
-            <button className="sc-btn ahm-submit" type="submit" disabled={sending}>
-              {sending ? "Submitting…" : "Submit"}
-            </button>
-          </form>
+              {errMsg && <div role="alert" className="axg-lm-err">{errMsg}</div>}
+              <button type="submit" className="axg-lm-go" disabled={sending}>{sending ? "Submitting…" : "Submit"}</button>
+            </form>
+          </>
         )}
       </div>
     </div>,

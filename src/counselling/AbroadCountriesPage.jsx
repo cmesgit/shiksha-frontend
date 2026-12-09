@@ -1,156 +1,78 @@
-// PLACEMENT: src/counselling/AbroadCountriesPage.jsx   (landing/frontend app)
-//
-// Admission Abroad → Countries. Built to the design board exported as
-// `~/Downloads/Admission in India design.pdf` (the filename says India; the
-// board is Admission Abroad).
-//
-// ── What the board specifies, and is built here ──────────────────────
-//   * breadcrumb `Admission Abroad / Country guides`
-//   * a cream band carrying H1 "Country guides" and the destinations line
-//   * a "Find a country" search beside eight region chips, "All regions" first
-//   * a three-up card grid: flag · country · rank line · blurb · Intakes line
-//
-// ── The one number that is NOT copied from the board ─────────────────
-// The board's subtitle reads "56 destinations". `abroadCountries.js` holds 47
-// — the supplied source text ran out mid-Israel and never reached the Africa
-// or Latin America entries. This prints the real length rather than 56, so
-// the page cannot advertise nine destinations it does not have. When
-// `guidesAbroad.js` lands and the file reaches 56, this renders 56 with no
-// code change.
-//
-// The Africa and Latin America chips are rendered regardless, because they
-// are on the board. They currently filter to an empty set, which the empty
-// state names explicitly instead of showing a blank grid.
-//
-// The "N QS-ranked universities" line is counted from ABROAD_100 at render,
-// never stored — so this tab and the Universities tab cannot disagree. All 47
-// derived counts were checked against the board and every one matches.
-
+// Admission Abroad → Countries (/admission/abroad/countries): the board's
+// COUNTRIES view. Data is the board's own countries/index.json (56
+// destinations); a region pill keeps a destination only if one of its QS rows
+// is in that region, as the board's `ctF` does. Styles: abx-guide.css.
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
-import ScribbleIcon from "../components/icons/ScribbleIcon";
-import { ABROAD_100 } from "./data/abroad100";
-import { ABROAD_COUNTRIES, COUNTRY_REGIONS } from "./data/abroadCountries";
-import { countrySlug } from "./data/abroadFacets";
+import { AxgCrumb } from "./abxGuideParts";
+import { hasQsRegion, useCountryIndex } from "./abxCountryData";
+import { COUNTRY_REGIONS } from "./data/abroadCountries";
 
 const ALL = "All regions";
-
-// One pass over the 100 institutions, not one per card.
-const QS_TALLY = ABROAD_100.reduce((acc, r) => {
-  acc[r.country] = (acc[r.country] || 0) + 1;
-  return acc;
-}, {});
-
-function rankLine(c) {
-  const n = QS_TALLY[c.qsKey || c.name] || 0;
-  if (!n) return "Country guide";
-  return `${n} QS-ranked universit${n === 1 ? "y" : "ies"}`;
-}
+const sub = (c) => (c.ninst ? `${c.ninst} QS-ranked ${c.ninst === 1 ? "university" : "universities"}` : "Country guide");
 
 export default function AbroadCountriesPage() {
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState("");
+  const idx = useCountryIndex();
 
-  // The region rides the URL so a chip is shareable and the back button steps
-  // between them — the same `?region=` idiom AdmissionAbroadPage already uses
-  // for its browse tabs. An unknown value falls back to All regions rather
-  // than rendering an empty grid for a typo.
+  // The region rides the URL so a pill is shareable and Back steps between
+  // them. An unknown value falls back to All regions.
   const raw = params.get("region");
   const region = COUNTRY_REGIONS.includes(raw) ? raw : ALL;
-
   const pickRegion = (next) => {
     const p = new URLSearchParams(params);
-    if (next === ALL) p.delete("region");
-    else p.set("region", next);
+    if (next === ALL) p.delete("region"); else p.set("region", next);
     setParams(p, { replace: true });
   };
 
   const shown = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return ABROAD_COUNTRIES.filter((c) => {
-      if (region !== ALL && c.region !== region) return false;
-      if (!needle) return true;
-      return (c.name + " " + c.blurb).toLowerCase().includes(needle);
-    });
-  }, [q, region]);
+    const needle = q.toLowerCase();
+    return (idx || []).filter((c) => (!needle || c.name.toLowerCase().includes(needle))
+      && (region === ALL || hasQsRegion(c.slug, region)));
+  }, [idx, q, region]);
 
   return (
     <CounsellingShell nav={<AbroadNav current="countries" />}>
-      <nav className="ac-crumb" aria-label="Breadcrumb">
-        <Link to="/admission/abroad">Admission Abroad</Link>
-        <span aria-hidden="true"> / </span>
-        <span>Country guides</span>
-      </nav>
-
-      <header className="ac-band">
-        <h1 className="ac-h1">Country guides</h1>
-        <p className="ac-sub">
-          {ABROAD_COUNTRIES.length} destinations · education system, costs,
-          intakes, visas, work rights and careers
-        </p>
-      </header>
-
-      <div className="ac-controls">
-        <div className="sc-search ac-find">
-          <ScribbleIcon name="search" size={16} color="rgba(14,28,15,.45)" />
-          <input
-            aria-label="Find a country"
-            placeholder="Find a country"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+      <div className="axg-page">
+        <AxgCrumb items={[{ label: "Admission Abroad", to: "/admission/abroad" }, { label: "Country guides" }]} />
+        <div className="axg-hero">
+          <div className="axg-hero-in">
+            <h1 className="axg-h1">Country guides</h1>
+            <p className="axg-sub">{idx ? `${idx.length} destinations · ` : ""}education system, costs, intakes, visas, work rights and careers</p>
+          </div>
         </div>
-        <div className="ac-chips" role="tablist" aria-label="Region">
-          {COUNTRY_REGIONS.map((r) => (
-            <button
-              key={r}
-              type="button"
-              role="tab"
-              aria-selected={region === r}
-              className={`ac-chip${region === r ? " on" : ""}`}
-              onClick={() => pickRegion(r)}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
+        <main className="axg-main is-col gap14">
+          <div className="axg-ctl">
+            <div className="axg-find">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(20,32,26,.6)" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <label htmlFor="ab-ctq" className="axg-sr">Find a country</label>
+              <input id="ab-ctq" placeholder="Find a country" value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+            <div className="axg-pills" role="group" aria-label="Filter by region">
+              {COUNTRY_REGIONS.map((r) => (
+                <button key={r} type="button" className="axg-pill" aria-pressed={region === r ? "true" : "false"}
+                        onClick={() => pickRegion(r)}>{r}</button>
+              ))}
+            </div>
+          </div>
+          <div className="axg-cgrid">
+            {shown.map((c) => (
+              <Link key={c.slug} className="axg-ccard" to={`/admission/abroad/countries/${c.slug}`}>
+                <span className="axg-ccard-top">
+                  <span aria-hidden="true" className="axg-flag30">{c.flag}</span>
+                  <span><b className="axg-ccard-name">{c.name}</b><span className="axg-ccard-sub">{sub(c)}</span></span>
+                </span>
+                <span className="axg-ccard-why">{c.why}</span>
+                {c.intakes && <span className="axg-ccard-int"><b>Intakes:</b> {c.intakes}</span>}
+              </Link>
+            ))}
+          </div>
+          {idx && !shown.length && <div className="axg-none">No country guides match.</div>}
+        </main>
       </div>
-
-      {shown.length === 0 ? (
-        <p className="sc-note ac-empty">
-          {region === ALL
-            ? `No country matches “${q.trim()}”.`
-            : `No ${region} guide has been published yet.`}{" "}
-          <button type="button" className="ac-linkbtn" onClick={() => { setQ(""); pickRegion(ALL); }}>
-            Show all {ABROAD_COUNTRIES.length} destinations
-          </button>
-        </p>
-      ) : (
-        <div className="ac-grid">
-          {shown.map((c) => (
-            // The whole card is the link. These were inert from the day the
-            // screen shipped, under a Home-page promise to "compare countries
-            // on cost, intakes, visa rules, work rights and career outcomes".
-            <Link key={c.name} className="ac-card" to={`/admission/abroad/countries/${countrySlug(c)}`}>
-              <div className="ac-card-head">
-                {c.flag && <span className="ac-flag" aria-hidden="true">{c.flag}</span>}
-                <div>
-                  <h2 className="ac-name">{c.name}</h2>
-                  <p className="ac-rank">{rankLine(c)}</p>
-                </div>
-              </div>
-              <p className="ac-blurb">{c.blurb}</p>
-              {c.intakes && (
-                <p className="ac-intakes">
-                  <span className="ac-intakes-l">Intakes:</span> {c.intakes}
-                </p>
-              )}
-            </Link>
-          ))}
-        </div>
-      )}
     </CounsellingShell>
   );
 }
