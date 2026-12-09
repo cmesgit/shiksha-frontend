@@ -53,7 +53,9 @@
 // `admission_abroad_enabled` from AdmissionAbroadRoute and cannot become a
 // second, unguarded entrance.
 
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
+import "./abx-home.css";
+import { CompareContext } from "./useAbroadCompare";
 import useCounsellorCtaAction from "./useCounsellorCtaAction";
 import { Link } from "react-router-dom";
 import AdmissionHelpModal from "./AdmissionHelpModal";
@@ -75,24 +77,19 @@ export default function AbroadNav({ current = "" }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const talkToCounsellor = useCounsellorCtaAction(() => setHelpOpen(true));
 
+  const cmp = useContext(CompareContext);
+  const showMobCta = !cmp || cmp.ids.length === 0;
+
   return (
-    <nav className="ab-nav" aria-label="Admission Abroad">
-      <div className="ab-nav-tabs">
+    <nav className="axh-nav" aria-label="Admission Abroad">
+      <div className="axh-nav-tabs">
         {ABROAD_TABS.map(([key, label, to]) => {
           const on = key === current;
-          if (!to) {
-            return (
-              <span key={key} className="ab-navlink is-soon">
-                {label}
-                <span className="ab-nav-soon">Soon</span>
-              </span>
-            );
-          }
           return (
             <Link
               key={key}
               to={to}
-              className={`ab-navlink${on ? " on" : ""}`}
+              className={`axh-navlink${on ? " on" : ""}`}
               aria-current={on ? "page" : undefined}
             >
               {label}
@@ -100,9 +97,15 @@ export default function AbroadNav({ current = "" }) {
           );
         })}
       </div>
-      <button className="ab-nav-cta" onClick={talkToCounsellor}>
+      <button className="axh-nav-cta" onClick={talkToCounsellor}>
         Talk to counsellor
       </button>
+      {showMobCta && (
+        <button className="axh-mob-cta" onClick={talkToCounsellor}>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+          Talk to counsellor
+        </button>
+      )}
       <AdmissionHelpModal
         open={helpOpen}
         onClose={() => setHelpOpen(false)}

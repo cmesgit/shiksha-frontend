@@ -37,6 +37,7 @@ import { ABROAD_100 } from "./data/abroad100";
 import { ABROAD_COUNTRIES } from "./data/abroadCountries";
 import { EXTRA_FLAGS, areasOf, countrySlug, fundingLabel, fundingOf, uniSlug } from "./data/abroadFacets";
 import { guidePath, loadGuideIndex } from "./abroadGuide";
+import "./abx-home.css";
 
 const DIRECTORY = "/admission/abroad/universities";
 const COUNTRIES = "/admission/abroad/countries";
@@ -71,6 +72,14 @@ const BROWSE_TABS = [
 // which is why Funding, at two, has none.
 const FACET_PREVIEW = 4;
 
+const NOTICES = [
+  "Start 12–18 months before your intake — shortlist courses, check entry requirements and book IELTS/TOEFL/PTE and GRE/GMAT early.",
+  "Apply to a balanced list of universities: a few ambitious, several realistic and one or two safe choices.",
+  "Plan your budget for tuition, living costs, visa fees and health cover, and apply for scholarships alongside admission.",
+  "Keep documents ready: transcripts, test scores, SOP, LORs, CV, passport and proof of funds.",
+  "Visa and work rules change often — confirm them on the official immigration website before you accept an offer.",
+];
+
 // The board's STEPS, verbatim — each opens its guide phase (the third field).
 const STEPS = [
   ["Choose your course", "Match your academic background and career goals to the right programme and study level.", 3],
@@ -83,41 +92,30 @@ const STEPS = [
 
 // Inline, not an icon package — this app has no icon dependency beyond its
 // own ScribbleIcon set, and the board's three stat glyphs are not in it.
-const Ic = ({ d }) => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-       strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {d}
-  </svg>
-);
-const IcBank = <Ic d={<><path d="M12 3 3 8h18L12 3Z" /><path d="M6 11v7M10 11v7M14 11v7M18 11v7" /><path d="M3 21h18" /></>} />;
-const IcGlobe = <Ic d={<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z" /></>} />;
-const IcBook  = <Ic d={<><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2V5Z" /><path d="M8 7h7M8 11h7" /></>} />;
-// The glyph a facet card carries. Country uses the destination's flag; the
-// other three tabs are categories, not places, so they take a drawn mark —
-// a globe for a region, the subject's own icon, a bank for ownership.
-const IcGlobeSm = <Ic d={<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z" /></>} />;
-const IcBankSm = <Ic d={<><path d="M12 3 3 8h18L12 3Z" /><path d="M6 11v7M10 11v7M14 11v7M18 11v7" /><path d="M3 21h18" /></>} />;
-
-const SUBJECT_ICONS = {
-  "Sciences & Mathematics": <Ic d={<><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" /><path d="M9 3h6" /></>} />,
-  "Computing, AI & Data": <Ic d={<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>} />,
-  "Engineering & Technology": <Ic d={<><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></>} />,
-  "Social Sciences & Policy": <Ic d={<><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0" /><path d="M16 5.5a3 3 0 0 1 0 5.8M18 20a6 6 0 0 0-3-5.2" /></>} />,
-  "Arts & Humanities": <Ic d={<><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2V5Z" /><path d="M8 7h7M8 11h7" /></>} />,
-  "Business & Management": <Ic d={<><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></>} />,
-  "Law": <Ic d={<><path d="M12 3v18M7 21h10" /><path d="M5 7h14M7 7l-3 6h6l-3-6ZM17 7l-3 6h6l-3-6Z" /></>} />,
-  "Medicine & Health": <Ic d={<><path d="M12 6v12M6 12h12" /><rect x="3" y="3" width="18" height="18" rx="3" /></>} />,
-  "Education": <Ic d={<><path d="m12 4 9 5-9 5-9-5 9-5Z" /><path d="M6 11.5V16c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4.5" /></>} />,
-  "Architecture & Design": <Ic d={<><path d="M4 21V7l8-4 8 4v14" /><path d="M9 21v-6h6v6" /><path d="M9 11h.01M15 11h.01" /></>} />,
-  "Economics": <Ic d={<><path d="M4 19V5" /><path d="M4 19h16" /><path d="m7 15 4-5 3 3 5-7" /></>} />,
-  "Agriculture & Forestry": <Ic d={<><path d="M12 21V9" /><path d="M12 9c0-3.3 2.7-6 6-6 0 3.3-2.7 6-6 6Z" /><path d="M12 14c0-2.8-2.2-5-5-5 0 2.8 2.2 5 5 5Z" /></>} />,
+// Board icon paths (index.html: IC / GROUP_ICON), drawn in the board's own svg
+// attributes (20px, stroke #125027 / 1.9 for tiles; 24px, #0f4a2a / 1.8 for the strip).
+const IC_GLOBE = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20";
+const IC_UNI = "M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-7 10 7z";
+const IC_BOOK = "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM20 17v4H6.5";
+const GROUP_ICON = {
+  "Engineering & Technology": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
+  "Computing, AI & Data": "M3 4h18v12H3zM8 20h8M12 16v4",
+  "Business & Management": "M3 7h18v13H3zM8 7V4h8v3M3 13h18",
+  "Economics": "M3 3v18h18M7 15l4-4 3 3 5-6",
+  "Law": "M12 3v18M5 21h14M6 8l-3 6a3 3 0 0 0 6 0L6 8zm12 0-3 6a3 3 0 0 0 6 0l-3-6zM4 8h16",
+  "Medicine & Health": "M12 5v14M5 12h14M4 4h16v16H4z",
+  "Sciences & Mathematics": "M9 3h6M10 3v6L4 19a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 19l-6-10V3",
+  "Social Sciences & Policy": "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+  "Arts & Humanities": IC_BOOK,
+  "Architecture & Design": "M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6",
+  "Education": "M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5",
+  "Agriculture & Forestry": "M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16zM4 20c3-3 6-6 10-9",
 };
-
-const IcShield = (
-  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 3 5 6v5c0 4.2 2.9 8.1 7 9 4.1-.9 7-4.8 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" />
-  </svg>
+const TileIc = ({ d }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#125027" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+);
+const StripIc = ({ d }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f4a2a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 
 export default function AdmissionAbroadPage() {
@@ -227,307 +225,260 @@ export default function AdmissionAbroadPage() {
   const topics = phases.reduce((n, p) => n + p.sections.length, 0);
   const firstPhase = phases[0] ? phases[0].n : 1;
 
+  const topAllTo = region === "Worldwide" ? DIRECTORY : `${DIRECTORY}?region=${encodeURIComponent(region)}`;
+  const tiles = expanded ? facets[tab] : facets[tab].slice(0, FACET_PREVIEW);
+  const tileIcon = (value) => (tab === "region" ? IC_GLOBE : tab === "funding" ? IC_UNI : GROUP_ICON[value] || IC_BOOK);
+
   return (
-    <CounsellingShell nav={<AbroadNav current="home" />}>
-      <header className="ab2-hero">
-        <span className="ab2-badge">Study abroad {edition} · QS rankings {edition}</span>
-        <h1 className="ab2-h1">Admission <em>Abroad.</em></h1>
-        <p className="ab2-sub">
-          {ABROAD_100.length} top QS-ranked universities across {facets.country.length} countries —
-          postgraduate courses, tuition fees and application planning, plus{" "}
-          {ABROAD_COUNTRIES.length} country guides and a complete step-by-step study abroad guide.
-        </p>
-
-        <form
-          className="ab2-search"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const term = q.trim();
-            navigate(DIRECTORY + (term ? `?q=${encodeURIComponent(term)}` : ""));
-          }}
-        >
-          <input
-            aria-label="Search universities"
-            placeholder="University, country or subject"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <button type="submit" className="ab2-search-go">Search</button>
-        </form>
-
-        <div className="ab2-popular">
-          <span className="ab2-popular-label">Popular:</span>
-          {POPULAR.map((p) => (
-            <Link key={p[0]} className="ab2-chip" to={popularHref(p)}>{p[0]}</Link>
-          ))}
-        </div>
-
-        <p className="ab2-source">
-          {IcShield} Source: QS World University Rankings {edition} &amp; official university
-          pages · Updated November 2026
-        </p>
-      </header>
-
-      {/* The board's tinted band: a glyph, the figure with its noun, and a
-          line saying where the figure comes from. */}
-      <div className="ab2-stats">
-        <Link className="ab2-stat" to={DIRECTORY}>
-          <span className="ab2-stat-ic">{IcBank}</span>
-          <span>
-            <b>{ABROAD_100.length} universities</b>
-            <small>Ranked in QS World Rankings {edition}</small>
-          </span>
-        </Link>
-        <Link className="ab2-stat" to={COUNTRIES}>
-          <span className="ab2-stat-ic">{IcGlobe}</span>
-          <span>
-            <b>{facets.country.length} countries</b>
-            <small>Across {facets.region.length} world regions</small>
-          </span>
-        </Link>
-        <Link className="ab2-stat" to={guidePath(firstPhase, 0)}>
-          <span className="ab2-stat-ic">{IcBook}</span>
-          <span>
-            <b>{topics ? `${topics.toLocaleString()} guide topics` : "Study abroad guide"}</b>
-            <small>From course choice to visa</small>
-          </span>
-        </Link>
-      </div>
-
-      <section className="ab2-sec">
-        <div className="in-kicker">Browse</div>
-        <h2 className="ab2-h2">Explore universities abroad</h2>
-        <p className="ab2-lede">Browse by destination, region, subject or type.</p>
-
-        <div className="ab2-tabs" role="tablist">
-          {BROWSE_TABS.map(([key, label]) => (
-            <button key={key} role="tab" aria-selected={tab === key}
-                    className={`ab2-tab${tab === key ? " on" : ""}`}
-                    aria-controls="ab2-facet-grid"
-                    onClick={() => { setTab(key); setExpanded(false); }}>
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="ab2-facets" id="ab2-facet-grid">
-          {(expanded ? facets[tab] : facets[tab].slice(0, FACET_PREVIEW)).map(([value, count]) => (
-            <Link key={value} className="ab2-facet" to={facetHref(tab, value)}>
-              <span className="ab2-facet-ic" aria-hidden="true">
-                {tab === "country"
-                  ? <span className="ab2-facet-flag">{flagOf.get(value) || "🏳"}</span>
-                  : tab === "region" ? IcGlobeSm
-                  : tab === "funding" ? IcBankSm
-                  : SUBJECT_ICONS[value] || IcGlobeSm}
+    <CounsellingShell board nav={<AbroadNav current="home" />}>
+      <main className="axh-main">
+        <section className="axh-hero">
+          <div className="axh-hero-in">
+            <div className="axh-badge"><span className="axh-badge-dot" aria-hidden="true" />Study abroad {edition} · QS Rankings {edition}</div>
+            <h1 className="axh-h1">Admission <span>Abroad.</span></h1>
+            <p className="axh-sub">
+              <span className="ab-sub-long">
+                {ABROAD_100.length} top QS-ranked universities across {facets.country.length} countries —
+                postgraduate courses, tuition fees and application planning, plus{" "}
+                {ABROAD_COUNTRIES.length} country guides and a complete step-by-step study abroad guide.
               </span>
-              <span className="ab2-facet-tx">
-                <b>{tab === "funding" ? fundingLabel(value) : value}</b>
-                <small>{count} {count === 1 ? "university" : "universities"}</small>
+              <span className="ab-sub-short">
+                {ABROAD_100.length} top QS-ranked universities in {facets.country.length} countries — courses, fees, country guides and a step-by-step guide.
               </span>
-            </Link>
-          ))}
-        </div>
-
-        {/* The board EXPANDS this list in place — it does not leave the
-            screen. The old link went to the directory with a ?tab= that
-            AbroadUniversitiesPage never read, so it silently landed on an
-            unfiltered page. A tab short enough to show whole (Funding, at
-            two) renders no toggle at all. */}
-        {facets[tab].length > FACET_PREVIEW && (
-          <div className="ab2-viewall">
-            <button
-              type="button"
-              className="ab2-btn-ghost"
-              aria-expanded={expanded}
-              aria-controls="ab2-facet-grid"
-              onClick={() => setExpanded((v) => !v)}
+            </p>
+            <form
+              className="axh-search"
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const term = q.trim();
+                navigate(DIRECTORY + (term ? `?q=${encodeURIComponent(term)}` : ""));
+              }}
             >
-              {expanded ? "Show less" : `View all (${facets[tab].length})`}
-            </button>
-          </div>
-        )}
-      </section>
-
-      <section className="ab2-sec">
-        <div className="ab2-sechead">
-          <div>
-            <div className="in-kicker">Rankings</div>
-            <h2 className="ab2-h2">Top-ranked by QS {edition}</h2>
-            <p className="ab2-lede">
-              {region === "Worldwide"
-                ? `The world's highest-ranked universities in QS World University Rankings ${edition}.`
-                : `Highest-ranked universities in ${region} (QS ${edition}).`}
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="rgba(20,32,26,.55)" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <label htmlFor="ab-q" className="axh-sr">Search university, country or subject</label>
+              <input id="ab-q" placeholder="University, country or subject" value={q} onChange={(e) => setQ(e.target.value)} />
+              <button type="submit" className="axh-search-btn">Search</button>
+            </form>
+            <div className="axh-trend">
+              <span className="axh-trend-label">Popular:</span>
+              {POPULAR.map((p) => (
+                <Link key={p[0]} className="axh-chip" to={popularHref(p)}>{p[0]}</Link>
+              ))}
+            </div>
+            <p className="axh-source">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d7f50" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "-3px", marginRight: 6 }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+              Source: QS World University Rankings {edition} &amp; official university pages · Updated November 2026
             </p>
           </div>
-          <Link className="ab2-allink"
-                to={region === "Worldwide" ? DIRECTORY : `${DIRECTORY}?region=${encodeURIComponent(region)}`}>
-            {region === "Worldwide" ? `All ${regionCount} universities` : `All ${regionCount} in ${region}`} →
-          </Link>
-        </div>
+        </section>
 
-        <div className="ab2-regions" role="tablist" aria-label="World region">
-          {REGIONS.map((r) => (
-            <button key={r} role="tab" aria-selected={region === r}
-                    className={`ab2-region${region === r ? " on" : ""}`} onClick={() => setRegion(r)}>
-              {r}
-            </button>
-          ))}
-        </div>
-
-        <div className="ab2-table" role="table" aria-label={`Top-ranked by QS ${edition}`}>
-          <div className="ab2-tr ab2-th" role="row">
-            <span role="columnheader">QS {edition}</span>
-            <span role="columnheader">University</span>
-            <span role="columnheader">Country</span>
-            <span aria-hidden="true" />
-          </div>
-          {preview.length === 0 ? (
-            <p className="sc-note ab2-empty">No ranked university in {region} yet.</p>
-          ) : preview.map((r) => (
-            <Link key={r.id} className="ab2-tr" role="row"
-                  to={`${DIRECTORY}/${uniSlug(r)}`}>
-              <span className="ab2-rank" role="cell">
-                {r.ranked ? `${(tied.get(r.qsRank) || 0) > 1 ? "=" : "#"}${r.qsRank}` : "NR"}
-              </span>
-              <span className="ab2-uni" role="cell">
-                <b>{r.name}</b>
-                <small>{r.area}</small>
-              </span>
-              <span className="ab2-country" role="cell">
-                {flagOf.get(r.country) && <i aria-hidden="true">{flagOf.get(r.country)}</i>}
-                {r.country}
-              </span>
-              <span className="ab2-chev" aria-hidden="true">›</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="ab2-sec">
-        <div className="ab2-sechead">
-          <div>
-            <div className="in-kicker">Destinations</div>
-            <h2 className="ab2-h2">Popular study destinations</h2>
-            <p className="ab2-lede">
-              Country guides covering the education system, costs, intakes, visas and work rules.
-            </p>
-          </div>
-          <Link className="ab2-allink" to={COUNTRIES}>All {ABROAD_COUNTRIES.length} country guides →</Link>
-        </div>
-        <div className="ab2-dests">
-          {destinations.map((c) => (
-            <Link key={c.name} className="ab2-dest" to={`${COUNTRIES}/${countrySlug(c)}`}>
-              <span className="ab2-dest-head">
-                {c.flag && <span className="ab2-dest-flag" aria-hidden="true">{c.flag}</span>}
-                <span>
-                  <b className="ab2-dest-name">{c.name}</b>
-                  <span className="ab2-dest-sub">{c.sub}</span>
-                </span>
-              </span>
-              {c.intakes && (
-                <span className="ab2-dest-intakes"><b>Intakes:</b> {c.intakes}</span>
-              )}
-              <span className="ab2-dest-go">Read the guide →</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="ab2-sec">
-        <div className="in-kicker">Process</div>
-        <h2 className="ab2-h2">How admission abroad works</h2>
-        <p className="ab2-lede">
-          Six steps from choosing a course to landing on campus. Tap a step to read the full guide.
-        </p>
-        <ol className="ab2-steps">
-          {STEPS.map(([title, detail, n], i) => (
-            <li key={title}>
-              <Link to={guidePath(n, 0)}>
-                <span className="ab2-step-n">{i + 1}</span>
-                <span className="ab2-step-t">{title}</span>
-                <span className="ab2-step-d">{detail}</span>
+        <section aria-label="At a glance" className="axh-strip">
+          <ul className="axh-feat">
+            <li>
+              <Link className="axh-fs" to={DIRECTORY}>
+                <span aria-hidden="true" className="axh-fs-ic"><StripIc d={IC_UNI} /></span>
+                <span><b>{ABROAD_100.length} universities</b><span>Ranked in QS World Rankings {edition}</span></span>
               </Link>
             </li>
-          ))}
-        </ol>
-      </section>
+            <li>
+              <Link className="axh-fs" to={COUNTRIES}>
+                <span aria-hidden="true" className="axh-fs-ic"><StripIc d={IC_GLOBE} /></span>
+                <span><b>{facets.country.length} countries</b><span>Across {facets.region.length} world regions</span></span>
+              </Link>
+            </li>
+            <li>
+              <Link className="axh-fs" to={guidePath(firstPhase, 0)}>
+                <span aria-hidden="true" className="axh-fs-ic"><StripIc d={IC_BOOK} /></span>
+                <span><b>{topics ? `${topics.toLocaleString()} guide topics` : "Study abroad guide"}</b><span>From course choice to visa</span></span>
+              </Link>
+            </li>
+          </ul>
+        </section>
 
-      {phases.length > 0 && (
-        <section className="ab2-sec">
-          <div className="ab2-sechead">
-            <div>
-              <div className="in-kicker">Guide</div>
-              <h2 className="ab2-h2">The complete study abroad guide</h2>
-              <p className="ab2-lede">
-                {phases.length} phases and {topics.toLocaleString()} topics — from understanding
-                study abroad to scholarships, visas and course-wise guidance.
-              </p>
-            </div>
-            <Link className="ab2-allink" to={guidePath(firstPhase, 0)}>Start reading →</Link>
+        <section aria-labelledby="ab-explore-h" className="axh-sec">
+          <div className="axh-kicker">Browse</div>
+          <h2 id="ab-explore-h" className="axh-h2">Explore universities abroad</h2>
+          <p className="axh-lede">Browse by destination, region, subject or type.</p>
+          <div role="tablist" aria-label="Explore by" className="axh-extabs">
+            {BROWSE_TABS.map(([key, label]) => (
+              <button key={key} role="tab" aria-selected={tab === key} type="button"
+                      className={`axh-extab${tab === key ? " on" : ""}`}
+                      onClick={() => { setTab(key); setExpanded(false); }}>
+                {label}
+              </button>
+            ))}
           </div>
-          <div className="ab2-phases">
-            {phases.slice(0, 8).map((p) => (
-              <Link key={p.n} className="ab2-phase" to={guidePath(p.n, 0)}>
-                <span className="ab2-phase-n">{p.n}</span>
-                <span className="ab2-phase-tx">
-                  <b>{p.title}</b>
-                  <small>{p.sections.length} topics</small>
+          <div id="ab-ex-grid" className="axh-ex-grid ab-ex-grid">
+            {tiles.map(([value, count]) => (
+              <Link key={value} className="axh-ex-tile ab-ex-tile" to={facetHref(tab, value)}>
+                <span aria-hidden="true" className="axh-ex-ic ab-ex-ic" style={tab === "country" ? { fontSize: 24 } : undefined}>
+                  {tab === "country" ? (flagOf.get(value) || "🏳") : <TileIc d={tileIcon(value)} />}
+                </span>
+                <span className="axh-ex-tx">
+                  <span className="axh-ex-t">{tab === "funding" ? fundingLabel(value) : value}</span>
+                  <span className="axh-ex-s">{count} {count === 1 ? "university" : "universities"}</span>
                 </span>
               </Link>
             ))}
           </div>
+          {facets[tab].length > FACET_PREVIEW && (
+            <div className="axh-viewall">
+              <button type="button" className="axh-viewall-btn" aria-expanded={expanded} aria-controls="ab-ex-grid"
+                      onClick={() => setExpanded((v) => !v)}>
+                {expanded ? "Show less" : `View all (${facets[tab].length})`}
+              </button>
+            </div>
+          )}
         </section>
-      )}
 
-      <section className="sc-card in-guidance">
-        <div>
-          <div className="in-kicker">Guidance</div>
-          <h2 className="ab2-h2">Planning to study abroad?</h2>
-          <p className="ab2-lede">
-            A ShikshaCom counsellor can help you pick a country and course, shortlist
-            universities, prepare documents and plan your visa timeline.
-          </p>
-          <ul className="in-ticks">
-            <li>Country &amp; course shortlisting</li>
-            <li>SOP, LOR &amp; document review</li>
-            <li>Visa timeline planning</li>
-          </ul>
-          <CounsellorCta as="link" className="sc-btn green" title="Talk to a study abroad counsellor" domain="abroad">Talk to a counsellor →</CounsellorCta>
-        </div>
+        <section aria-labelledby="ab-top-h" className="axh-sec">
+          <div className="axh-head">
+            <div>
+              <div className="axh-kicker">Rankings</div>
+              <h2 id="ab-top-h" className="axh-h2">Top-ranked by QS {edition}</h2>
+              <p className="axh-lede">
+                {region === "Worldwide"
+                  ? `The world’s highest-ranked universities in QS World University Rankings ${edition}.`
+                  : `Highest-ranked universities in ${region} (QS ${edition}).`}
+              </p>
+            </div>
+            <Link className="axh-all" to={topAllTo}>
+              <span>{region === "Worldwide" ? `All ${regionCount} universities` : `All ${regionCount} in ${region}`}</span> →
+            </Link>
+          </div>
+          <div role="tablist" aria-label="Regions" className="axh-pills ab-pills">
+            {REGIONS.map((r) => (
+              <button key={r} role="tab" aria-selected={region === r} type="button"
+                      className={`axh-pill${region === r ? " on" : ""}`} onClick={() => setRegion(r)}>
+                {r}
+              </button>
+            ))}
+          </div>
+          <div className="axh-rk">
+            <div className="axh-rk-head" aria-hidden="true"><span>QS {edition}</span><span>University</span><span className="axh-rk-type">Country</span><span /></div>
+            {preview.length === 0 ? (
+              <p className="axh-rk-empty">No ranked university in {region} yet.</p>
+            ) : (
+              <ol>
+                {preview.map((r) => (
+                  <li key={r.id}>
+                    <Link className="axh-rk-row" to={`${DIRECTORY}/${uniSlug(r)}`}>
+                      <span className="axh-rk-n">
+                        {r.ranked ? `${(tied.get(r.qsRank) || 0) > 1 ? "=" : "#"}${r.qsRank}` : "NR"}
+                      </span>
+                      <span className="axh-rk-uni">
+                        <span className="axh-rk-name">{r.name}</span>
+                        <span className="axh-rk-sub">{r.area}</span>
+                      </span>
+                      <span className="axh-rk-type axh-rk-country"><span>{flagOf.get(r.country)}</span> <span>{r.country}</span></span>
+                      <span aria-hidden="true" className="axh-rk-chev">›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </section>
 
-        <div>
-          <div className="in-kicker">Before you apply</div>
-          <ul className="in-checks">
-            <li>
-              Start 12–18 months before your intake — shortlist courses, check entry
-              requirements and book IELTS/TOEFL/PTE and GRE/GMAT early.
-            </li>
-            <li>
-              Apply to a balanced list of universities: a few ambitious, several realistic and
-              one or two safe choices.
-            </li>
-            <li>
-              Plan your budget for tuition, living costs, visa fees and health cover, and apply
-              for scholarships alongside admission.
-            </li>
-            <li>
-              Keep documents ready: transcripts, test scores, SOP, LORs, CV, passport and proof
-              of funds.
-            </li>
-            <li>
-              Visa and work rules change often — confirm them on the official immigration
-              website before you accept an offer.
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section aria-labelledby="ab-dest-h" className="axh-sec">
+          <div className="axh-head">
+            <div>
+              <div className="axh-kicker">Destinations</div>
+              <h2 id="ab-dest-h" className="axh-h2">Popular study destinations</h2>
+              <p className="axh-lede">Country guides covering the education system, costs, intakes, visas and work rules.</p>
+            </div>
+            <Link className="axh-all" to={COUNTRIES}>All <span>{ABROAD_COUNTRIES.length}</span> country guides →</Link>
+          </div>
+          <div className="axh-dests">
+            {destinations.map((c) => (
+              <Link key={c.name} className="axh-dest" to={`${COUNTRIES}/${countrySlug(c)}`}>
+                <span className="axh-dest-head">
+                  <span aria-hidden="true" className="axh-dest-flag">{c.flag}</span>
+                  <span>
+                    <b className="axh-dest-name">{c.name}</b>
+                    <span className="axh-dest-sub">{c.sub}</span>
+                  </span>
+                </span>
+                {c.intakes && <span className="axh-dest-intakes"><b>Intakes:</b> {c.intakes}</span>}
+                <span className="axh-dest-go">Read the guide →</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-      <p className="ab2-provenance">
-        Rankings: QS World University Rankings {edition}. Course and fee details come from
-        official university pages; visa and work rules change often — always confirm with the
-        university and official immigration website before applying.
-      </p>
+        <section aria-labelledby="ab-steps-h" className="axh-sec">
+          <div className="axh-kicker">Process</div>
+          <h2 id="ab-steps-h" className="axh-h2">How admission abroad works</h2>
+          <p className="axh-lede">Six steps from choosing a course to landing on campus. Tap a step to read the full guide.</p>
+          <ol className="axh-steps">
+            {STEPS.map(([title, detail, n], i) => (
+              <li key={title}>
+                <div className="axh-step-top"><span aria-hidden="true" className="axh-step-n">{i + 1}</span><span aria-hidden="true" className="axh-step-line" /></div>
+                <Link className="axh-step-t" to={guidePath(n, 0)}>{title}</Link>
+                <p className="axh-step-d">{detail}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {phases.length > 0 && (
+          <section aria-labelledby="ab-guide-h" className="axh-sec">
+            <div className="axh-head">
+              <div>
+                <div className="axh-kicker">Guide</div>
+                <h2 id="ab-guide-h" className="axh-h2">The complete study abroad guide</h2>
+                <p className="axh-lede">
+                  {phases.length} phases and {topics.toLocaleString()} topics — from understanding
+                  study abroad to scholarships, visas and course-wise guidance.
+                </p>
+              </div>
+              <Link className="axh-all" to={guidePath(firstPhase, 0)}>Start reading →</Link>
+            </div>
+            <div className="axh-phases">
+              {phases.slice(0, 8).map((p) => (
+                <Link key={p.n} className="axh-phase" to={guidePath(p.n, 0)}>
+                  <span aria-hidden="true" className="axh-phase-n">{p.n}</span>
+                  <span className="axh-phase-tx">
+                    <span className="axh-phase-t">{p.title}</span>
+                    <span className="axh-phase-s">{p.sections.length} topics</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="axh-guid">
+          <div className="axh-guid-a">
+            <div className="axh-kicker">Guidance</div>
+            <h2 className="axh-guid-h">Planning to study abroad?</h2>
+            <p className="axh-lede">
+              A ShikshaCom counsellor can help you pick a country and course, shortlist
+              universities, prepare documents and plan your visa timeline.
+            </p>
+            <ul className="axh-ticks"><li>✓ Country &amp; course shortlisting</li><li>✓ SOP, LOR &amp; document review</li><li>✓ Visa timeline planning</li></ul>
+            <CounsellorCta as="link" className="axh-guid-btn" title="Talk to a study abroad counsellor" domain="abroad">Talk to a counsellor →</CounsellorCta>
+          </div>
+          <div className="axh-guid-b">
+            <h3 className="axh-h3">Before you apply</h3>
+            <ul className="axh-notices">
+              {NOTICES.map((n) => (
+                <li key={n}><span aria-hidden="true">✓</span><span>{n}</span></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer className="axh-foot">
+        <span>
+          Rankings: QS World University Rankings {edition}. Course and fee details come from
+          official university pages; visa and work rules change often — always confirm with the
+          university and official immigration website before applying.
+        </span>
+        <span style={{ whiteSpace: "nowrap" }}>© 2026 ShikshaCom · Empowerment Through Education</span>
+      </footer>
     </CounsellingShell>
   );
 }
