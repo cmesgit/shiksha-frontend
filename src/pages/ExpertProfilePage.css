@@ -456,3 +456,11 @@
   .ep-body { animation: none; }
   .ep-btn, .ep-btn:active { transition: none; transform: none; }
 }
+
+/* Cancellation policy (2026-12-09). */
+.ep-facts li.ep-facts__warn { color: #b45309; background: #fff7e6; border-color: #f6d9a8; }
+.ep-facts li.ep-facts__warn svg { color: #b45309; }
+.ep-book-policy { display: flex; gap: 9px; align-items: flex-start; margin: 4px 0 14px; padding: 11px 13px;
+  border-radius: 12px; background: var(--sk-surface-2, #f6f8f7); color: var(--sk-body, #5e7469);
+  font-size: 12.5px; line-height: 1.55; }
+.ep-book-policy svg { flex: none; margin-top: 2px; color: var(--sk-green); }

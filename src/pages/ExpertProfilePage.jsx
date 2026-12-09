@@ -412,6 +412,11 @@ export default function ExpertProfilePage() {
                   <li><ScribbleIcon name="globe" size={15} />{expert.languages.join(", ")}</li>
                 )}
                 {locationLine && <li><ScribbleIcon name="location" size={15} />{locationLine}</li>}
+                {/* Cancellation policy (backend skills/cancellation.py): 2+
+                    late cancellations or no-shows by the teacher in 30 days. */}
+                {expert.cancels_often && (
+                  <li className="ep-facts__warn"><ScribbleIcon name="info" size={15} />Cancels often</li>
+                )}
               </ul>
             </div>
           </div>
@@ -452,6 +457,7 @@ export default function ExpertProfilePage() {
                   )}
                   {locationLine && <li><ScribbleIcon name="location" size={15} />{locationLine}</li>}
                   <li><ScribbleIcon name="video" size={15} />One-on-one, 60 minutes</li>
+                  <li><ScribbleIcon name="calendar" size={15} />Free cancellation up to {expert.cancel_notice_hours ?? 12} h before</li>
                 </ul>
                 <button className="ep-btn ep-btn--primary ep-btn--wide" onClick={() => handleBookClick(null)}>
                   <ScribbleIcon name="calendar" size={16} /> Book a session
@@ -771,6 +777,17 @@ function BookForm({ expert, onBook, avail, availLoaded, initialListing }) {
       <textarea className="ep-book-note" rows={4} value={note}
         placeholder="e.g. I want to improve my Python skills, especially around data structures…"
         onChange={e => setNote(e.target.value)} />
+
+      {/* What the learner agrees to by requesting — the same rule the server
+          enforces (backend skills/cancellation.py). */}
+      <p className="ep-book-policy">
+        <ScribbleIcon name="info" size={14} />
+        <span>
+          Cancel for free until {expert.cancel_notice_hours ?? 12} hours before the session, or move it to another
+          time once. Later than that counts as a late cancellation and {expert.name.split(" ")[0]} may keep any
+          payment. Three late cancellations or missed sessions in 30 days pause new bookings for 7 days.
+        </span>
+      </p>
 
       {msg && <div className={`ep-book-msg ${msg.startsWith("✓") ? "ok" : "err"}`}>{msg}</div>}
 

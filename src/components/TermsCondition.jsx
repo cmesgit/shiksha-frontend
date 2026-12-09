@@ -262,6 +262,31 @@ Eligibility Criteria:
   },
   {
     id: 26,
+    title: "Skill Development Sessions: Cancellations and No-shows",
+    content: `This section covers one-on-one sessions booked with an independent teacher through Skill Development. It does not change the Refund / Cancellation section above, which covers course purchases.
+
+Payment: Skill Development sessions are paid directly to the teacher. ShikshaCom does not collect, hold or refund this money. Where a refund is owed under these rules, the teacher is responsible for returning it, and you can record on ShikshaCom when it has arrived.
+
+Notice window: Each teacher sets a cancellation notice window of 6, 12, 24 or 48 hours, shown on their profile and when you book.
+
+If you are the learner:
+1. You can cancel a request at any time before the teacher confirms it, at no cost.
+2. You can cancel a confirmed session at no cost if you do so before the notice window starts. If you have already paid, the teacher will be asked to refund you.
+3. Cancelling inside the notice window is a late cancellation. The teacher may keep any payment already made.
+4. Instead of cancelling, you can move a confirmed session to another open time on the teacher's calendar once per session, at no cost, any time before it starts.
+5. If the teacher reports that you did not attend, the session is treated as held.
+6. Three late cancellations or missed sessions within 30 days pause new bookings for 7 days. Sessions already booked are not affected.
+
+If you are the teacher:
+1. Cancelling a confirmed session before your notice window starts is allowed. If the learner has paid, you must refund them.
+2. Cancelling inside your notice window, or not starting a session (as reported by the learner 15 minutes or more after the start time), counts as a strike. If the learner has paid, you must refund them.
+3. Two strikes within 30 days add a "Cancels often" note to your public profile.
+4. Three strikes within 30 days remove you from the directory, and from paid featuring, for 14 days. Sessions already booked are not affected.
+
+Exceptions: ShikshaCom may remove a late cancellation, missed session or strike in a genuine emergency or where a report was made in error. Contact us using the details below.`,
+  },
+  {
+    id: 27,
     title: "Contact Us",
     content: `In order to resolve a complaint regarding the Site or to receive further information regarding use of the Site, please contact us at:
 
@@ -278,7 +303,7 @@ const TermsCondition = () => (
   <LegalDocument
     sections={sections}
     title={<>Terms &amp; Conditions</>}
-    subtitle="CM Engineering Solution · Last reviewed 10 September 2026"
+    subtitle="CM Engineering Solution · Last reviewed 9 December 2026"
   />
 );
 
