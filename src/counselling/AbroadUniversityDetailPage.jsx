@@ -47,6 +47,8 @@ import AdmissionHelpModal from "./AdmissionHelpModal";
 import { useAbroadCompare } from "./useAbroadCompare";
 import { ABROAD_100 } from "./data/abroad100";
 import { ABROAD_COUNTRIES } from "./data/abroadCountries";
+import "./abx-detail.css";
+import { QS_SOURCES, FEE_KINDS, COUNTRY_FACTS } from "./data/abroadBoardMeta";
 import { chipAreasOf, uniSlug, countrySlug, EXTRA_FLAGS, capFirst } from "./data/abroadFacets";
 
 const DIRECTORY = "/admission/abroad/universities";
@@ -75,15 +77,6 @@ const ADMISSION_CARDS = [
   ["Student visa", "Offer acceptance, visa documents, biometrics and arrival.", 9],
 ];
 
-const FactRow = ({ label, value, href }) => (
-  <div className="abu-fact">
-    <span className="abu-fact-label">{label}</span>
-    <span className="abu-fact-value">
-      {href ? <a href={href} target="_blank" rel="noreferrer">{value} ↗</a> : value}
-    </span>
-  </div>
-);
-
 export default function AbroadUniversityDetailPage() {
   const { slug } = useParams();
   const [params, setParams] = useSearchParams();
@@ -110,11 +103,22 @@ export default function AbroadUniversityDetailPage() {
   if (!row) return <Navigate to={DIRECTORY} replace />;
 
   const country = ABROAD_COUNTRIES.find((c) => (c.qsKey || c.name) === row.country);
-  const rankLabel = row.ranked ? `${(tiedRanks.get(row.qsRank) || 0) > 1 ? "=" : "#"}${row.qsRank}` : "NR";
+  const rankOf = (r) => (r.ranked ? `${(tiedRanks.get(r.qsRank) || 0) > 1 ? "=" : "#"}${r.qsRank}` : "NR");
+  const rankLabel = rankOf(row);
+  const website = row.website ? row.website.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
+  const flag = flagOf.get(row.country);
+  // The board's three-way fee verdict (published / policy / none).
+  const feeKind = FEE_KINDS[uniSlug(row)] || "policy";
+  const FEE_BADGE_LABEL = { published: "Published fee", policy: "Fee policy", none: "Fee not verified" };
 
+  // The board's similar list: same country by QS rank, then same continent.
+  const bySort = (a, b) => a.qsSort - b.qsSort;
   const similar = ABROAD_100
     .filter((r) => r.country === row.country && r.id !== row.id)
-    .sort((a, b) => a.qsSort - b.qsSort)
+    .sort(bySort)
+    .concat(
+      ABROAD_100.filter((r) => r.country !== row.country && r.region === row.region && r.id !== row.id).sort(bySort)
+    )
     .slice(0, 5);
 
   const setTab = (next) => {
@@ -124,213 +128,241 @@ export default function AbroadUniversityDetailPage() {
     setParams(p, { replace: true });
   };
 
+  const cFacts = (country && COUNTRY_FACTS[countrySlug(country)]) || {};
+  const countryTo = country ? `${COUNTRIES}/${countrySlug(country)}` : null;
+
   return (
     <CounsellingShell nav={<AbroadNav current="universities" />}>
-      <nav className="ac-crumb" aria-label="Breadcrumb">
-        <Link to="/admission/abroad">Admission Abroad</Link>
-        <span aria-hidden="true"> / </span>
-        <Link to={DIRECTORY}>Universities</Link>
-        <span aria-hidden="true"> / </span>
-        <span>{row.name}</span>
-      </nav>
-
-      <header className="abu-head">
-        <span className="abu-flag" aria-hidden="true">{flagOf.get(row.country)}</span>
-        <div className="abu-head-tx">
-          <h1 className="abu-h1">{row.name}</h1>
-          <p className="abu-sub">
-            {[row.area, row.country].filter(Boolean).join(", ")} · {row.type}
-            {row.website && (
-              <>
-                {" · "}
-                <a href={row.website} target="_blank" rel="noreferrer">
-                  {row.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
-                </a>
-              </>
-            )}
-          </p>
-        </div>
-        <div className="abu-head-side">
-          <div className="abu-rankbox">
-            <b>{rankLabel}</b>
-            <small>QS World Rankings {row.qsEdition}</small>
+      <div className="axd-root">
+        <nav className="axd-crumb" aria-label="Breadcrumb">
+          <div className="axd-crumb-in">
+            <span className="axd-crumb-item">
+              <Link className="axd-crumb-link" to="/admission/abroad">Admission Abroad</Link>
+              <span className="axd-crumb-sep" aria-hidden="true">/</span>
+            </span>
+            <span className="axd-crumb-item">
+              <Link className="axd-crumb-link" to={DIRECTORY}>Universities</Link>
+              <span className="axd-crumb-sep" aria-hidden="true">/</span>
+            </span>
+            <span className="axd-crumb-item">
+              <span className="axd-crumb-cur" aria-current="page">{row.name}</span>
+            </span>
           </div>
-          <div className="abu-head-btns">
-            <button className="sc-btn abu-help" onClick={() => setHelpOpen(true)}>Get admission help</button>
-            <button className="sc-btn ghost" onClick={() => toggle(row.id)}>
-              {inCompare(row.id) ? "✓ In compare" : "+ Add to compare"}
-            </button>
-          </div>
-        </div>
-      </header>
+        </nav>
 
-      <AdmissionHelpModal
-        open={helpOpen}
-        onClose={() => setHelpOpen(false)}
-        title="Get admission help"
-        subtitle={`Share your details and we'll help you plan your application to ${row.name}.`}
-        defaultCountry={row.country}
-        universityName={row.name}
-      />
-
-      <div className="sii-tabs" role="tablist" aria-label={row.name}>
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            className={`sii-tab${tab === key ? " on" : ""}`}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="abu-grid">
-        <div className="abu-main">
-          {tab === "overview" && (
-            <section className="abu-card">
-              <h2>About {row.name}</h2>
-              <div className="abu-facts">
-                <FactRow label="Country" value={`${flagOf.get(row.country) || ""} ${row.country}`} />
-                <FactRow label="State / region" value={row.area || "—"} />
-                <FactRow label="Region" value={row.region} />
-                <FactRow label="Institution type" value={row.type} />
-                <FactRow label={`QS World Rankings ${row.qsEdition}`} value={rankLabel} />
-                {row.website && <FactRow label="Official website" value={row.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} href={row.website} />}
-              </div>
-              <p className="abu-overview">{row.overview}</p>
-              <p className="abu-source">Ranking source: QS institution profile</p>
-            </section>
-          )}
-
-          {tab === "courses" && (
-            <section className="abu-card">
-              <h2>Postgraduate courses</h2>
-              <p>{row.academic}</p>
-              <h3 className="abu-subh">Main subject areas</h3>
-              <div className="abu-chips">
-                {row.subjects.map((s) => <span key={s} className="sc-fchip ab-subject">{capFirst(s)}</span>)}
-              </div>
-              <h3 className="abu-subh">Subject groups</h3>
-              <div className="abu-chips">
-                {chipAreasOf(row).map((a) => (
-                  <Link key={a} className="abu-group-chip" to={`${DIRECTORY}?subject=${encodeURIComponent(a)}`}>
-                    {a} →
-                  </Link>
-                ))}
-              </div>
-              {row.catalogue && (
-                <a className="sc-btn green" href={row.catalogue} target="_blank" rel="noreferrer">
-                  Course catalogue →
-                </a>
-              )}
-            </section>
-          )}
-
-          {tab === "fees" && (
-            <section className="abu-card">
-              <h2>Tuition &amp; fees</h2>
-              <p>{FEES_INTRO}</p>
-              <div className="abu-fee-card">
-                <div className="abu-fee-head">
-                  <span>Fee reference{row.feeYear ? ` · ${row.feeYear}` : ""}</span>
-                  <span className="abu-fee-badge">{row.feeEvidence}</span>
-                </div>
-                <p>{row.feeDetail}</p>
-              </div>
-              <div className="abu-cta-row">
-                {row.feeSource && (
-                  <a className="sc-btn green" href={row.feeSource} target="_blank" rel="noreferrer">
-                    Official fee source ↗
+        <main className="axd-main axd-main--col">
+          <div className="axd-head">
+            <span className="axd-flag" aria-hidden="true">{flag}</span>
+            <div className="axd-head-tx">
+              <h1 className="axd-h1">{row.name}</h1>
+              <div className="axd-meta">
+                <span>{[row.area, row.country].filter(Boolean).join(", ")}</span>
+                <span>{row.type}</span>
+                {row.website && (
+                  <a href={row.website} target="_blank" rel="noopener noreferrer">
+                    {website} ↗<span className="axd-sr"> (opens in a new tab)</span>
                   </a>
                 )}
-                <Link className="sc-btn ghost" to={guidePath(8, 0)}>
-                  Scholarships &amp; financial planning →
-                </Link>
               </div>
-            </section>
-          )}
-
-          {tab === "admission" && (
-            <section className="abu-card">
-              <h2>Admission planning</h2>
-              <p>{row.applying}</p>
-              <div className="abu-admcards">
-                {ADMISSION_CARDS.map(([title, blurb, n]) => (
-                  <Link key={title} className="abu-admcard" to={guidePath(n, 0)}>
-                    <b>{title}</b>
-                    <p>{blurb}</p>
-                  </Link>
-                ))}
+            </div>
+            <div className="axd-head-side">
+              <div className="axd-rank">
+                <div className="axd-rank-n">{rankLabel}</div>
+                <div className="axd-rank-l">QS World Rankings {row.qsEdition}</div>
               </div>
-              {country && (
-                <p className="abu-callout">
-                  <span aria-hidden="true">{country.flag} </span>
-                  <b>Studying in {row.country}?</b> Our country guide covers the education
-                  system, costs, visas, work rights and life after graduation.{" "}
-                  <Link to={`${COUNTRIES}/${countrySlug(country)}`}>Read the guide →</Link>
-                </p>
-              )}
-            </section>
-          )}
-        </div>
-
-        <aside className="abu-side">
-          <div className="abu-sidecard abu-sidecard-cta">
-            <b>Need help applying here?</b>
-            <p>A ShikshaCom counsellor can review your profile, documents, tests and visa timeline.</p>
-            <CounsellorCta as="link" className="sc-btn white" title="Talk to a study abroad counsellor" domain="abroad" defaultCountry={row.country}>Talk to counsellor</CounsellorCta>
+              <div className="axd-head-btns">
+                <button className="axd-btn-help" onClick={() => setHelpOpen(true)}>Get admission help</button>
+                <button className="axd-btn-cmp" aria-pressed={inCompare(row.id)} onClick={() => toggle(row.id)}>
+                  {inCompare(row.id) ? "✓ In compare" : "+ Add to compare"}
+                </button>
+              </div>
+            </div>
           </div>
 
-          {country && (
-            <div className="abu-sidecard">
-              <h3><span aria-hidden="true">{country.flag} </span>{row.country} at a glance</h3>
-              <div className="abu-glance">
-                <b>Intakes</b>
-                <p>{country.intakes || `Not published yet for ${row.country}.`}</p>
-              </div>
-              <div className="abu-glance">
-                <b>Student visa</b>
-                <p>{country.visa || `Not published yet for ${row.country}.`}</p>
-              </div>
-              <div className="abu-glance">
-                <b>Work while studying</b>
-                <p>{country.work || `Not published yet for ${row.country}.`}</p>
-              </div>
-              <Link className="abu-glance-link" to={`${COUNTRIES}/${countrySlug(country)}`}>
-                Full country guide →
-              </Link>
-            </div>
-          )}
+          <AdmissionHelpModal
+            open={helpOpen}
+            onClose={() => setHelpOpen(false)}
+            title="Get admission help"
+            subtitle={`Share your details and we'll help you plan your application to ${row.name}.`}
+            defaultCountry={row.country}
+            universityName={row.name}
+          />
 
-          {similar.length > 0 && (
-            <div className="abu-sidecard">
-              <h3>Similar universities</h3>
-              <ul className="abu-similar">
-                {similar.map((r) => (
-                  <li key={r.id}>
-                    <Link to={`${DIRECTORY}/${uniSlug(r)}`}>
-                      <span aria-hidden="true">{flagOf.get(r.country)} </span>
-                      <b>{r.name}</b>
-                      <small>
-                        {r.ranked ? `${(tiedRanks.get(r.qsRank) || 0) > 1 ? "=" : "#"}${r.qsRank}` : "NR"} · {r.country}
-                      </small>
+          <div className="axd-tabs" role="tablist" aria-label="University sections">
+            {TABS.map(([key, label]) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={tab === key}
+                className={`axd-tab${tab === key ? " on" : ""}`}
+                onClick={() => setTab(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="axd-body">
+            <section className="axd-card">
+              {tab === "overview" && (
+                <>
+                  <h2 className="axd-h2">About {row.name}</h2>
+                  <p className="axd-p-over">{row.overview}</p>
+                  <div className="axd-facts">
+                    {[
+                      ["Country", `${flag || ""} ${row.country}`],
+                      ["State / region", row.area || "—"],
+                      ["Region", row.region],
+                      ["Institution type", row.type],
+                      [`QS World Rankings ${row.qsEdition}`, rankLabel],
+                      ["Official website", website],
+                    ].map(([k, v]) => (
+                      <div className="axd-fact" key={k}>
+                        <div className="axd-fact-k">{k}</div>
+                        <div className="axd-fact-v">{v}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="axd-src">
+                    Ranking source:{" "}
+                    <a href={QS_SOURCES[uniSlug(row)]} target="_blank" rel="noopener noreferrer">
+                      QS institution profile<span className="axd-sr"> (opens in a new tab)</span>
+                    </a>
+                  </p>
+                </>
+              )}
+
+              {tab === "courses" && (
+                <>
+                  <h2 className="axd-h2 axd-h2--6">Postgraduate courses</h2>
+                  <p className="axd-lead">{row.academic}</p>
+                  <h3 className="axd-h3">Main subject areas</h3>
+                  <div className="axd-subj">
+                    {row.subjects.map((s) => <div key={s} className="axd-subj-i">{capFirst(s)}</div>)}
+                  </div>
+                  <h3 className="axd-h3 axd-h3--20">Subject groups</h3>
+                  <div className="axd-groups">
+                    {chipAreasOf(row).map((a) => (
+                      <Link key={a} className="axd-group" to={`${DIRECTORY}?subject=${encodeURIComponent(a)}`}>
+                        {a} →
+                      </Link>
+                    ))}
+                  </div>
+                  {row.catalogue && (
+                    <a className="axd-cat" href={row.catalogue} target="_blank" rel="noopener noreferrer">
+                      Open the official course catalogue ↗<span className="axd-sr"> (opens in a new tab)</span>
+                    </a>
+                  )}
+                </>
+              )}
+
+              {tab === "fees" && (
+                <>
+                  <h2 className="axd-h2 axd-h2--6">Tuition &amp; fees</h2>
+                  <p className="axd-lead">{FEES_INTRO}</p>
+                  <div className="axd-fee">
+                    <div className="axd-fee-head">
+                      <span className="axd-fee-ref">Fee reference · {row.feeYear || "—"}</span>
+                      <span className={`axd-badge axd-badge--${feeKind}`}>{row.feeEvidence || "—"}</span>
+                    </div>
+                    <p className="axd-fee-text">{row.feeDetail}</p>
+                  </div>
+                  {feeKind === "none" && (
+                    <div className="axd-notice">
+                      A current tuition amount has not been verified for this university. Check the
+                      official fee page below or{" "}
+                      <button type="button" onClick={() => setHelpOpen(true)}>ask a counsellor</button>.
+                    </div>
+                  )}
+                  <div className="axd-fee-btns">
+                    {row.feeSource && (
+                      <a className="axd-fee-src" href={row.feeSource} target="_blank" rel="noopener noreferrer">
+                        Official fee source ↗<span className="axd-sr"> (opens in a new tab)</span>
+                      </a>
+                    )}
+                    <Link className="axd-fee-fin" to={guidePath(8, 0)}>
+                      Scholarships &amp; financial planning →
                     </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
-      </div>
+                  </div>
+                </>
+              )}
 
-      <p className="ab-source">
-        Rankings: QS World University Rankings {row.qsEdition}. Course and fee details come
-        from official university pages; visa and work rules change often — always confirm
-        with the university and the official immigration website before applying.
-      </p>
+              {tab === "admission" && (
+                <>
+                  <h2 className="axd-h2 axd-h2--6">Admission planning</h2>
+                  <p className="axd-p-plan">{row.applying}</p>
+                  <div className="axd-adm">
+                    {ADMISSION_CARDS.map(([title, blurb, n]) => (
+                      <Link key={title} className="axd-adm-c" to={guidePath(n, 0)}>
+                        <b className="axd-adm-t">{title}</b>
+                        <span className="axd-adm-d">{blurb}</span>
+                      </Link>
+                    ))}
+                  </div>
+                  {country && (
+                    <div className="axd-country">
+                      <span className="axd-country-tx">
+                        <b>{flag} Studying in {row.country}?</b> Our country guide covers the education
+                        system, costs, visas, work rights and life after graduation.
+                      </span>
+                      <Link className="axd-country-btn" to={countryTo}>Read the {row.country} guide →</Link>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+
+            <aside className="axd-side">
+              <div className="axd-s-cta">
+                <h2>Need help applying here?</h2>
+                <p>A ShikshaCom counsellor can review your profile, documents, tests and visa timeline.</p>
+                <CounsellorCta as="link" className="axd-s-btn" title="Talk to a study abroad counsellor" domain="abroad" defaultCountry={row.country}>Talk to counsellor</CounsellorCta>
+              </div>
+
+              {country && (
+                <div className="axd-s-card">
+                  <h2>{flag} {row.country} at a glance</h2>
+                  <dl className="axd-dl">
+                    {[["Intakes", country.intakes], ["Student visa", cFacts.visa || country.visa], ["Work while studying", cFacts.work || country.work]]
+                      .filter(([, v]) => v)
+                      .map(([k, v]) => (
+                        <div key={k}>
+                          <dt className="axd-dt">{k}</dt>
+                          <dd className="axd-dd">{v}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                  <Link className="axd-full" to={countryTo}>Full country guide →</Link>
+                </div>
+              )}
+
+              <div className="axd-s-card">
+                <h2>Similar universities</h2>
+                <div className="axd-sim">
+                  {similar.map((r) => (
+                    <Link key={r.id} className="axd-sim-i" to={`${DIRECTORY}/${uniSlug(r)}`}>
+                      <span className="axd-sim-f" aria-hidden="true">{flagOf.get(r.country)}</span>
+                      <span className="axd-sim-b">
+                        <span className="axd-sim-n">{r.name}</span>
+                        <span className="axd-sim-q">QS {rankOf(r)} · {r.country}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
+
+        <footer className="axd-foot">
+          <span>
+            Rankings: QS World University Rankings {row.qsEdition}. Course and fee details come from official
+            university pages; visa and work rules change often — always confirm with the university and
+            official immigration website before applying.
+          </span>
+          <span className="axd-foot-c">© 2026 ShikshaCom · Empowerment Through Education</span>
+        </footer>
+      </div>
     </CounsellingShell>
   );
 }

@@ -19,6 +19,7 @@ import AbroadNav from "./AbroadNav";
 import { useAbroadCompare } from "./useAbroadCompare";
 import { ABROAD_100 } from "./data/abroad100";
 import { ABROAD_COUNTRIES } from "./data/abroadCountries";
+import "./abx-detail.css";
 import { EXTRA_FLAGS, uniSlug, capFirst } from "./data/abroadFacets";
 
 const DIRECTORY = "/admission/abroad/universities";
@@ -26,7 +27,7 @@ const DIRECTORY = "/admission/abroad/universities";
 const ROWS = [
   ["QS 2027 rank", (r, rankLabel) => rankLabel(r)],
   ["Country", (r, _, flagOf) => <>{flagOf.get(r.country)} {r.country}</>],
-  ["Region", (r) => r.region],
+  ["Region", (r) => r.area || "—"],
   ["Type", (r) => r.type],
   // capFirst, not CSS: abroad100.js stores these lowercase, and
   // `::first-letter` does not apply here at all — the CSS Pseudo-Elements
@@ -34,8 +35,8 @@ const ROWS = [
   // for the same data) is inline-flex. See abroadFacets.js's comment.
   ["Subject areas", (r) => r.subjects.map(capFirst).join(", ")],
   ["Fee reference", (r) => r.feeYear || "—"],
-  ["Tuition & fees", (r) => r.feeDetail],
-  ["Fee evidence", (r) => r.feeEvidence],
+  ["Tuition & fees", (r) => r.feeDetail || "—"],
+  ["Fee evidence", (r) => r.feeEvidence || "—"],
   ["Website", (r) => r.website ? r.website.replace(/^https?:\/\//, "").replace(/\/$/, "") : "—"],
 ];
 
@@ -59,52 +60,60 @@ export default function AbroadComparePage() {
 
   return (
     <CounsellingShell nav={<AbroadNav current="universities" />}>
-      <nav className="ac-crumb" aria-label="Breadcrumb">
-        <Link to="/admission/abroad">Admission Abroad</Link>
-        <span aria-hidden="true"> / </span>
-        <span>Compare</span>
-      </nav>
+      <div className="axd-root">
+        <nav className="axd-crumb" aria-label="Breadcrumb">
+          <div className="axd-crumb-in">
+            <span className="axd-crumb-item">
+              <Link className="axd-crumb-link" to="/admission/abroad">Admission Abroad</Link>
+              <span className="axd-crumb-sep" aria-hidden="true">/</span>
+            </span>
+            <span className="axd-crumb-item">
+              <span className="axd-crumb-cur" aria-current="page">Compare</span>
+            </span>
+          </div>
+        </nav>
 
-      <header className="ac-band">
-        <h1 className="ac-h1">Compare universities</h1>
-      </header>
+        <main className="axd-main">
+          <h1 className="axd-cmp-h1">Compare universities</h1>
 
-      {rows.length === 0 ? (
-        <div className="sc-empty">
-          Nothing to compare yet. Add universities from the{" "}
-          <Link to={DIRECTORY}>directory</Link> to see them side by side.
-        </div>
-      ) : (
-        <div className="abcmp-wrap">
-          <table className="abcmp-table">
-            <thead>
-              <tr>
-                <th />
-                {rows.map((r) => (
-                  <th key={r.id}>
-                    <Link to={`${DIRECTORY}/${uniSlug(r)}`}>{r.name}</Link>
-                    <button className="abcmp-remove" onClick={() => remove(r.id)}>Remove</button>
-                  </th>
+          {rows.length === 0 ? (
+            <div className="axd-cmp-empty">
+              You haven't added any universities yet. Tick “Add to compare” on up to 3 universities.
+              <br />
+              <Link className="axd-cmp-browse" to={DIRECTORY}>Browse universities</Link>
+            </div>
+          ) : (
+            <div className="axd-cmp">
+              <div className="axd-cmp-in" role="table" aria-label="Compare universities" style={{ "--axd-cols": rows.length }}>
+                <div className="axd-cmp-row" role="row">
+                  <div className="axd-cmp-corner" role="columnheader" />
+                  {rows.map((r) => (
+                    <div className="axd-cmp-col" role="columnheader" key={r.id}>
+                      <Link className="axd-cmp-name" to={`${DIRECTORY}/${uniSlug(r)}`}>{r.name}</Link>
+                      <button className="axd-cmp-rm" onClick={() => remove(r.id)}>Remove</button>
+                    </div>
+                  ))}
+                </div>
+                {ROWS.map(([label, render]) => (
+                  <div className="axd-cmp-row" role="row" key={label}>
+                    <div className="axd-cmp-lab" role="rowheader">{label}</div>
+                    {rows.map((r) => <div className="axd-cmp-val" role="cell" key={r.id}>{render(r, rankLabel, flagOf)}</div>)}
+                  </div>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map(([label, render]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {rows.map((r) => <td key={r.id}>{render(r, rankLabel, flagOf)}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </div>
+            </div>
+          )}
+        </main>
 
-      <p className="ab-source">
-        Rankings: QS World University Rankings {ABROAD_100[0].qsEdition}. Course and fee details come
-        from official university pages; visa and work rules change often — always confirm with the
-        university and the official immigration website before applying.
-      </p>
+        <footer className="axd-foot">
+          <span>
+            Rankings: QS World University Rankings {ABROAD_100[0].qsEdition}. Course and fee details come from official
+            university pages; visa and work rules change often — always confirm with the university and
+            official immigration website before applying.
+          </span>
+          <span className="axd-foot-c">© 2026 ShikshaCom · Empowerment Through Education</span>
+        </footer>
+      </div>
     </CounsellingShell>
   );
 }
