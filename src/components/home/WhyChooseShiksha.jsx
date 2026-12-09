@@ -72,14 +72,17 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
 .why-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
 
 /* ── Homepage variant (compact): prod's content, no illustration or photo ──
-   Intro + CTA left, the three CMS stat badges as typographic tiles right,
-   the CMS checklist below as three numbered cards. Everything is text and
-   tokens — no artwork to load, nothing to go stale. */
-.wcx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,4vw,64px) clamp(32px,5vw,80px);align-items:center;font-family:var(--sk-font)}
+   Editorial layout (design handoff "Why Choose FAQ - Final", 2026-12-09,
+   option 1b): intro + CTA left, the CMS checklist as plain numbered rows
+   divided by hairlines on the right — no card chrome competing with Faq's
+   own compact list below it — and the three CMS stat badges as one tinted
+   strip spanning both columns underneath. Everything is text and tokens —
+   no artwork to load, nothing to go stale. */
+.wcx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:clamp(40px,5.5vw,88px);row-gap:clamp(28px,4vw,40px);align-items:start;font-family:var(--sk-font)}
 .wcx-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-green-dark)}
 .wcx-kicker::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--sk-green)}
 .wcx-intro h2{margin:16px 0 0;font-size:clamp(28px,3.1vw,40px);line-height:1.15;font-weight:700;letter-spacing:-.015em;color:var(--sk-green-deep)}
-.wcx-intro p{margin:16px 0 0;max-width:560px;font-size:16px;line-height:1.7;color:var(--sk-body)}
+.wcx-intro p{margin:16px 0 0;max-width:460px;font-size:16px;line-height:1.7;color:var(--sk-body)}
 .wcx-cta{display:inline-flex;align-items:center;gap:8px;margin-top:28px;height:48px;padding:0 24px;border-radius:999px;
   background:var(--sk-green);color:#fff;font-size:15px;font-weight:600;text-decoration:none;
   box-shadow:0 10px 22px color-mix(in srgb,var(--sk-green) 28%,transparent);transition:background .2s,transform .2s,box-shadow .2s}
@@ -87,47 +90,44 @@ const css = `.why:not(:has(.why-vis)){grid-template-columns:minmax(0,1fr)}
 .wcx-cta:focus-visible{outline:3px solid var(--sk-green);outline-offset:3px}
 .wcx-cta svg{width:16px;height:16px}
 
-.wcx-stats{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0;list-style:none}
-/* 2026-12-08 review: these were three short tinted boxes with a thin bar on
-   top and the words pushed to the bottom — mostly empty colour, floating
-   level with the CTA and unlike the numbered cards under them. They are now
-   a stacked list beside the intro: white cards in the same border/radius as
-   .wcx-point, each led by a tinted icon chip so the tint still codes them. */
-.wcx-stat{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--sk-line-2);border-radius:18px;background:#fff;
-  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
-.wcx-stat:hover{transform:translateX(4px);box-shadow:var(--sk-sh);border-color:transparent}
-.wcx-stat-ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--wcx-tint);color:var(--wcx-ink)}
-.wcx-stat-ic svg{width:22px;height:22px}
-.wcx-stat-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
-.wcx-stat b{font-size:17px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:var(--sk-green-deep)}
-.wcx-stat-txt span{font-size:13.5px;line-height:1.4;color:var(--sk-body)}
-
-.wcx-points{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none;counter-reset:wcx}
-.wcx-point{position:relative;padding:28px 24px 26px;border:1px solid var(--sk-line-2);border-radius:18px;background:#fff;
-  counter-increment:wcx;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;overflow:hidden}
-.wcx-point::before{content:counter(wcx,decimal-leading-zero);display:block;font-size:clamp(34px,3.2vw,44px);line-height:1;font-weight:800;
-  letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.5px var(--wcx-accent)}
-.wcx-point::after{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--wcx-accent);transform:scaleX(.18);transform-origin:left;transition:transform .35s ease}
-.wcx-point:hover{transform:translateY(-4px);box-shadow:var(--sk-sh);border-color:transparent}
-.wcx-point:hover::after{transform:scaleX(1)}
-.wcx-point h3{margin:18px 0 0;font-size:17px;line-height:1.35;font-weight:700;color:var(--sk-ink)}
+/* Numbered editorial rows, not cards — a plain digit, a heading and a line
+   of body copy, divided by a hairline instead of a border box. */
+.wcx-points{margin:0;padding:0;list-style:none}
+.wcx-point{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:18px;padding:22px 0;border-bottom:1px solid var(--sk-line-2)}
+.wcx-point:first-child{padding-top:0}
+.wcx-point:last-child{padding-bottom:0;border-bottom:none}
+.wcx-num{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--wcx-accent)}
+.wcx-point h3{margin:0;font-size:18px;line-height:1.3;font-weight:700;color:var(--sk-ink)}
 .wcx-point p{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--sk-body)}
 
-.wcx-t1{--wcx-tint:var(--sk-mint);--wcx-accent:var(--sk-green);--wcx-ink:var(--sk-green-dark)}
-.wcx-t2{--wcx-tint:var(--sk-tint-cream);--wcx-accent:var(--sk-gold);--wcx-ink:var(--sk-gold-deep)}
-.wcx-t3{--wcx-tint:var(--sk-tint-lavender);--wcx-accent:var(--violet);--wcx-ink:var(--violet)}
+/* One tinted strip under both columns, the three stats divided by hairlines
+   instead of three separate tinted boxes — a calmer, single shape instead of
+   repeating the card language the numbered rows just dropped. */
+.wcx-stats{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;
+  background:var(--sk-mint);border-radius:18px;overflow:hidden}
+.wcx-stat{display:flex;align-items:center;gap:14px;padding:22px 24px;border-left:1px solid color-mix(in srgb,var(--sk-green-dark) 12%,transparent)}
+.wcx-stat:first-child{border-left:none}
+.wcx-stat-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--wcx-ink)}
+.wcx-stat-ic svg{width:19px;height:19px}
+.wcx-stat-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.wcx-stat b{font-size:15px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:var(--sk-green-deep)}
+.wcx-stat-txt span{font-size:12.5px;line-height:1.4;color:var(--sk-body)}
+
+.wcx-t1{--wcx-accent:var(--sk-green-dark);--wcx-ink:var(--sk-green-dark)}
+.wcx-t2{--wcx-accent:var(--sk-gold-deep);--wcx-ink:var(--sk-gold-deep)}
+.wcx-t3{--wcx-accent:var(--violet);--wcx-ink:var(--violet)}
 
 @media (max-width:980px){
-  .wcx{grid-template-columns:1fr;align-items:start}
-  .wcx-points{grid-template-columns:1fr}
+  .wcx{grid-template-columns:1fr}
 }
-@media (max-width:560px){
-  .wcx-stat{padding:14px 16px}
+@media (max-width:620px){
+  .wcx-stats{grid-template-columns:1fr}
+  .wcx-stat{border-left:none;border-top:1px solid color-mix(in srgb,var(--sk-green-dark) 12%,transparent)}
+  .wcx-stat:first-child{border-top:none}
   .wcx-cta{width:100%;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){
-  .wcx-point,.wcx-point::after,.wcx-cta,.wcx-stat{transition:none}
-  .wcx-point:hover,.wcx-stat:hover{transform:none}
+  .wcx-cta{transition:none}
 }`;
 
 // §3.5's compact grid is static copy, not the CMS `items` collection the
@@ -276,6 +276,17 @@ export default function WhyChooseShiksha({ compact = false }) {
               </CtaLink>
             )}
           </div>
+          <ol className="wcx-points">
+            {checks.map((c, i) => (
+              <li className={`wcx-point wcx-t${(i % 3) + 1}`} key={c.id ?? i}>
+                <span className="wcx-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3>{c.title}</h3>
+                  <p dangerouslySetInnerHTML={{ __html: sanitizeInline(c.body) }} />
+                </div>
+              </li>
+            ))}
+          </ol>
           {stats.length > 0 && (
             <ul className="wcx-stats">
               {stats.map((st, i) => (
@@ -291,14 +302,6 @@ export default function WhyChooseShiksha({ compact = false }) {
               ))}
             </ul>
           )}
-          <ol className="wcx-points">
-            {checks.map((c, i) => (
-              <li className={`wcx-point wcx-t${(i % 3) + 1}`} key={c.id ?? i}>
-                <h3>{c.title}</h3>
-                <p dangerouslySetInnerHTML={{ __html: sanitizeInline(c.body) }} />
-              </li>
-            ))}
-          </ol>
         </div>
       </>
     );
