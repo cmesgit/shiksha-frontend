@@ -38,6 +38,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useAuthModal } from "../contexts/AuthModalContext";
 import CareerExplorer from "./CareerExplorer";
 import { CAREER_DETAIL } from "./data/careerDetail";
+import { firstSentence } from "./careerBlurb";
 import { CAREER_INDIA, INTEREST_AREAS, STREAMS } from "./data/careerIndia";
 
 const TABS = [
@@ -61,6 +62,43 @@ function GuidesTab({ recIn }) {
           onOpen={() => navigate(g.to)} />
       ))}
     </div>
+  );
+}
+
+/* ────────────────────────── Explore careers ─────────────────────── */
+
+// The control set is shared with /counselling/abroad — see CareerExplorer.
+// Only the dataset and the card's three fact labels differ.
+const CAREERS = CAREER_INDIA.map((c) => {
+  const detail = CAREER_DETAIL[c.key] || {};
+  return {
+    ...c,
+    blurb: firstSentence(detail.overview),
+    // Matches the board's own search: "pilot" returns Aviation (Pilot) AND
+    // Defence Services, whose visible copy has no "pilot" — it is in that
+    // record's jobRoles. Verified to return exactly those two.
+    haystack: [
+      c.label, c.key, c.area, c.subjects, c.course, c.exam,
+      detail.overview || "", (detail.jobRoles || []).join(" "),
+    ].join(" ").toLowerCase(),
+  };
+});
+
+const INDIA_FACTS = [
+  ["Course", "course"],
+  ["Entrance exam", "exam"],
+  ["Starting salary", "salary"],
+];
+
+function CareersTab() {
+  return (
+    <CareerExplorer
+      careers={CAREERS}
+      areas={INTEREST_AREAS}
+      streams={STREAMS}
+      facts={INDIA_FACTS}
+      from="hub-india"
+    />
   );
 }
 
