@@ -95,6 +95,11 @@
 .fc-thumb--photo::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(11,46,32,.46) 0%,rgba(11,46,32,.10) 34%,rgba(11,46,32,.06) 62%,rgba(11,46,32,.44) 100%)}
 .fc-thumb--photo>*{z-index:1}
+/* Generated banner (CourseBanner) behind the card's chips and title. */
+.fc-thumb .uc-banner{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fc-thumb .uc-banner__mark{position:absolute;left:12px;top:50%;width:84px;height:84px;transform:translateY(-50%);opacity:.14;pointer-events:none}
+.fc-thumb:has(.uc-banner) .fc-thumb-title{max-width:58%;font-size:21px}
+.fc-thumb>.fc-lvl,.fc-thumb>.fc-thumb-title{position:relative;z-index:1}
 .fc-thumb-ic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;backdrop-filter:blur(2px)}
 .fc-thumb-ic svg{width:30px;height:30px}
 /* The five cycling tints (README §3.2 / §4 — mint plus the four tokens added
