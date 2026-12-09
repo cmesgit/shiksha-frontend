@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { resolveReturnPath } from "../auth/returnTo";
 import {
@@ -43,8 +43,15 @@ const Avatar = ({ profile }) => {
   );
 };
 
-const ProfilePicker = () => {
+/* `variant="modal"` is the popup form (ProfilePickerModal.jsx, opened by the
+   sign-in popup for a multi-profile account). It must not leave the page the
+   person was on: a learner choice — or a teaching one, when there is a page
+   to return to — finishes IN PLACE at `returnTo` with no full reload, and
+   `onDone` closes the popup. The page form (/pick-profile) is unchanged. */
+const ProfilePicker = ({ variant = "page", returnTo = null, onDone = null }) => {
+  const isModal = variant === "modal";
   const location = useLocation();
+  const navigate = useNavigate();
   const {
     profiles, teacherInfo, context, isAuthenticated, loading,
     selectProfile, enterTeacherMode, setProfilePin,
@@ -93,6 +100,12 @@ const ProfilePicker = () => {
 
   // Bounce out if there's no account session, or a context is already chosen.
   useEffect(() => {
+    if (isModal) {
+      // The popup's own choice handlers finish it; here only close it if the
+      // session went away underneath (signed out in another tab).
+      if (!loading && !isAuthenticated) onDone?.();
+      return;
+    }
     if (loading || busy || leaving) return;
     if (!isAuthenticated) {
       window.location.href = LOGIN_URL;
@@ -110,7 +123,7 @@ const ProfilePicker = () => {
       window.location.href = teacherInfo?.active_track === "skill"
         ? TEACHER_SKILL_URL : TEACHER_ACADEMY_URL;
     }
-  }, [loading, busy, leaving, isAuthenticated, context, teacherInfo, location.state]);
+  }, [isModal, onDone, loading, busy, leaving, isAuthenticated, context, teacherInfo, location.state]);
 
   // A profile/track choice ends in a full-page navigation. Play a short
   // fade-out + "Opening…" state first so the hard jump doesn't feel abrupt.
@@ -121,19 +134,36 @@ const ProfilePicker = () => {
       window.location.href = url;
     }, 340);
   };
+  // Popup: close, then go to the destination inside the app (if it isn't
+  // where we already are). Same short "Opening…" beat as the page form.
+  const finishInPlace = (path, label) => {
+    setLeaving(label || "Opening…");
+    window.setTimeout(() => {
+      clearPendingReturn();
+      onDone?.();
+      const here = window.location.pathname + window.location.search + window.location.hash;
+      if (path && path !== here) navigate(path);
+    }, 340);
+  };
+  const modalReturn = isModal ? readPendingReturn(returnTo) : null;
+
   // Honour wherever the user was actually headed before landing here (e.g.
   // Enroll.jsx's learner-context gate sends them here to pick/create a
   // profile, then wants them back at /enroll/:courseId) — same safety rule
   // as App.jsx's LoginRedirect: only a same-site path, never an auth/gate
   // page loop. Falls back to the external student-dashboard app otherwise.
   const goLearner = (name) =>
-    fadeThenGo(
+    modalReturn
+      ? finishInPlace(modalReturn, name ? `Opening ${name}'s space…` : "Opening…")
+      : fadeThenGo(
       readPendingReturn(location.state?.from) || APP_DASHBOARD_URL,
       name ? `Opening ${name}'s space…` : "Opening…",
       true
     );
   const goTeacherTrack = (track) =>
-    fadeThenGo(
+    modalReturn
+      ? finishInPlace(modalReturn, `Opening ${TRACK_NAME[track]}…`)
+      : fadeThenGo(
       track === "academy" ? TEACHER_ACADEMY_URL : TEACHER_SKILL_URL,
       `Opening ${TRACK_NAME[track]}…`
     );
@@ -233,7 +263,7 @@ const ProfilePicker = () => {
   // flash of an empty "Who's learning?" grid that then pops full.
   if (loading || !isAuthenticated || context === "learner" || context === "teacher") {
     return (
-      <div className="pp-container">
+      <div className={`pp-container${isModal ? " pp-container--modal" : ""}`}>
         <div className="pp-loading">
           <div className="pp-spinner" />
           <p>{leaving || "Loading…"}</p>
@@ -243,7 +273,7 @@ const ProfilePicker = () => {
   }
 
   return (
-    <div className={`pp-container${leaving ? " pp-container--leaving" : ""}`}>
+    <div className={`pp-container${isModal ? " pp-container--modal" : ""}${leaving ? " pp-container--leaving" : ""}`}>
       {leaving && (
         <div className="pp-leaving" role="status" aria-live="polite">
           <div className="pp-spinner" />
@@ -252,7 +282,7 @@ const ProfilePicker = () => {
       )}
       <div className="pp-inner">
         <ProfilePickerIllustration />
-        <h1 className="pp-title pp-fade-in">Who&apos;s learning?</h1>
+        <h1 className="pp-title pp-fade-in" id={isModal ? "pp-modal-title" : undefined}>Who&apos;s learning?</h1>
 
         {error && <p className="pp-error pp-fade-in">{error}</p>}
 

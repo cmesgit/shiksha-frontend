@@ -735,14 +735,14 @@ function App() {
         <Route path="/live/room/:id/lobby" element={<LivePreJoin />} />
         <Route path="/live/guest/:id" element={<InstantGuestRoom />} />
         <Route path="/live/room/:id" element={
-          <ProtectedRoute><GroupSessionLive /></ProtectedRoute>
+          <ProtectedRoute gate><GroupSessionLive /></ProtectedRoute>
         } />
         {/* Post-session summary (screen 09) — Phase 5. Reached via the room's
             own T-0 cap-based timeout redirect (?reason=timeout) or a plain
             Leave/End. Renders its own Navbar/Footer, same convention as
             LivePreJoin above (no <Page> wrapper). */}
         <Route path="/live/session/:id/summary" element={
-          <ProtectedRoute><LiveSummary /></ProtectedRoute>
+          <ProtectedRoute gate={{ title: "Sign in to see this session", body: "Sign in to see the summary, files and your attendance." }}><LiveSummary /></ProtectedRoute>
         } />
 
         {/*

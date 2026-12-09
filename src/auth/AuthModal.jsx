@@ -126,6 +126,9 @@ export default function AuthModal({
   intent = "",
   track = "",
   onClose,
+  // Multi-profile account: open the "Who's learning?" popup over the current
+  // page instead of navigating to the full /pick-profile page.
+  onNeedsProfile,
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -193,7 +196,8 @@ export default function AuthModal({
       return;
     }
     if (data?.context === "account") {
-      navigate("/pick-profile", { state: { from: target || here } });
+      if (onNeedsProfile) onNeedsProfile(target || here);
+      else navigate("/pick-profile", { state: { from: target || here } });
       return;
     }
     if (target && target !== here) navigate(target);

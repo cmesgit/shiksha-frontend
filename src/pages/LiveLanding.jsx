@@ -21,6 +21,7 @@ import {
   IcArrowRight,
 } from "../components/home/HomeIcons";
 import FirstVisitTour from "../components/live/FirstVisitTour";
+import ActiveRoomBanner from "../components/live/ActiveRoomBanner";
 import "./LiveLanding.css";
 
 const DURATION_OPTIONS = [30, 45, 60, 90, 120, 150, 180];
@@ -125,6 +126,7 @@ export default function LiveLanding() {
       <section className="live-hero">
         <div className="live-hero-inner">
           <div className="live-hero-copy">
+            <ActiveRoomBanner />
             <div className="live-eyebrow">Live sessions</div>
             <h1>Host or join a live session — in seconds</h1>
             <p className="live-lede">
