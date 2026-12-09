@@ -8,6 +8,7 @@ import { getTopics } from "../api/forum";
 import Navbar from "../components/Navbar";
 import TourHeaderButton from "../tour/TourHeaderButton";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
+import PageBack from "../components/PageBack";
 import { HeroDeco, HeroPhoto } from "../components/hero/HeroLook";
 import heroPhoto from "../assets/hero/hero-forum.webp";
 import "./forum.css";
@@ -58,6 +59,7 @@ function PageHeader() {
       <div className="fh-wrap">
         <div className="fh-top">
           <nav className="fh-crumbs" aria-label="Breadcrumb">
+            <PageBack inline />
             <button type="button" onClick={() => navigate("/")}>ShikshaCom</button>
             <span aria-hidden="true">/</span>
             {isDash ? (
