@@ -21,6 +21,7 @@ import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
 import AdmissionHelpModal from "./AdmissionHelpModal";
 import useCounsellorCtaAction from "./useCounsellorCtaAction";
+import { AxgCrumb } from "./abxGuideParts";
 import { loadGuideIndex, guidePath, GUIDE_BASE, blocksView, useLiveHeaderH } from "./abroadGuide";
 
 const COUNTRIES = "/admission/abroad/countries";
@@ -97,102 +98,98 @@ export default function AbroadGuidePage() {
 
   return (
     <CounsellingShell nav={<AbroadNav current="guide" />}>
-      <nav className="ac-crumb" aria-label="Breadcrumb">
-        <Link to="/admission/abroad">Admission Abroad</Link>
-        <span aria-hidden="true"> / </span>
-        <Link to={guidePath(GI[0] ? GI[0].n : 1, 0)}>Study abroad guide</Link>
-        <span aria-hidden="true"> / </span>
-        <span>{gp.title}</span>
-      </nav>
-
-      <header className="abg-hero">
-        <div className="abg-kicker">Phase {gp.n} of the study abroad guide</div>
-        <h1 className="abg-h1">{gp.title}</h1>
-        <p className="abg-sub">{`${gSecs.length} sections · section ${gi + 1} of ${gSecs.length}`}</p>
-      </header>
-
-      <div className="abg-wrap" style={{ "--abg-top": `${headerH}px` }}>
-        <nav aria-label="Guide phases" className="abg-side">
-          {GI.map((p) => {
-            const on = p.n === gp.n;
-            return (
-              <div key={p.n}>
-                <button type="button" className={`abg-phase${on ? " on" : ""}`}
-                        aria-current={on ? "true" : "false"} onClick={() => go(p.n, 0)}>
-                  <span className="abg-phase-n">{p.n}</span><span>{p.title}</span>
-                </button>
-                {on && (
-                  <div className="abg-secs">
-                    {gSecs.map((x, i) => (
-                      <button type="button" key={i} className={`abg-sec${i === gi ? " on" : ""}`}
-                              aria-current={i === gi ? "true" : "false"} onClick={() => go(gp.n, i)}>
-                        {x.title}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          <Link className="abg-phase" to={COUNTRIES}>
-            <span className="abg-phase-n">13</span><span>Country-wise education guides →</span>
-          </Link>
-        </nav>
-
-        <div className="abg-main">
-          <div className="abg-sel">
-            <label>Phase
-              <select value={String(gp.n)} onChange={(e) => go(+e.target.value, 0)}>
-                {GI.map((p) => <option key={p.n} value={String(p.n)}>{p.n}. {p.title}</option>)}
-              </select>
-            </label>
-            <label>Section
-              <select value={String(gi)} onChange={(e) => go(gp.n, +e.target.value)}>
-                {gSecs.map((x, i) => <option key={i} value={String(i)}>{x.title}</option>)}
-              </select>
-            </label>
-          </div>
-
-          <article className="abg-art">
-            <div className="abg-seclabel">{gs.file ? "Course guide" : `Section ${gs.id || ""}`}</div>
-            <h2 className="abg-h2">{gs.title || ""}</h2>
-            {loading && <div className="abg-skel" />}
-            <div className="abg-prose">
-              {blocks.map((b, k) => {
-                if (b.kind === "h") return <h3 key={k}>{b.text}</h3>;
-                if (b.kind === "ul") return <ul key={k}>{b.items.map((li, j) => <li key={j}>{li}</li>)}</ul>;
-                if (b.kind === "table") {
-                  return (
-                    <div key={k} className="abg-table">
-                      <table>
-                        <thead><tr>{b.head.map((h, j) => <th key={j} scope="col">{h}</th>)}</tr></thead>
-                        <tbody>
-                          {b.rows.map((row, r) => (
-                            <tr key={r}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  );
-                }
-                return <p key={k}>{b.text}</p>;
-              })}
-            </div>
-            <div className="abg-pager">
-              <button type="button" className="abg-nav" disabled={!fprev}
-                      style={{ visibility: fprev ? "visible" : "hidden" }}
-                      onClick={() => fprev && go(fprev.n, fprev.i)}>‹ {fprev ? fprev.title : ""}</button>
-              <button type="button" className="abg-nav" disabled={!fnext}
-                      style={{ visibility: fnext ? "visible" : "hidden" }}
-                      onClick={() => fnext && go(fnext.n, fnext.i)}>{fnext ? fnext.title : ""} ›</button>
-            </div>
-          </article>
-
-          <div className="abg-help">
-            <span>Questions about this step? Get one-to-one help from a ShikshaCom counsellor.</span>
-            <button type="button" onClick={talkToCounsellor}>Talk to counsellor</button>
+      <div className="axg-page">
+        <AxgCrumb items={[{ label: "Admission Abroad", to: "/admission/abroad" }, { label: "Study abroad guide", to: guidePath(GI[0] ? GI[0].n : 1, 0) }, { label: gp.title }]} />
+        <div className="axg-hero">
+          <div className="axg-hero-in">
+            <div className="axg-kicker">Phase {gp.n} of the study abroad guide</div>
+            <h1 className="axg-h1">{gp.title}</h1>
+            <p className="axg-sub">{`${gSecs.length} sections · section ${gi + 1} of ${gSecs.length}`}</p>
           </div>
         </div>
+        <main className="axg-main">
+          <div className="axg-split" style={{ "--abg-top": `${headerH}px` }}>
+            <nav aria-label="Guide phases" className="axg-side is-phases">
+              {GI.map((p) => {
+                const on = p.n === gp.n;
+                return (
+                  <div key={p.n}>
+                    <button type="button" className={`axg-ph${on ? " on" : ""}`}
+                            aria-current={on ? "true" : "false"} onClick={() => go(p.n, 0)}>
+                      <span className="axg-ph-n">{p.n}</span><span>{p.title}</span>
+                    </button>
+                    {on && (
+                      <div className="axg-secs">
+                        {gSecs.map((x, i) => (
+                          <button type="button" key={i} className={`axg-sec${i === gi ? " on" : ""}`}
+                                  aria-current={i === gi ? "true" : "false"} onClick={() => go(gp.n, i)}>
+                            {x.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <Link className="axg-ph is-all" to={COUNTRIES}>
+                <span className="axg-ph-n">13</span><span>Country-wise education guides →</span>
+              </Link>
+            </nav>
+
+            <div className="axg-body">
+              <div className="axg-sel is-pair">
+                <label>Phase
+                  <select value={String(gp.n)} onChange={(e) => go(+e.target.value, 0)}>
+                    {GI.map((p) => <option key={p.n} value={String(p.n)}>{p.n}. {p.title}</option>)}
+                  </select>
+                </label>
+                <label>Section
+                  <select value={String(gi)} onChange={(e) => go(gp.n, +e.target.value)}>
+                    {gSecs.map((x, i) => <option key={i} value={String(i)}>{x.title}</option>)}
+                  </select>
+                </label>
+              </div>
+
+              <article className="axg-card is-guide">
+                <div className="axg-seclab">{gs.file ? "Course guide" : `Section ${gs.id || ""}`}</div>
+                <h2 className="axg-h2">{gs.title || ""}</h2>
+                {loading && <div className="axg-skel" style={{ height: 200 }} />}
+                <div className="axg-prose">
+                  {blocks.map((b, k) => {
+                    if (b.kind === "h") return <h3 key={k}>{b.text}</h3>;
+                    if (b.kind === "ul") return <ul key={k}>{b.items.map((li, j) => <li key={j}>{li}</li>)}</ul>;
+                    if (b.kind === "table") {
+                      return (
+                        <div key={k} className="axg-tbl">
+                          <table>
+                            <thead><tr>{b.head.map((h, j) => <th key={j} scope="col">{h}</th>)}</tr></thead>
+                            <tbody>
+                              {b.rows.map((row, r) => (
+                                <tr key={r}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      );
+                    }
+                    return <p key={k}>{b.text}</p>;
+                  })}
+                </div>
+                <div className="axg-pager is-guide">
+                  <button type="button" className="axg-nav" disabled={!fprev}
+                          onClick={() => fprev && go(fprev.n, fprev.i)}>‹ {fprev ? fprev.title : ""}</button>
+                  <button type="button" className="axg-nav" disabled={!fnext}
+                          onClick={() => fnext && go(fnext.n, fnext.i)}>{fnext ? fnext.title : ""} ›</button>
+                </div>
+              </article>
+
+              <div className="axg-help">
+                <span>Questions about this step? Get one-to-one help from a ShikshaCom counsellor.</span>
+                <button type="button" onClick={talkToCounsellor}>Talk to counsellor</button>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
 
       <AdmissionHelpModal
