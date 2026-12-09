@@ -1,7 +1,6 @@
 // The v3 board's guide metadata, verbatim: GMETA (the eleven guide cards'
-// copy) and gcInfo's kicker/icon table. The four India slugs are the real
-// CMS guides' slugs; the seven abroad slugs are chapters of the one real
-// "study-abroad" guide (see abroadGuides.js BOARD_SLUG_TO_KEY/CHAPTER_MATCH).
+// copy) and gcInfo's kicker/icon table. Since 2026-12-09 these slugs name the
+// board's own short guides (boardGuides.js), not CMS guides.
 export const GMETA = [
   { slug: "middle-school", region: "india", title: "Middle School Guide (Classes 6–8)", blurb: "Know yourself, build good habits and start exploring careers — no pressure to decide yet.", audience: "Class 6–8", accent: "teal", readMin: 5 },
   { slug: "secondary-school", region: "india", title: "Class 9 & 10 Guide: Boards, Skills & Choosing a Stream", blurb: "Build a strong base, prepare for boards smartly and pick the right stream after Class 10.", audience: "Class 9–10", accent: "orange", readMin: 5 },
@@ -19,6 +18,6 @@ export const GMETA = [
 // gcInfo(g): slug → [kicker, icon]
 export const GC_KICKER = { "middle-school": ["For Class 6–8", "bulb"], "secondary-school": ["For Class 9–10", "target"], "class-11-12": ["For Class 11–12", "compass"], "undergraduate": ["For college students", "award"], "abroad-basics": ["The basics", "compass"], "abroad-country": ["Countries & universities", "globe"], "abroad-after-12": ["After Class 12", "book"], "abroad-after-ug": ["After graduation", "award"], "abroad-apply": ["Applications", "clipboard"], "abroad-cost": ["Costs & scholarships", "coins"], "abroad-visa": ["Visa & moving", "plane"] };
 
-// The board's mapSlug: careerPath.js names guides the CMS does not have.
+// The board's mapSlug: careerPath.js names guides the board's library does not have.
 const SLUG_MAP = { "class-10": "secondary-school", "after-12-science": "class-11-12", "after-12-commerce": "class-11-12", "after-12-arts": "class-11-12", "study-in-india": "undergraduate" };
 export const mapSlug = (slug) => SLUG_MAP[slug] || slug;

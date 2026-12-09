@@ -103,9 +103,11 @@ export default function LandingPage() {
     else openAuth({ reason: "counselling", next: to });
   };
 
+  // The board's onHeroSearch: go("library", { libQ }) — the guide library
+  // with the query, not a hub page that ignored it.
   const goSearch = () => {
     const term = q.trim();
-    navigate("/counselling/india" + (term ? `?q=${encodeURIComponent(term)}` : ""));
+    navigate("/counselling/guides" + (term ? `?q=${encodeURIComponent(term)}` : ""));
   };
 
   // Markup below is the board's LANDING template, element for element, with

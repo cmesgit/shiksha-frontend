@@ -33,6 +33,7 @@ const EXACT = {
   "/admission/india": () => import("./counselling/AdmissionIndiaOverview"),
   "/admission/india/all": () => import("./counselling/AdmissionIndiaAllPage"),
   "/counselling": () => import("./counselling/LandingPage"),
+  "/counselling/guides": () => import("./counselling/GuideLibraryPage"),
 };
 
 /* A path prefix: matches the path itself and anything below it. Longest wins,
@@ -71,7 +72,7 @@ const PREFIX = [
   ["/counselling/profile", () => import("./counselling/ProfileWizard")],
   ["/counselling/counsellors", () => import("./counselling/MatchesPage")],
   ["/counselling/careers", () => import("./counselling/CareerDetailPage")],
-  ["/counselling/guides", () => import("./counselling/GuidePage")],
+  ["/counselling/guides", () => import("./counselling/GuideRoute")],
 
   ["/admission/india/all", () => import("./counselling/AdmissionIndiaDetailPage")],
   ["/admission/india/compare", () => import("./counselling/AdmissionIndiaComparePage")],

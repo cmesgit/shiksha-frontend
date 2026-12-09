@@ -6,12 +6,13 @@ import React from "react";
 const sv = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
 
 // The board's guide card (.gc), element for element.
-export default function GuideStageCard({ stage, kicker, title, blurb, learn, meta, onOpen, ab = false, icon }) {
+export default function GuideStageCard({ stage, kicker, title, blurb, learn, meta, onOpen, ab = false, icon, rec = false }) {
   return (
-    <button type="button" className={`gc${ab ? " ab" : ""}`} onClick={onOpen}>
+    <button type="button" className={`gc${ab ? " ab" : ""}${rec ? " is-rec" : ""}`} onClick={onOpen}>
       <span className="gc-cover">
         <span className="gc-ic" aria-hidden="true"><svg width="22" height="22" {...sv} strokeWidth="1.9"><path d={icon} /></svg></span>
         <span className="gc-cv"><span className="gc-stage">{stage}</span><span className="gc-for">{kicker}</span></span>
+        {rec && <span className="gc-rec">Recommended for you</span>}
       </span>
       <span className="gc-body">
         <span className="gc-t">{title}</span>

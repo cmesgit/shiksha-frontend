@@ -55,9 +55,26 @@ export default function CounsellingShell({ crumb = "", step = null, nav = null, 
             <>
               <div className="sc-crumb">
                 <Link to="/counselling">Career Counselling</Link>
-                {crumb && <span>{crumb}</span>}
+                {Array.isArray(crumb)
+                  // [label, to?] parts: the board links every part but the
+                  // last ("Guides" → the library), see its crumbParts.
+                  ? crumb.map(([label, to], i) => (
+                    <React.Fragment key={label}>
+                      <span className="sc-crumb-sep" aria-hidden="true">/</span>
+                      {to && i < crumb.length - 1
+                        ? <Link className="sc-crumb-mid" to={to}>{label}</Link>
+                        : <span className="sc-crumb-cur" aria-current="page">{label}</span>}
+                    </React.Fragment>
+                  ))
+                  : crumb && <span>{crumb}</span>}
               </div>
-              {step && stepIndex !== -1 && (
+              {/* The v3 board draws no visible rail: `showSteps` is true only
+                  on its profile wizard, and even there the rail's <sc-for>
+                  has no body, so it renders an empty box. Its stylesheet's
+                  later `.sc-steps` rule (the guides' numbered timeline) also
+                  restyles this rail into a squashed column, which is what
+                  dev showed. Board pages show the crumb alone. */}
+              {!board && step && stepIndex !== -1 && (
                 <div className="sc-steps">
                   {steps.map(([k, label, to], i) => {
                     const cls = `sc-step${k === step ? " on" : i < stepIndex ? " done" : ""}`;

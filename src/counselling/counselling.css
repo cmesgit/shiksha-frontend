@@ -2174,3 +2174,12 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
    site's fixed header — see useHeaderOffset in CareerDetailPage.jsx. */
 .ccb .stu-shell-content > .dsh > div[style*="position: sticky; top: 0px; z-index: 40"] { top: var(--cf-header-h, 78px) !important }
 .ccb .stu-shell-content > .dsh > .cftab-bar { top: calc(var(--cf-header-h, 78px) + 66px) !important }
+
+/* Board guide reader (BoardGuidePage): the board's sticky table of contents
+   sits 16px below ITS header, which scrolls away; ours is position:fixed, so
+   keep the same 16px below the live site header (--cf-header-h, measured by
+   useHeaderOffset). Phones make .art-side static, as the board does. */
+.ccb.ccb .art .art-side { top: calc(var(--cf-header-h, 78px) + 16px) }
+/* …and its reading-progress bar is fixed at top:0 of the window, which is
+   behind our fixed header; run it along the header's bottom edge instead. */
+.ccb.ccb .art .art-prog { top: var(--cf-header-h, 78px) }

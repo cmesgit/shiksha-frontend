@@ -16,7 +16,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { getIntake } from "../api/counselling";
-import { getGuide } from "../api/guidesApi";
 import CounsellingShell from "./CounsellingShell";
 import { buildCareerPath } from "./careerPath";
 import { toCareerKey } from "./careerVocab";
@@ -24,8 +23,7 @@ import { ICON_PATHS } from "./ccIconPaths";
 import { AUDIENCES, LEVELS, LOCATIONS } from "./wizardSteps";
 import { CAREER_COLLEGES } from "./data/careerColleges";
 import { CAREER_DETAIL } from "./data/careerDetail";
-import { GMETA, GC_KICKER, mapSlug } from "./data/guideMeta";
-import { BOARD_SLUG_TO_KEY, CHAPTER_MATCH, GUIDE_SLUG as ABROAD_GUIDE } from "./data/abroadGuides";
+import { GMETA, mapSlug, metaCard } from "./boardGuides";
 
 const labelOf = (list, id) => (list.find(([k]) => k === id) || [])[1] || "";
 
@@ -75,7 +73,6 @@ const AB_STEPS = {
 };
 
 // Real figures in the board's "5 min read · 9 topics" shape.
-const metaLine = (m) => (m ? `${m.minutes ? `${m.minutes} min read · ` : ""}${m.topics} topic${m.topics === 1 ? "" : "s"}` : "");
 
 export default function MyPathPage() {
   const navigate = useNavigate();
@@ -83,8 +80,6 @@ export default function MyPathPage() {
   const [intake, setIntake] = useState(null);
   const [error, setError] = useState("");
   const [reportRegion, setReportRegion] = useState("india");
-  const [guideMeta, setGuideMeta] = useState({});   // India slug → {minutes, topics}
-  const [abroadChapters, setAbroadChapters] = useState(null);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -107,26 +102,6 @@ export default function MyPathPage() {
   const indiaSlugs = useMemo(() => (p
     ? [...new Set((p.relatedGuides || []).map(mapSlug))].filter((s) => GMETA.some((g) => g.slug === s))
     : []), [p]);
-
-  useEffect(() => {
-    let alive = true;
-    indiaSlugs.forEach((slug) => getGuide(slug).then((res) => {
-      if (!alive || res.status !== "ok") return;
-      setGuideMeta((m) => ({ ...m, [slug]: {
-        minutes: res.guide.reading_minutes || 0,
-        topics: (res.guide.chapters || []).length || res.guide.section_count || 0,
-      } }));
-    }).catch(() => {}));
-    return () => { alive = false; };
-  }, [indiaSlugs]);
-
-  useEffect(() => {
-    let alive = true;
-    getGuide(ABROAD_GUIDE)
-      .then((res) => alive && setAbroadChapters(res && res.status === "ok" ? new Map((res.guide.chapters || []).map((c) => [c.slug, c])) : new Map()))
-      .catch(() => alive && setAbroadChapters(new Map()));
-    return () => { alive = false; };
-  }, []);
 
   if (error || (!intake && isAuthenticated)) {
     return (
@@ -152,11 +127,9 @@ export default function MyPathPage() {
     ? profile.intent + (profile.locations.length ? " · " + profile.locations.join(" & ") : "")
     : "";
 
-  const gcCard = (g, meta, to) => {
-    const [kicker, icon] = GC_KICKER[g.slug] || [g.audience, "book"];
-    const ab = g.region === "abroad";
-    return { ...g, stage: ab ? "Study abroad" : "Study in India", kicker, ip: ICON_PATHS[icon], gcCls: "gc sm" + (ab ? " ab" : ""), metaTopics: meta, onOpen: () => navigate(to) };
-  };
+  // The board's metaCard(g): its own "N min read · N topics" over its own
+  // short guides (owner decision 2026-12-09 — the board's guides, not the CMS).
+  const gcCard = (g) => ({ ...metaCard(g), onOpen: () => navigate(metaCard(g).to) });
 
   let pathHeadline = "Your career path"; let pathIntro = "Complete your profile to build it."; let pathWhom = "you";
   let hasPaths = false; let pathCards = []; let hasActions = false; let pathActions = []; let pathGuides = []; let pathCardsHeading = "";
@@ -188,11 +161,7 @@ export default function MyPathPage() {
     abroadHeading = "Abroad guides to read next";
     pathAbroadGuides = (AB_GUIDES[p.bucket] || AB_GUIDES.senior)
       .map((slug) => GMETA.find((g) => g.slug === slug)).filter(Boolean)
-      .map((g) => {
-        const ch = abroadChapters && abroadChapters.get(CHAPTER_MATCH[BOARD_SLUG_TO_KEY[g.slug]]);
-        return gcCard(g, ch ? `${ch.section_count} topics` : "Study abroad guide",
-          ch ? `/counselling/guides/${ABROAD_GUIDE}?chapter=${ch.slug}` : `/counselling/guides/${ABROAD_GUIDE}`);
-      });
+      .map(gcCard);
     abroadIntro = AB_LEVEL[p.bucket] || AB_LEVEL.senior;
     const openCareer = (x) => navigate(`/counselling/careers/${encodeURIComponent(x.name)}`, { state: { from: "path", region } });
     pathCards = p.paths.map((x, i) => ({
@@ -223,8 +192,7 @@ export default function MyPathPage() {
         onCta: cta ? () => { if (cta.matches) goMatches(); else if (cta.guide) navigate(`/counselling/guides/${mapSlug(cta.guide)}`); } : null,
       };
     });
-    pathGuides = indiaSlugs.map((slug) => GMETA.find((g) => g.slug === slug))
-      .map((g) => gcCard(g, metaLine(guideMeta[g.slug]), `/counselling/guides/${g.slug}`));
+    pathGuides = indiaSlugs.map((slug) => GMETA.find((g) => g.slug === slug)).map(gcCard);
   }
 
   return (
