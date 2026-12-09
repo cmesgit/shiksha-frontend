@@ -9,8 +9,12 @@
  * Tracks
  *   • skill    — Skill Development (expert marketplace, no review)
  *   • faculty  — Academy faculty (salaried, board syllabus, admin review)
- *   • counsellor — shown as "Coming soon" and not selectable yet. The route
- *     /become-counsellor still exists; it is just not offered from here.
+ *   • counsellor — Career counselling (CounselorProfile, admin review).
+ *     Opened to applicants 2026-12-10 (was "Coming soon"). NOT a
+ *     TeacherProfile track: the application form is the counsellor console
+ *     in the teacher app (/teacher/counsellor), and its status comes back
+ *     from the same identities GET as `counsellor.status`. See
+ *     work/COUNSELLOR_TRACK.md.
  *
  * The selected track lives in `?track=` so deep links work. Faculty is the
  * default because the teacher app's TrackSwitcher sends a Skill expert who
@@ -23,6 +27,8 @@
  *   faculty, signed in  → /become-a-teacher?track=academy (add-a-track)
  *   skill,   signed out → auth modal with intent=teach, track=skill
  *   skill,   signed in  → /become-a-teacher?track=skill
+ *   counsellor, signed out → /register?next=/counselling/join
+ *   counsellor, signed in  → the counsellor console (apply form / status)
  *
  * Renders inside the marketing <Page> (site Navbar + Footer) — see App.jsx.
  * Styles: src/css/TeachIntro.css, all `ti-` scoped, colours via --sk-*.
@@ -31,7 +37,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuthModal } from "../contexts/AuthModalContext";
-import { TEACHER_ACADEMY_URL, TEACHER_SKILL_URL } from "../config/urls";
+import { TEACHER_ACADEMY_URL, TEACHER_SKILL_URL, TEACHER_COUNSELLOR_URL } from "../config/urls";
 import ScribbleIcon from "../components/icons/ScribbleIcon";
 import "../css/TeachIntro.css";
 
@@ -128,20 +134,61 @@ const TRACKS = {
   },
 };
 
-const COUNSELLOR = {
+TRACKS.counsellor = {
+  key: "counsellor",
+  tone: "counsellor",
   icon: "users",
   eyebrow: "Career Counselling",
   title: "Career counsellor",
   lead: "Guide students one to one on streams, entrance exams, degrees and careers.",
+  facts: [
+    { k: "You guide", v: "Class 6 to UG students" },
+    { k: "Sessions", v: "1-to-1 video, in the app" },
+    { k: "You start", v: "After an admin review" },
+  ],
+  features: [
+    { icon: "user", title: "One student at a time", body: "Every session is one to one. Students — or their parents — book you for stream, exam, college and career decisions." },
+    { icon: "clock", title: "Your hours", body: "Set the weekly times you're available. Students can only book inside them." },
+    { icon: "file-text", title: "Prepared before you start", body: "You see each student's profile and their pre-session assessment before the call, not during it." },
+    { icon: "edit", title: "A report they keep", body: "After the session you write private notes for yourself and a report the student reads in their dashboard." },
+  ],
+  stepsNew: [
+    { h: "Create your account", p: "Email and a password. Verify your email and you're signed in." },
+    { h: "Fill in the counsellor application", p: "Your qualifications, experience, languages and the areas you guide students in." },
+    { h: "Admin review, then set your hours", p: "The ShikshaCom team reviews your profile. Once approved, choose your weekly hours and students can book you." },
+  ],
+  stepsSignedIn: [
+    { h: "Fill in the counsellor application", p: "Your qualifications, experience, languages and the areas you guide students in. Anything else you do on ShikshaCom is not affected." },
+    { h: "Admin review", p: "The ShikshaCom team reviews your profile. The decision arrives as a notification, with a note if we need more." },
+    { h: "Set your hours and meet students", p: "Once approved, choose your weekly hours. Sessions happen in a private video room on ShikshaCom." },
+  ],
+  bestFor: "Career counsellors, school guidance teachers and psychologists who advise on study and career choices.",
+  needs: [
+    "The name students will see",
+    "Your qualifications and years of experience",
+    "The areas you guide on and the languages you speak",
+    "A short introduction about yourself",
+  ],
+  needsNote: "Certifications and your counselling approach are optional.",
+  tools: [
+    { icon: "calendar", t: "Weekly availability that students book straight into" },
+    { icon: "live", t: "A private in-app video room for every session" },
+    { icon: "file-text", t: "Each student's profile and pre-session assessment" },
+    { icon: "edit", t: "Private notes, published reports and student reviews" },
+  ],
+  cta: "Apply as a counsellor",
+  note: "The decision arrives as a notification in your counsellor console, with a note if it isn't approved.",
 };
 
+const TRACK_KEYS = ["skill", "faculty", "counsellor"];
+
 const CMP = [
-  { k: "Who you teach", skill: "Anyone, any age", faculty: "Class 8–12 students" },
-  { k: "What you teach", skill: "Your own course or 1-on-1", faculty: "CBSE / MBSE syllabus" },
-  { k: "Schedule", skill: "You set your own slots", faculty: "Academy assigns a timetable" },
-  { k: "Payment", skill: "Per session / course", faculty: "Paid by the academy, per your agreement" },
-  { k: "Screening", skill: "Open — no review", faculty: "Admin review · 1–3 days" },
-  { k: "Documents", skill: "None", faculty: "Qualifications + signed agreement" },
+  { k: "Who you teach", skill: "Anyone, any age", faculty: "Class 8–12 students", counsellor: "Class 6 to UG students" },
+  { k: "What you teach", skill: "Your own course or 1-on-1", faculty: "CBSE / MBSE syllabus", counsellor: "Stream, exam, college and career choices" },
+  { k: "Schedule", skill: "You set your own slots", faculty: "Academy assigns a timetable", counsellor: "You set your weekly hours" },
+  { k: "Payment", skill: "Per session / course", faculty: "Paid by the academy, per your agreement", counsellor: "Free for students" },
+  { k: "Screening", skill: "Open — no review", faculty: "Admin review · 1–3 days", counsellor: "Admin review" },
+  { k: "Documents", skill: "None", faculty: "Qualifications + signed agreement", counsellor: "Qualifications, no documents to upload" },
 ];
 
 const FAQS = [
@@ -153,10 +200,12 @@ const FAQS = [
   { t: "faculty", q: "What subjects can faculty teach?", a: "Core CBSE and MBSE subjects for Classes 8–12 — Mathematics, Science, English, Social Science, Hindi and more — plus competitive exam courses. The academy matches you to your area of expertise." },
   { t: "faculty", q: "How are faculty paid?", a: "By the academy, on the terms set out in the faculty agreement you sign when you apply — read it before you sign. Students enrol and pay through ShikshaCom, so you never collect fees yourself." },
   { t: "faculty", q: "What if my faculty application is rejected?", a: "The decision and the reason show up in your teaching dashboard, and you can apply again from this page with updated details. Any Skill Dev listing you have is never affected." },
-  { t: "both", q: "When can I become a career counsellor?", a: "Counselling opens to new applicants soon. Once it does, you'll be able to add it to the same account from this page." },
+  { t: "counsellor", q: "Can I counsel and teach on the same account?", a: "Yes. Counselling is added to the account you already have. Once approved, a Counselling tab appears beside Academy and Skill Dev in your teaching dashboard." },
+  { t: "counsellor", q: "Where do I see my application and my sessions?", a: "In the counsellor console. It shows your application while it's in review, and after approval your requests, schedule, students and reports." },
+  { t: "counsellor", q: "What if my counsellor application isn't approved?", a: "The decision and the reason arrive as a notification. You can update your details and apply again from the counsellor console." },
 ];
 
-const isTrack = (t) => t === "skill" || t === "faculty";
+const isTrack = (t) => TRACK_KEYS.includes(t);
 
 /* What a signed-in account already holds, from the same endpoint BecomeTeacher
    uses (GET /accounts/identities/teacher/ → tracks.{skill,academy}). Statuses
@@ -164,13 +213,32 @@ const isTrack = (t) => t === "skill" || t === "faculty";
    "held" server-side and can't be applied for again. Anything else — signed
    out, an unverified email (the endpoint 403s), a network error — leaves the
    page in its plain "apply" state, which is the right fallback. */
-const DASH_URL = { faculty: TEACHER_ACADEMY_URL, skill: TEACHER_SKILL_URL };
+const DASH_URL = { faculty: TEACHER_ACADEMY_URL, skill: TEACHER_SKILL_URL, counsellor: TEACHER_COUNSELLOR_URL };
 const STATUS_UI = {
-  approved: { chip: "You teach here", tone: "ok" },
-  pending:  { chip: "In review", tone: "wait" },
-  rejected: { chip: "Not approved", tone: "no" },
+  approved:  { chip: "You teach here", tone: "ok" },
+  pending:   { chip: "In review", tone: "wait" },
+  rejected:  { chip: "Not approved", tone: "no" },
+  suspended: { chip: "Paused", tone: "no" },
 };
 const statusCopy = (key, st) => {
+  if (key === "counsellor") {
+    if (st === "approved") return {
+      h: "You're a ShikshaCom counsellor",
+      p: "Your counsellor profile is approved. Your requests, schedule, students and reports are in the counsellor console.",
+      cta: "Go to your counsellor console",
+    };
+    if (st === "pending") return {
+      h: "Your counsellor application is in review",
+      p: "The ShikshaCom team is reviewing your profile. The decision arrives as a notification in your counsellor console.",
+      cta: "Open your counsellor console",
+    };
+    if (st === "suspended") return {
+      h: "Your counsellor profile is paused",
+      p: "Students can't book you at the moment. The counsellor console shows the reason.",
+      cta: "Open your counsellor console",
+    };
+    return null;
+  }
   const name = key === "skill" ? "Skill Dev" : "Academy faculty";
   if (st === "approved") return {
     h: `You're already ${key === "skill" ? "teaching on Skill Dev" : "Academy faculty"}`,
@@ -208,7 +276,7 @@ export default function FacultyIntro() {
     let cancelled = false;
     getTeacherIdentity()
       .then((r) => {
-        if (!cancelled) setHeld({ skill: r?.tracks?.skill, faculty: r?.tracks?.academy });
+        if (!cancelled) setHeld({ skill: r?.tracks?.skill, faculty: r?.tracks?.academy, counsellor: r?.counsellor?.status });
       })
       .catch(() => { if (!cancelled) setHeld({}); });
     return () => { cancelled = true; };
@@ -227,8 +295,17 @@ export default function FacultyIntro() {
   };
 
   const apply = (key = active) => {
-    if (held[key] === "approved" || held[key] === "pending") {
+    if (held[key] === "approved" || held[key] === "pending" || held[key] === "suspended") {
       window.location.href = DASH_URL[key];
+      return;
+    }
+    if (key === "counsellor") {
+      // The application form IS the console (CounselorLayout renders it for an
+      // account with no CounselorProfile, and the re-apply form after a
+      // rejection). Signed out, create the account first; /counselling/join
+      // carries them on to the console once they're signed in.
+      if (isNewVisitor) { navigate(`/register?next=${encodeURIComponent("/counselling/join")}`); return; }
+      window.location.href = TEACHER_COUNSELLOR_URL;
       return;
     }
     if (key === "skill") {
@@ -256,12 +333,12 @@ export default function FacultyIntro() {
           <span className="ti-eyebrow"><u>Teach on ShikshaCom</u></span>
           <h1>Share what you know. <span className="ti-em">Choose how you teach.</span></h1>
           <p className="ti-lede">
-            Two ways to teach on one account. Pick the track that fits you today —
-            you can add the other later without starting over.
+            Three ways to teach on one account. Pick the track that fits you today —
+            you can add another later without starting over.
           </p>
 
           <div className="ti-tracks" role="radiogroup" aria-label="Choose a teaching track">
-            {["skill", "faculty"].map((k) => {
+            {TRACK_KEYS.map((k) => {
               const t = TRACKS[k];
               const on = k === active;
               return (
@@ -299,18 +376,6 @@ export default function FacultyIntro() {
               );
             })}
 
-            <div className="ti-track ti-track--counsellor is-soon" aria-disabled="true">
-              <span className="ti-track__top">
-                <span className="ti-track__ic"><ScribbleIcon name={COUNSELLOR.icon} size={26} /></span>
-                <span className="ti-soon">Coming soon</span>
-              </span>
-              <span className="ti-track__eyebrow">{COUNSELLOR.eyebrow}</span>
-              <span className="ti-track__title">{COUNSELLOR.title}</span>
-              <span className="ti-track__lead">{COUNSELLOR.lead}</span>
-              <span className="ti-track__soonnote">
-                We're opening counselling to new applicants soon. Start with a teaching track today and add it later on the same account.
-              </span>
-            </div>
           </div>
         </div>
       </section>
@@ -319,7 +384,7 @@ export default function FacultyIntro() {
       <section id="ti-detail" className={`ti-sec ti-detail ti-detail--${track.tone}`}>
         <div className="ti-wrap">
           <div className="ti-switch" role="tablist" aria-label="Teaching track">
-            {["skill", "faculty"].map((k) => (
+            {TRACK_KEYS.map((k) => (
               <button
                 key={k}
                 type="button"
@@ -337,7 +402,7 @@ export default function FacultyIntro() {
           <div className="ti-detail__grid" key={active}>
             <div>
               <span className="ti-eyebrow ti-eyebrow--track">{track.eyebrow}</span>
-              <h2>What you get as {track.key === "skill" ? "a Skill Dev expert" : "Academy faculty"}</h2>
+              <h2>What you get as {{ skill: "a Skill Dev expert", faculty: "Academy faculty", counsellor: "a career counsellor" }[track.key]}</h2>
               <div className="ti-feats">
                 {track.features.map((f) => (
                   <div className="ti-feat" key={f.title}>
@@ -383,7 +448,7 @@ export default function FacultyIntro() {
               ) : (<>
               {status === "rejected" && (
                 <p className="ti-apply__rejected">
-                  Your last application wasn't approved — the reason is in your teaching dashboard. You can apply again below.
+                  Your last application wasn't approved — the reason is in your {active === "counsellor" ? "counsellor console" : "teaching dashboard"}. You can apply again below.
                 </p>
               )}
               <h3>How to {active === "skill" ? "start" : "apply"}</h3>
@@ -421,10 +486,10 @@ export default function FacultyIntro() {
         <div className="ti-wrap">
           <div className="ti-head">
             <span className="ti-eyebrow"><u>Side by side</u></span>
-            <h2>Skill Dev or Academy faculty?</h2>
-            <p>The two tracks differ most in who you teach, how you're paid and whether there's a review step.</p>
+            <h2>Skill Dev, Academy faculty or counsellor?</h2>
+            <p>The three tracks differ most in who you teach, how you're paid and whether there's a review step.</p>
           </div>
-          <div className="ti-cmp" role="table" aria-label="Skill Dev compared with Academy faculty">
+          <div className="ti-cmp" role="table" aria-label="Skill Dev, Academy faculty and career counsellor compared">
             <div className="ti-cmp__row ti-cmp__row--head" role="row">
               <span role="columnheader" />
               <span role="columnheader" className={`ti-cmp__col ti-cmp__col--skill${active === "skill" ? " is-on" : ""}`}>
@@ -433,12 +498,16 @@ export default function FacultyIntro() {
               <span role="columnheader" className={`ti-cmp__col ti-cmp__col--faculty${active === "faculty" ? " is-on" : ""}`}>
                 <ScribbleIcon name="graduation-cap" size={16} /> Academy faculty
               </span>
+              <span role="columnheader" className={`ti-cmp__col ti-cmp__col--counsellor${active === "counsellor" ? " is-on" : ""}`}>
+                <ScribbleIcon name="users" size={16} /> Counsellor
+              </span>
             </div>
             {CMP.map((r) => (
               <div className="ti-cmp__row" role="row" key={r.k}>
                 <span role="rowheader" className="ti-cmp__k">{r.k}</span>
                 <span role="cell" className={active === "skill" ? "is-on" : ""}>{r.skill}</span>
                 <span role="cell" className={active === "faculty" ? "is-on" : ""}>{r.faculty}</span>
+                <span role="cell" className={active === "counsellor" ? "is-on" : ""}>{r.counsellor}</span>
               </div>
             ))}
           </div>
@@ -472,7 +541,7 @@ export default function FacultyIntro() {
           <div className="ti-cta">
             <div>
               <h2>Ready to start teaching?</h2>
-              <p>Pick a track now — you can always add the other one to the same account later.</p>
+              <p>Pick a track now — you can always add another to the same account later.</p>
             </div>
             <div className="ti-cta__btns">
               <button type="button" className="ti-btn ti-btn--white" onClick={() => apply("faculty")}>
@@ -480,6 +549,9 @@ export default function FacultyIntro() {
               </button>
               <button type="button" className="ti-btn ti-btn--outline" onClick={() => apply("skill")}>
                 {statusCopy("skill", held.skill)?.cta || "Start on Skill Dev"} <ScribbleIcon name="arrow-right" size={16} />
+              </button>
+              <button type="button" className="ti-btn ti-btn--outline" onClick={() => apply("counsellor")}>
+                {statusCopy("counsellor", held.counsellor)?.cta || "Apply as a counsellor"} <ScribbleIcon name="arrow-right" size={16} />
               </button>
             </div>
           </div>

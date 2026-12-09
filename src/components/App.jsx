@@ -110,7 +110,6 @@ const LiveSummary      = lazy(() => import("../pages/LiveSummary"));
 const GroupSessionLive = lazy(() => import("../pages/GroupSessionLive"));
 const ExpertProfilePage= lazy(() => import("../pages/ExpertProfilePage"));
 const FacultyIntro     = lazy(() => import("../pages/FacultyIntro"));
-const CounsellorIntro  = lazy(() => import("../pages/CounsellorIntro"));
 const ModeratorPanel   = lazy(() => import("../moderator/ModeratorPanel"));
 const ExploreModeratorPanel = lazy(() => import("../exploreModerator/ExploreModeratorPanel"));
 const AboutUs          = lazy(() => import("./AboutUs"));
@@ -755,9 +754,9 @@ function App() {
           so the redirect landed on "No routes matched location".
 
           • /become-faculty → "Teach on ShikshaCom", the combined track
-            chooser (FacultyIntro.jsx): Skill Dev and Academy faculty, with
-            counsellor shown as coming soon. ?track=skill|faculty picks the
-            track, faculty by default. Since 2026-12-08 it renders INSIDE the
+            chooser (FacultyIntro.jsx): Skill Dev, Academy faculty and (since
+            2026-12-10) career counsellor. ?track=skill|faculty|counsellor
+            picks the track, faculty by default. Since 2026-12-08 it renders INSIDE the
             marketing <Page> chrome (site Navbar + Footer).
           • /become-expert → redirects to the chooser with the Skill track
             preselected. It was a separate SkillIntro page (2026-09-09); folded
@@ -777,13 +776,10 @@ function App() {
         <Route path="/become-faculty" element={<Page><FacultyIntro /></Page>} />
         <Route path="/become-expert"  element={<Navigate to="/become-faculty?track=skill" replace />} />
         <Route path="/expert-apply"   element={<Navigate to="/become-faculty?track=skill" replace />} />
-        {/* The third provider track's door, added for the same reason the two
-            above exist: the counsellor console had NO public entry point, so
-            the only way in was already knowing the teacher-app URL. It is an
-            in-app route rather than a cross-app link because `safeReturnPath`
-            correctly refuses a cross-origin ?next=, so a signed-out visitor
-            needs somewhere on this origin to come back to. */}
-        <Route path="/become-counsellor" element={<CounsellorIntro />} />
+        {/* The counsellor track now lives in the chooser (2026-12-10), like
+            /become-expert. The old CounsellorIntro page is gone; old links
+            land on the chooser's Counsellor track. */}
+        <Route path="/become-counsellor" element={<Navigate to="/become-faculty?track=counsellor" replace />} />
 
         {/*
           Moderator Panel — ported from the internal Admin-dashboard app so
