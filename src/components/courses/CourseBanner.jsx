@@ -25,10 +25,12 @@ const THEMES = {
   commerce: { a: "#FFF5DC", b: "#FBE2AE", accent: "#E09A00", deep: "#8A5200", pop: "#0F9D6B", soft: "#F6D17E" },
   arts:     { a: "#F1ECFE", b: "#E1D7FB", accent: "#7C5CFC", deep: "#4B32B5", pop: "#EC4E86", soft: "#C9B9F8" },
   board:    { a: "#E8F1FD", b: "#D3E4FA", accent: "#3B82F6", deep: "#1D4ED8", pop: "#FFB21D", soft: "#AFCBF5" },
+  exam:     { a: "#FDEBEF", b: "#F9D3DC", accent: "#E0456B", deep: "#8C1F3E", pop: "#FFB21D", soft: "#F3A9BB" },
   found:    { a: "#EAF7F0", b: "#D6EFE2", accent: "#0F9D6B", deep: "#0B5B3E", pop: "#FFB21D", soft: "#A9E2CB" },
 };
 
-function bannerTheme({ subtitle, classLevel }) {
+function bannerTheme({ subtitle, classLevel, exam }) {
+  if (exam) return "exam";
   if (subtitle === "Science") return "science";
   if (subtitle === "Commerce") return "commerce";
   if (subtitle === "Arts") return "arts";
@@ -146,13 +148,45 @@ function Foundation({ t }) {
   );
 }
 
-const ART = { science: Science, commerce: Commerce, arts: Arts, board: BoardYear, found: Foundation };
+/* Competitive / non-class courses: an exam sheet with a target and a trophy cup. */
+function Exam({ t }) {
+  return (
+    <g>
+      {/* answer sheet */}
+      <rect x="208" y="30" width="62" height="70" rx="10" fill="#fff" />
+      <rect x="219" y="42" width="30" height="6" rx="3" fill={t.deep} />
+      {[56, 68, 80].map((y) => (
+        <g key={y}>
+          <circle cx="223" cy={y} r="4" fill="none" stroke={t.accent} strokeWidth="2" />
+          <rect x="232" y={y - 2.5} width="26" height="5" rx="2.5" fill={t.soft} />
+        </g>
+      ))}
+      <path d="M220.5 68 l2 2 l3.5 -4.5" stroke={t.pop} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {/* target */}
+      <g transform="translate(298 52)">
+        <circle r="20" fill="#fff" stroke={t.deep} strokeWidth="2.5" />
+        <circle r="12" fill={t.soft} />
+        <circle r="5" fill={t.accent} />
+        <path d="M0 0 L16 -16" stroke={t.deep} strokeWidth="3" strokeLinecap="round" />
+        <path d="M16 -16 l-1 -7 l7 2 M16 -16 l7 1 l-2 -6" stroke={t.pop} strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      {/* cup */}
+      <g transform="translate(296 100)">
+        <path d="M-11 -18 h22 v8 a11 11 0 0 1 -22 0z" fill={t.pop} />
+        <rect x="-3" y="-4" width="6" height="6" fill={t.deep} />
+        <rect x="-9" y="2" width="18" height="5" rx="2" fill={t.deep} />
+      </g>
+    </g>
+  );
+}
 
-export default function CourseBanner({ subtitle, classLevel }) {
+const ART = { exam: Exam, science: Science, commerce: Commerce, arts: Arts, board: BoardYear, found: Foundation };
+
+export default function CourseBanner({ subtitle, classLevel, exam = false }) {
   const uid = useId().replace(/:/g, "");
   const lvl = Number(classLevel);
   const n = Number.isFinite(lvl) && lvl > 0 ? lvl : null;
-  const key = bannerTheme({ subtitle, classLevel: n });
+  const key = bannerTheme({ subtitle, classLevel: n, exam });
   const t = THEMES[key];
   const Art = ART[key];
   // small accents move with the class, so two cards of one stream differ
