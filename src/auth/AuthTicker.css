@@ -143,7 +143,7 @@ a.aft__linecontent:hover .aft__linetext > span { text-decoration: underline; }
 }
 .afm__dot.is-on { width: 16px; border-radius: 3px; background: #138a6b; }
 
-/* ⚠ VERIFIED, and not what the handoff assumed. Below 760px `.af-brand` is
+/* Note: VERIFIED, and not what the handoff assumed. Below 760px `.af-brand` is
    NOT hidden — AuthFlow.css:537-560 turns it into a full-width horizontal
    bar (`flex-direction: row`, 190px on illustrated screens) with the
    artwork absolutely positioned across it and only the tagline hidden.

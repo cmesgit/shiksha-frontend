@@ -15,10 +15,10 @@ import "../../css/Ticker.css";
  * Only the item's content is keyed, so it fades in on each change while the
  * controls keep keyboard focus.
  *
- * ⚠ DELIBERATE DEVIATION (unchanged): the design implies a sticky rail beside
+ * Note: DELIBERATE DEVIATION (unchanged): the design implies a sticky rail beside
  * the catalog, but /courses has no sidebar, so this sits above the catalog.
  *
- * ⚠ The badge colour comes from `kind`, not from stored tint/ink values — an
+ * Note: The badge colour comes from `kind`, not from stored tint/ink values — an
  * admin should not be choosing hexes, and a stored pair cannot follow a theme.
  */
 

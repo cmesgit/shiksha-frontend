@@ -32,19 +32,19 @@ import {
  * Every rule is scoped under `.quiz-page`, so the global header, footer and
  * navigation are untouched, and Tailwind / Elementor widgets are unaffected.
  *
- * ── WHERE THE DATA COMES FROM ─────────────────────────────────────────────
- * `src/api/quizHub.js`. The design's fixtures (`SUBJECTS`, `BANK`, `QUIZZES`,
+ * ── where the data comes from ─────────────────────────────────────────────
+ * `src/api/quizHub.js`. The design's fixtures (`subjects`, `bank`, `quizzes`,
  * `ATTEMPTS`, `RECS`, `CHART_DATA`) are GONE, not defaulted — the API layer
  * maps the server payload into the per-question shape this file's JSX already
  * spoke, so the markup below is the design's, unchanged.
  *
- * ── TWO PROPERTIES THAT ARE EASY TO BREAK ─────────────────────────────────
- * 1. THE ANSWER KEY IS NOT ON THE WIRE MID-ATTEMPT. A question's `a` (correct
+ * ── two properties that are easy to break ─────────────────────────────────
+ * 1. The answer key is not on the wire mid-attempt. A question's `a` (correct
  *    index) and `e` (explanation) are null until the attempt is submitted,
  *    because the public serializer omits them. They are filled from the
  *    submit response. Do not "simplify" by grading in the browser — there is
  *    nothing to grade against, by design.
- * 2. THE SIGNED-IN PANELS ARE HIDDEN FOR GUESTS, NEVER FAKED. Sections 6, 7
+ * 2. The signed-in panels are hidden for guests, never faked. Sections 6, 7
  *    and 8 render only with a summary from the server. There is no zeroed
  *    placeholder variant, and there must not be one.
  *
@@ -1773,7 +1773,7 @@ export default function QuizHub() {
     [list, doneSlugs, subjectsBySlug]
   );
 
-  /* ⚠ `summary` MUST be in here. The hook observes `.qz-rv:not(.in)` when its
+  /* Note: `summary` MUST be in here. The hook observes `.qz-rv:not(.in)` when its
      deps change, and the three signed-in panels mount only once the summary
      arrives — later than everything else on the page. Without it they are
      never observed, so they never get the `in` class: the rings sit at 0%
@@ -1985,7 +1985,7 @@ export default function QuizHub() {
   /**
    * Open a set and start an attempt.
    *
-   * ⚠ THE PAPER COMES FROM THE POST, NOT FROM THE CARD. Starting an attempt
+   * Note: The paper comes from the POST, not from the card. Starting an attempt
    * snapshots the questions server-side, and those are the ones that will be
    * graded and reviewed — a set's membership is a live query and drifts as
    * curation lands. Rendering the detail endpoint's questions instead would
@@ -2189,7 +2189,7 @@ export default function QuizHub() {
   /**
    * Submit the attempt and switch to the review.
    *
-   * ⚠ THE SCORE COMES BACK FROM THE SERVER; it is not computed here. Until
+   * Note: The score comes back from the server; it is not computed here. Until
    * this response arrives the browser does not know a single correct answer —
    * the public serializer omits `is_correct` and `explanation`, which is what
    * keeps the answer key off the wire while the attempt is live. `applyReview`
@@ -2494,7 +2494,7 @@ export default function QuizHub() {
               </div>
             </div>
 
-            {/* ⚠ THE "Soon" STATE IS THE SERVER'S VERDICT, NOT A COUNT.
+            {/* Note: THE "Soon" state is the server's verdict, not a count.
                 `status` here is `effective_status`: an admin can force a
                 subject to Soon or Hidden, but cannot force it Live over an
                 empty bank — the server degrades that back to Soon so a chip

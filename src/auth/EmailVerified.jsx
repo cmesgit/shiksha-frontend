@@ -9,12 +9,12 @@ import {
 /* ════════════════════════════════════════════════════════════════
    EmailVerified — the landing after the emailed link is clicked.
 
-   The backend now SIGNS THE PERSON IN as part of verifying (they proved the
+   The backend now signs the person in as part of verifying (they proved the
    mailbox, which is strictly stronger than a password), and redirects here
    with `?status=success&context=learner|account`. That removes the two
    screens this flow used to end with: "verified → go to login → sign in".
 
-   THIS PAGE MUST STILL WORK WITH NO SESSION.
+   This page must still work with no session.
    ──────────────────────────────────────────
    The cookie does not always arrive. Corporate mail scanners and link
    prefetchers fetch the URL before any human clicks it, which consumes the

@@ -23,7 +23,7 @@ import { radioKeyDown } from "./a11y";
 const UIDAI_GENERATE_URL =
   "https://uidai.gov.in/en/307-faqs/aadhaar-online-services/aadhaar-paperless-offline-e-kyc/10731-how-to-generate-offline-aadhaar-2.html";
 
-/* ORDER IS LOAD-BEARING: the effect below auto-selects the first ENABLED
+/* Order is essential: the effect below auto-selects the first ENABLED
    entry, so whatever sits at the top is what a parent is handed by default.
 
    DigiLocker used to be first and badged "Recommended" — for a method with no

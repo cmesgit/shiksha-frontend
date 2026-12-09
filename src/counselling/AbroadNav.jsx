@@ -2,7 +2,7 @@
 //
 // The Admission Abroad product sub-nav: Home · Universities · Countries · Guide.
 //
-// WHY IT EXISTS: `/admission/abroad/countries` shipped to dev with ZERO inbound
+// Why it exists: `/admission/abroad/countries` shipped to dev with ZERO inbound
 // links — the route was reachable only by typing the URL. Nothing on
 // /admission/abroad, nothing in Navbar.jsx and nothing on the counselling
 // landing pointed at it. This bar is the door.
@@ -69,7 +69,7 @@ const ABROAD_TABS = [
 ];
 
 export default function AbroadNav({ current = "" }) {
-  // 🔴 Driven on the board, not screenshotted: this button does not
+  // Note: Driven on the board, not screenshotted: this button does not
   // navigate to /counselling/counsellors at all. It opens the same
   // lead-capture modal "Get admission help" buttons open, titled "Talk to
   // a study abroad counsellor" when reached from here with no

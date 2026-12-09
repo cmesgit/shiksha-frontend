@@ -163,7 +163,7 @@ export default function Collaborate() {
   const stats = homeCollection(block, "items", statChips, DEFAULT_STAT_CHIPS);
 
   // The design handoff's marquee is a CSS-only infinite loop (`chipscroll`
-  // animates translateX(0) -> translateX(-50%)) that only looks seamless
+  // animates translateX(0) -> translateX(-50%)) that only looks smooth
   // because the chip list is duplicated back-to-back in the markup. Render
   // the same list twice — the 2nd copy is aria-hidden and is the one the
   // reduced-motion media query above hides via :nth-child(2).

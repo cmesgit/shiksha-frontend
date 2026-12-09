@@ -103,7 +103,7 @@ a.tk-card:hover { border-color: var(--sk-green); }
   overflow: hidden;
 }
 
-/* ⚠ The footer is the ONE ticker slot on a dark background. The default
+/* Note: The footer is the ONE ticker slot on a dark background. The default
    ink-on-white card would read as a hole punched in the footer, so the tone
    is inverted rather than reused. Hairlines match .ftr-top's own
    rgba(255,255,255,0.12) so the region does not look bolted on. */

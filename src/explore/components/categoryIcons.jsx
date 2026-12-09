@@ -3,7 +3,7 @@
 //
 // Category / document-type iconography for the Explore module.
 //
-// WHY THIS MAPS BY KEY AND IGNORES `category.icon`
+// Why this maps by key and ignores `category.icon`
 // ------------------------------------------------
 // The API ships an `icon` STRING per category, and it holds an emoji glyph:
 //
@@ -49,7 +49,7 @@ const ScHelp = scribble("help");
 
 /** Category key → icon component.
  *
- * ⚠ TWO KEY DIALECTS, both real. The API's slugs (authoritative, from
+ * Note: Two key dialects, both real. The API's slugs (authoritative, from
  * `documents/constants.py DEFAULT_CATEGORIES`) are NOT the same strings as
  * `data/exploreSeed.js`'s keys, which only appear under USE_MOCK:
  *

@@ -22,7 +22,7 @@ import AuthForm from "./AuthForm";
    teacher-type picker and the admin 2FA stub. The ProfilePicker
    (/pick-profile) is the single switchboard for "who am I right now".
 
-   2026-12-08 — UNIFIED WITH SIGN-UP.
+   2026-12-08 — Unified with sign-up.
    The two-step email-then-password form that used to live here is gone.
    /login, /register and the sign-up popup now render the same AuthForm, so
    all three have the same Google button, the same "not verified yet" resend

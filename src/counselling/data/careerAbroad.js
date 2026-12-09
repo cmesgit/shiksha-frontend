@@ -7,7 +7,7 @@
  *
  * ── Why it is a separate file and not a column on careerIndia ────────
  * Every visible field differs. The board's abroad card prints a
- * COURSE · TESTS · US MEDIAN PAY strip where India prints
+ * COURSE · TESTS · us median pay strip where India prints
  * COURSE · ENTRANCE EXAM · STARTING SALARY, and the overview, subjects
  * line, course and stream membership are all different content:
  *
@@ -19,7 +19,7 @@
  * Nothing here is derivable from the India row. Both files join to
  * `CAREER_DETAIL` on `key` for editorial prose.
  *
- * ── 🔴 29 careers, not 30 — and the board says why ───────────────────
+ * ── 29 careers, not 30 — and the board says why ───────────────────
  * Footnote under the grid, verbatim:
  *
  *   "Some careers, like Defence Services, are only open through Indian
@@ -31,7 +31,7 @@
  * pass guessed the missing career was "Government Jobs"; that was WRONG
  * (Government Jobs is present at $142k). Checked by driving the board.
  *
- * ── 🔴 `streams` is explicit, never derived ──────────────────────────
+ * ── `streams` is explicit, never derived ──────────────────────────
  * Same trap as India, and it bites identically here. All three ambiguous
  * cells were resolved by clicking the board's own filters, not by reading
  * the subjects line:

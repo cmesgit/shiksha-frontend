@@ -6,8 +6,8 @@
    pages read as the same site as the homepage, rather than as a near-miss of
    it. The local names stay: they are used in hundreds of places here.
 
-   🔴 --display and --sans used to name 'Plus Jakarta Sans' and 'Inter'.
-   NEITHER IS LOADED — index.html fetches only Poppins and Montserrat — so on
+   Note: --display and --sans used to name 'Plus Jakarta Sans' and 'Inter'.
+   Neither is loaded — index.html fetches only Poppins and Montserrat — so on
    a visitor's machine every heading and every line of body text here fell
    back to system-ui, and the page only looked designed on a machine that
    happened to have those fonts installed locally. Measured, not guessed:

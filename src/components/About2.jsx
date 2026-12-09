@@ -22,7 +22,7 @@ const STICKERS_DEFAULT = [img1, img2, img3, img4, img5];
 /* Every string below is a fallback only — the CMS ("about_hero",
    "about_vision", "about_mission", "about_values", "about_why" home-content
    sections) supplies the live copy the moment rows exist. With an empty CMS
-   this file must render exactly what it always has, minus "DONT HACK US !!"
+   this file must render exactly what it always has, minus "dont hack us !!"
    (see HERO_DEFAULTS.eyebrow). Same "replace-if-present" convention as
    Cta.jsx / WhyChooseShiksha.jsx / Faq.jsx. */
 

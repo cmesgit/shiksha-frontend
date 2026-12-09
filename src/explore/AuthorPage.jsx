@@ -20,7 +20,7 @@ export default function AuthorPage() {
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState("docs");
 
-  /* ⚠ The .catch is what makes the two states below reachable at all. The
+  /* Note: The .catch is what makes the two states below reachable at all. The
      backend answers an unknown contributor with get_object_or_404, so axios
      REJECTS; with a bare .then the rejection went nowhere, `data` stayed null,
      and the loading branch rendered forever. "Contributor not found" could

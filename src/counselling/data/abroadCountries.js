@@ -5,7 +5,7 @@
 // ── Provenance ───────────────────────────────────────────────────────
 // 47 entries were transcribed from the Country guides board plus card text
 // supplied in chat on 2026-11-17. The remaining 9 were EXTRACTED on
-// 2026-11-18 from `abroad3.docx` PHASE 13 ("COUNTRY-WISE EDUCATION GUIDE"),
+// 2026-11-18 from `abroad3.docx` phase 13 ("country-wise education guide"),
 // which is in the repo's own source bundle — the design project's
 // `guidesAbroad.js` was never needed.
 //
@@ -21,12 +21,12 @@
 //     uses headings with separate paragraphs.
 //   * Six blocks are headed "PHASE 13.11 — NETHERLANDS" where the rest are
 //     "13.1 UNITED KINGDOM".
-//   * 🔴 AUSTRALIA'S BLOCK HAS NO HEADING AT ALL — it begins straight at
+//   * Note: Australia's block has no heading at all — it begins straight at
 //     "A. Country Overview". Segmenting on 13.N therefore loses it silently.
 //     Segment on "A. Country Overview" and read the country's name out of
 //     its own "Why study in X?" question instead.
 //
-// 🔴 CANADA and GREECE are each written TWICE in the source, with different
+// Note: CANADA and GREECE are each written TWICE in the source, with different
 // text (13.5 twice; 13.26 and 13.30). The LATER block wins — the Canada
 // blurb already shipped here matches the second one, so that is the
 // established precedent, not a new judgement.

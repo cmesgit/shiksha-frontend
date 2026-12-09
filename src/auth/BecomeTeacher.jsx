@@ -20,7 +20,7 @@ const ExpertDetails = lazy(() => import("./ExpertDetails"));
    proof to collect — which is exactly why the six add-to-existing branches in
    SignupSerializer stop being necessary.
 
-   THE TWO TRACKS ARE NOT SYMMETRIC, AND THE SCREEN SAYS SO
+   The two tracks are not symmetric, and the screen says so
    ───────────────────────────────────────────────────────
    Skill Dev is a marketplace listing and goes live immediately. Academy is
    employment: it needs documents, an agreement and admin review. Presenting
@@ -73,7 +73,7 @@ const ExpertDetails = lazy(() => import("./ExpertDetails"));
    refactor — FacultySignup's own default leaves identity proof optional, and
    silently loosening that gate is how the unreviewable-queue bug returns.
 
-   AND THE SKILL SIDE HAD THE MIRROR PROBLEM, 2026-09-09.
+   And the skill side had the mirror problem, 2026-09-09.
    ──────────────────────────────────────────────────────
    "Skill listing details are completed on the expert dashboard" (above) is
    half true and was read as fully true. The EDITOR exists and covers every
@@ -93,7 +93,7 @@ const ExpertDetails = lazy(() => import("./ExpertDetails"));
    to the editor and lists what is missing, read from
    GET /skill/teacher/profile/ which has always returned `missing`.
 
-   …AND NAMING THE GAP TURNED OUT NOT TO BE ENOUGH, 2026-09-09.
+   …AND naming the gap turned out not to be enough, 2026-09-09.
    ────────────────────────────────────────────────────────────
    "The one-click design is deliberate and is kept — a marketplace listing
    needs no review — so nothing new is COLLECTED here" is what this docstring
@@ -111,7 +111,7 @@ const ExpertDetails = lazy(() => import("./ExpertDetails"));
    exists for anyone who wants it; it is now a choice rather than the only
    option. See ExpertDetails.jsx for why the photo is the one gap it leaves.
 
-   ?track= WAS BEING DROPPED ON THE FLOOR, 2026-09-09.
+   ?track= was being dropped on the floor, 2026-09-09.
    ───────────────────────────────────────────────────
    Four call sites have been sending one for months — SkillBrowsePage's teach
    banner, /expert-apply, FacultyIntro's apply button, and signupAddTrackUrl()

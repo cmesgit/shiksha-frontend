@@ -81,7 +81,7 @@ function ReviewPanel({ docId, onDone, onBack }) {
   if (!target) return <div className="vf-loading">Loading…</div>;
 
   const answered = CHECKS.every((c) => answers[c.key] !== undefined);
-  /* ⚠ `anyNo`, not `!allYes`. With nothing answered yet `allYes` is false,
+  /* Note: `anyNo`, not `!allYes`. With nothing answered yet `allYes` is false,
      so keying the button off it labelled an untouched form "Request changes"
      — which reads as "rejecting is what this form is for". The button only
      becomes a rejection once someone has actually said no to something. */
@@ -534,7 +534,7 @@ export default function VerifyPage() {
     );
   }
 
-  /* ⚠ admin.js's safe() lesson, applied here: a failed request must not
+  /* Note: admin.js's safe() lesson, applied here: a failed request must not
      render as "there is nothing here". An outage and an empty queue look
      identical otherwise, and the empty state is reassuring in a way an
      outage should not be. */

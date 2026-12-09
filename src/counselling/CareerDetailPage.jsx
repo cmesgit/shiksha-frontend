@@ -4,10 +4,10 @@
 // India/Abroad switch, five tabs (Overview · Specialisations · Exams & Prep
 // · Colleges · Jobs & Salary) and the role drawer.
 //
-// 🔴 Rebuilt 2026-12-09 on the v3 board's OWN markup and logic. The old
+// Note: Rebuilt 2026-12-09 on the v3 board's OWN markup and logic. The old
 // page was a hand-written approximation of an earlier board and drifted on
 // structure, copy and every size/colour. Now:
-//   * the JSX below is the board's `CAREER FULL DETAIL` template converted
+//   * the JSX below is the board's `career full detail` template converted
 //     mechanically (dc template → JSX; inline styles kept as the board has
 //     them — this screen is inline-styled on the board itself);
 //   * the view-model is ./careerFullVM.js, the board's own code, verbatim;
@@ -113,7 +113,7 @@ function CareerDetailReader({ careerSlug }) {
   return (
     <CounsellingShell crumb={crumb} board>
       <div className="stu-shell-content" ref={shellRef}>
-          {/* ════ CAREER FULL DETAIL ════ */}
+          {/* ════ career full detail ════ */}
           {!!(isCareerFull) && (<>
             {!!(careerFull.admissionsModalOpen) && (<>
               <div className="lm-overlay" onClick={careerFull.closeAdmissionsModal}>
