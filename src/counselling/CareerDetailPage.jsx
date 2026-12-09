@@ -453,7 +453,7 @@ function CareerDetailReader({ careerSlug }) {
                         </React.Fragment>))}
                       </div>
                     </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "24px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(260px, 100%), 1fr))", gap: "24px" }}>
                       <div>
                         <h3 style={{ font: "700 14px 'Montserrat',sans-serif", color: "#125027", margin: "0 0 10px", letterSpacing: "-.1px" }}>
                           Why it works
@@ -558,7 +558,7 @@ function CareerDetailReader({ careerSlug }) {
                                       </div>
                                     </div>
                                   </>)}
-                                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "20px" }}>
+                                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(260px, 100%), 1fr))", gap: "20px" }}>
                                     <div>
                                       <div style={{ font: "600 10.5px 'Poppins',sans-serif", color: "rgba(20,32,26,.4)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: "9px" }}>
                                         What you'll study
@@ -1108,7 +1108,7 @@ function CareerDetailReader({ careerSlug }) {
                         . Pay differs by country, city and visa — use this as a benchmark.
                       </p>
                     </>)}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "24px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(260px, 100%), 1fr))", gap: "24px" }}>
                       <div style={{ border: "1px solid rgba(18,45,30,.1)", borderRadius: "12px", padding: "20px 22px" }}>
                         <h3 style={{ font: "700 15px 'Montserrat',sans-serif", color: "#14201a", margin: "0 0 10px", letterSpacing: "-.1px" }}>
                           All job roles
@@ -1134,7 +1134,7 @@ function CareerDetailReader({ careerSlug }) {
                         </div>
                       </div>
                     </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "24px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(260px, 100%), 1fr))", gap: "24px" }}>
                       <div style={{ border: "1px solid rgba(18,45,30,.1)", borderRadius: "12px", padding: "20px 22px" }}>
                         <h3 style={{ font: "700 15px 'Montserrat',sans-serif", color: "#14201a", margin: "0 0 14px", letterSpacing: "-.1px" }}>
                           Career progression

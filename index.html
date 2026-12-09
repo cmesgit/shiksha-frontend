@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/Shiksha.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      /* iOS Safari zooms in when a <16px input is focused and never zooms
+         back out. maximum-scale=1 suppresses only that auto-zoom on iOS
+         (pinch-zoom still works there since iOS 10). Not applied elsewhere:
+         Android Chrome would treat it as "disable pinch-zoom". */
+      (function () {
+        var ua = navigator.userAgent;
+        var iOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (!iOS) return;
+        var m = document.querySelector('meta[name="viewport"]');
+        if (m) m.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0");
+      })();
+    </script>
     <title>ShikshaCom – Live online classes for Class 8–12, CBSE &amp; MBSE</title>
     <meta name="description" content="ShikshaCom offers live and recorded online classes for Classes 8–12, aligned to CBSE, NCERT and the Mizoram Board (MBSE), taught by expert teachers." />
     <meta name="theme-color" content="#0f9d6b" />

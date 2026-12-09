@@ -691,6 +691,32 @@ const Navbar = () => {
 
   const announcementVisible = !!announcement;
 
+  /* Publish the header's REAL bottom edge as --skn-header-h. SiteNav.css only
+     declares a fallback of 82px, but the header is 65px on a phone, ~78px on
+     desktop, and 40px lower again while the announcement strip shows — so
+     every sticky bar keyed off the token (course-detail tabs, Explore's
+     toolbar/rail) pinned 23px UNDER the header on phones with the strip on.
+     Measured, not computed: it tracks the scrolled-state shrink too. */
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+    const root = document.documentElement;
+    const publish = () => {
+      const bottom = Math.round(el.getBoundingClientRect().bottom);
+      if (bottom > 0) root.style.setProperty("--skn-header-h", `${bottom}px`);
+    };
+    publish();
+    if (typeof ResizeObserver === "undefined") {
+      return () => root.style.removeProperty("--skn-header-h");
+    }
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--skn-header-h");
+    };
+  }, [announcementVisible]);
+
   /* platform hint for the ⌘K / Ctrl K badge */
   useEffect(() => {
     // navigator.platform is deprecated; userAgentData is the replacement and

@@ -200,7 +200,7 @@
 .fm-row { display: flex; align-items: center; gap: 12px; }
 
 /* ---------- grids (spaces / categories) ---------- */
-.fm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.fm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 14px; }
 .fm-tile { background: #fff; border: 1px solid var(--fm-line); border-radius: 14px; padding: 16px; }
 .fm-tile-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .fm-tile-name { font: 700 15px Poppins, sans-serif; color: var(--fm-ink); cursor: pointer; }

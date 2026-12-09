@@ -617,8 +617,11 @@
 }
 @media (max-width: 760px) {
   .exp-wrap { padding: 0 16px; }
-  .exp-catgrid, .exp-docgrid, .exp-docgrid-3 { grid-template-columns: repeat(2, 1fr); }
-  .exp-authgrid, .exp-colgrid { grid-template-columns: 1fr; }
+  /* minmax(0,1fr): a bare 1fr has an `auto` floor, so one long word
+     ("Presentations") pushed the two-column grid 16px past a 320px screen. */
+  .exp-catgrid, .exp-docgrid, .exp-docgrid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exp-cat h3 { overflow-wrap: anywhere; }
+  .exp-authgrid, .exp-colgrid { grid-template-columns: minmax(0, 1fr); }
   .exp-specgrid { grid-template-columns: 1fr; }
   /* One column, so no cell ever has a right-hand neighbour and every cell but
      the last needs its bottom rule back — both of the two-column exceptions
@@ -626,7 +629,7 @@
   .exp-specgrid > div:nth-child(odd) { border-right: none; }
   .exp-specgrid > div:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--line); }
   .exp-specgrid > div:last-child { border-bottom: none; }
-  .exp-browse { grid-template-columns: 1fr; }
+  .exp-browse { grid-template-columns: minmax(0, 1fr); }
   .exp-filters { position: static; }
   .exp-typegrid { grid-template-columns: repeat(2, 1fr); }
   .exp-cta-card { padding: 36px 24px; }
@@ -657,7 +660,7 @@
 /* Browse search and dependent subject filters. */
 .exp-browse > main { min-width: 0; }
 .exp-browse-search { grid-column: 1 / -1; width: 100%; max-width: none; margin: 0; flex-wrap: wrap; box-shadow: none; }
-.exp-browse-search input { flex-basis: 180px; }
+.exp-browse-search input { flex-basis: 180px; min-width: 0; width: 0; }
 .exp-search-label { width: 100%; font: 600 12px Poppins, sans-serif; color: var(--forest); padding-top: 6px; }
 .exp-filter-hint, .exp-facet-error { margin-top: 8px; font: 400 12px/1.5 Poppins, sans-serif; color: var(--muted); }
 .exp-select:disabled { opacity: .65; cursor: not-allowed; }

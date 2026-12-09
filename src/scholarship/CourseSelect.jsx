@@ -50,7 +50,7 @@ export default function CourseSelect() {
           <p style={{ color: "var(--sch-ink-45)" }}>No scholarship-eligible courses are available right now.</p>
         )}
 
-        <div role="radiogroup" aria-label="Course" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20, marginBottom: 36 }}>
+        <div role="radiogroup" aria-label="Course" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 20, marginBottom: 36 }}>
           {(courses || []).map((c) => {
             const isSel = selected === c.id;
             return (

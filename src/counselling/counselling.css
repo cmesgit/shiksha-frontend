@@ -79,7 +79,7 @@
 
 .sc-search { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid rgba(18,45,30,.14); border-radius: 11px; padding: 5px 6px 5px 16px; max-width: 580px; margin-top: 20px; transition: border-color .18s }
 .sc-search:focus-within { border-color: #1b9c85 }
-.sc-search input { flex: 1; border: none; outline: none; font: 500 14px 'Poppins', sans-serif; background: transparent; color: #14201a; padding: 9px 0 }
+.sc-search input { flex: 1; min-width: 0; border: none; outline: none; font: 500 14px 'Poppins', sans-serif; background: transparent; color: #14201a; padding: 9px 0 }
 .sc-search-hero { margin-top: 16px; max-width: 540px; box-shadow: 0 8px 24px -18px rgba(14,28,15,.35) }
 /* The board's hero search carries its own Search button, inside the field
    on the right. The field is a <form>, so this submits it — Enter and the
@@ -2260,4 +2260,11 @@ label.abc-sel { flex: none }
 @media (max-width: 760px) {
   .abg-side { display: none !important }
   .abg-sel { display: flex }
+}
+
+/* Phones: the breadcrumb is nowrap end to end, so a long last crumb
+   ("Engineering admission in India") ran 26px past a 320px screen. Let it
+   wrap between words below 480px; desktop is unchanged. */
+@media (max-width: 480px) {
+  .sc-crumb, .sc-crumb span { white-space: normal }
 }
