@@ -146,6 +146,16 @@ export function LikeButton({ doc, className = "" }) {
   );
 }
 
+// First-page picture rendered by the backend (documents/thumbnails.py). Blank
+// until it has been rendered, and never for a type it cannot render (DOCX…),
+// so every caller keeps its coloured cover as the fallback. A broken image
+// falls back the same way instead of showing the browser's broken-image box.
+function useThumbnail(doc) {
+  const src = doc.thumbnail_url || "";
+  const [failed, setFailed] = useState("");
+  return { src: src && failed !== src ? src : "", onError: () => setFailed(src) };
+}
+
 // ── document card ─────────────────────────────────────────────────────────────
 export function DocCard({ doc }) {
   const nav = useNavigate();
@@ -153,17 +163,19 @@ export function DocCard({ doc }) {
   const meta = doc.typeMeta || {};
   const cover = `linear-gradient(135deg, ${meta.color || "var(--sk-green-dark)"}, var(--sk-green-deep))`;
   const saved = isSaved(doc.id);
+  const thumb = useThumbnail(doc);
 
   return (
     <article className="exp-doc" onClick={() => nav(`/explore/doc/${doc.id}`)}>
-      <div className="exp-doc-cover" style={{ background: cover }}>
+      <div className={`exp-doc-cover${thumb.src ? " has-thumb" : ""}`} style={{ background: cover }}>
+        {thumb.src && <img className="fthumb" src={thumb.src} alt="" loading="lazy" decoding="async" onError={thumb.onError} />}
         <span className="ftype">{fileGlyph(doc.filetype)}</span>
         <button
           className={`fsave${saved ? " on" : ""}`}
           title={saved ? "Remove from library" : "Save to library"}
           onClick={(e) => { e.stopPropagation(); toggleSave(doc.id); }}
         ><ScribbleIcon name="bookmark" filled={saved} aria-hidden="true" /></button>
-        <span className="ficon"><CategoryIcon meta={meta} /></span>
+        {!thumb.src && <span className="ficon"><CategoryIcon meta={meta} /></span>}
       </div>
       <div className="exp-doc-body">
         <h3>{doc.title}</h3>
@@ -200,10 +212,13 @@ export function MiniDocCard({ doc }) {
   const nav = useNavigate();
   const meta = doc.typeMeta || {};
   const color = meta.color || "var(--sk-green-dark)";
+  const thumb = useThumbnail(doc);
   return (
     <article className="exp-doc-mini" onClick={() => nav(`/explore/doc/${doc.id}`)}>
-      <div className="ic" style={{ background: tint(color, 0.13), border: `1px solid ${tint(color, 0.2)}`, color }}>
-        <CategoryIcon meta={meta} />
+      <div className="thumb" style={{ background: tint(color, 0.13), border: `1px solid ${tint(color, 0.2)}`, color }}>
+        {thumb.src
+          ? <img src={thumb.src} alt="" loading="lazy" decoding="async" onError={thumb.onError} />
+          : <CategoryIcon meta={meta} />}
       </div>
       <h3>{doc.title}</h3>
       <p>{doc.author?.name}</p>
