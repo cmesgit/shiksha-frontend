@@ -34,7 +34,7 @@
    ============================================================================ */
 
 /* ============================================================================
-   SHIKSHACOM — SKILL DEVELOPMENT / TEACHER DIRECTORY
+   Shikshacom — skill development / teacher directory
    Scoped under .skills-page (sk-* names) so it can never affect the global
    header, footer, nav, or the Home / Courses / About pages.
    Tokens, buttons, chips, cards, accordion and reveal follow the same system
@@ -199,7 +199,7 @@
 .skills-page .sk-sf span{font-size:11.5px;color:var(--sk-body)}
 
 /* ============================================================================
-   3 · HOW IT WORKS
+   3 · how it works
    ============================================================================ */
 .skills-page .sk-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .skills-page .sk-step{position:relative;overflow:hidden;background:#fff;border:1px solid var(--sk-line);
@@ -592,7 +592,7 @@
    This makes the no-JS state the VISIBLE one; SkillDevelopment.jsx re-arms the
    animation by adding `.sk-js` to the root as its first effect.
 
-   The revealed flag is a DATA ATTRIBUTE and that is load-bearing. React owns
+   The revealed flag is a DATA ATTRIBUTE and that matters. React owns
    `className` on these nodes and rewrites it whenever its value changes, which
    wipes any class added imperatively. The teacher cards re-render on every
    filter/sort/page change and the FAQ rewrites its own class on each toggle —
@@ -725,7 +725,7 @@
    narrower than the track produces a track wider than its parent and the
    page scrolls sideways.
 
-   ⚠ 400px, NOT the design's 440px. The design is full-bleed at 32px padding,
+   Note: 400px, NOT the design's 440px. The design is full-bleed at 32px padding,
    so at 1440 its results column is ~1076px and two 440px cards fit. This page
    lives inside the site-wide `.sk-wrap` (max-width 1180), which leaves 822px
    once the 280px filter sidebar is placed — and 2 x 440 + gap = 894 does not

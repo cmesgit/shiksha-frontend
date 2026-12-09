@@ -26,7 +26,7 @@ import valuesPhoto from "../assets/classroom-board.jpeg";
  * and list below therefore follows the house "replace-if-present" convention —
  * the hardcoded value is the fallback, the CMS wins the moment a row exists.
  *
- * ⚠ The production rows currently hold the PREVIOUS page's copy ("About" /
+ * Note: The production rows currently hold the PREVIOUS page's copy ("About" /
  * "Us", "Our" / "Vision", …), not this design's. Until they are updated —
  * `manage.py seed_about_v2_copy` in shiksha-backend does exactly that — this
  * page renders the new layout with the old words. That is the wiring working
@@ -821,7 +821,7 @@ export default function AboutUs() {
         </div>
       </section>
 
-      {/* ======================= 5 · WHY CHOOSE SHIKSHACOM ======================= */}
+      {/* ======================= 5 · why choose shikshacom ======================= */}
       <section className="ap-sec ap-soft" id="ap-why">
         <span className="ap-dots"></span>
         <div className="ap-wrap">

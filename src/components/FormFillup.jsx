@@ -1,3 +1,10 @@
+/*
+ * The "complete your profile" form shown after sign-up.
+ *
+ * Loads what the user already filled in plus the state, district and
+ * faculty lists (api/formFillupApi.js), and submits the form with
+ * submitFormFillup.
+ */
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getFormFillupData, submitFormFillup, getStates, getDistricts, getFacultyChoices } from "../api/formFillupApi";
@@ -96,7 +103,7 @@ const FALLBACK_SUBJECTS = [
    escape, and it is only applied when it belongs to the same user AND the
    same form type.
 
-   DELIBERATELY NOT PERSISTED:
+   Deliberately not persisted:
    - `id_number` (Aadhaar/PAN). A government identifier in localStorage on a
      shared or family device is exactly what this product is careful about
      elsewhere; one field to retype is the right trade.

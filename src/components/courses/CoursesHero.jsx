@@ -8,7 +8,7 @@ import { homeField } from "../../content/homeDisplay";
 // swap the image from Admin-dashboard without a deploy. Static defaults are the
 // fallback ("replace-if-present", like Faq.jsx's DEFAULT_FAQS).
 //
-// TWO DELIBERATE CHANGES FROM THE HTML MOCK:
+// Two deliberate changes from the HTML mock:
 //
 // 1. The facts row ("40+ courses / 120+ educators / 50,000+ learners") is EMPTY
 //    by default. Those numbers came from the design reference and don't exist

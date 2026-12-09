@@ -25,7 +25,7 @@
 //     courses" subject-area browser, which the v3 board does not draw;
 //     university browsing still lives at /admission/abroad/universities.
 //
-// 🔴 The guide is addressed by SLUG, not by stage. `study-abroad` carries
+// Note: The guide is addressed by SLUG, not by stage. `study-abroad` carries
 // stage "admissions" — the same stage as `study-in-india` — which is
 // exactly how an abroad handbook ended up rendering on the India page under
 // a button reading "Explore colleges in India". Select guides here by the
@@ -86,7 +86,7 @@ const CAREERS = CAREER_ABROAD.map((c) => {
   const detail = CAREER_DETAIL[c.key] || {};
   return {
     ...c,
-    // 🔴 `blurb` comes from CAREER_ABROAD, NOT from CAREER_DETAIL.overview
+    // Note: `blurb` comes from CAREER_ABROAD, NOT from CAREER_DETAIL.overview
     // like the India page does. The editorial overviews are India-specific
     // prose — "Engineering is one of India's largest…", "Software and IT is
     // India's flagship export industry" — and rendering them on the abroad

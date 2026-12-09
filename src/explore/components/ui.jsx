@@ -26,7 +26,7 @@ export const Icon = {
 // ── verification badge ────────────────────────────────────────────────────────
 // shiksha-backend/docs/EXPLORE_VERIFICATION.md §8.
 //
-// ⚠ `doc.verification` is NULL while the feature flag is off, and that must
+// Note: `doc.verification` is NULL while the feature flag is off, and that must
 // render NOTHING — not an "Unverified" pill. The two say different things:
 // one claims nobody has checked this document, the other that checking does
 // not exist here yet. Putting an amber pill on every item in the library the

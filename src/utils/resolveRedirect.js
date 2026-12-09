@@ -1,11 +1,11 @@
 // Site redirects — the one client-side implementation.
 // design_handoff_admin_counsellor, Admin v2 Phase 5.
 //
-// ⚠ WHY THIS IS CLIENT-SIDE AT ALL. nginx serves index.html for every
+// Note: Why this is client-side at all. nginx serves index.html for every
 // unmatched path, so Django — and `django.contrib.redirects` with it — never
 // sees a dead SPA URL. The first code that knows the URL failed is the SPA.
 //
-// ⚠ AND WHY IT HAS TWO CALL SITES. The obvious one is the catch-all 404.
+// Note: And why it has two call sites. The obvious one is the catch-all 404.
 // That is NOT enough: `/courses/:slug` MATCHES a route, so a renamed course
 // never reaches the catch-all — it reaches the catalog, which quietly shows
 // the course list instead. A renamed course is the motivating case for this

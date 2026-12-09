@@ -12,7 +12,7 @@ import "../css/PhoneGate.css";
  * one field this action actually needs, at the moment it's needed, then carry
  * on with what the person was already doing.
  *
- * ⚠ Deliberately does NOT call `bootstrap()` after saving. `bootstrap()` sets
+ * Note: Deliberately does NOT call `bootstrap()` after saving. `bootstrap()` sets
  * AuthContext's `loading`, App.jsx swaps the whole route tree for
  * `<RouteFallback />` while that is true, and the calling screen unmounts
  * mid-enrolment — losing the receipt, UTR and batch the person just typed.

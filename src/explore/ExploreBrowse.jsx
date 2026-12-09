@@ -25,7 +25,7 @@ import "./Verification.css";
    you pick. This replaces the Main subject / Subcategory dropdowns, which
    had no top level, no counts, and showed nothing until opened.
 
-   ⚠ It reads `fieldGroups` (DocumentTopic) rather than `subjectGroups` (the
+   Note: It reads `fieldGroups` (DocumentTopic) rather than `subjectGroups` (the
    flat Document.subject/topic columns). A set carries SEVERAL tag paths and
    only the table knows them all. */
 function FieldBrowser({ tree, filters, onPick }) {
@@ -205,7 +205,7 @@ export default function ExploreBrowse() {
     .filter(Boolean);
   if (filters.q) activeChips.unshift({ key: "q", label: `“${filters.q}”` });
 
-  /* ⚠ `activeChips` is the CHIP ROW, which is not the same question as "is
+  /* Note: `activeChips` is the CHIP ROW, which is not the same question as "is
      anything filtered". It only covers the seven FIELDS dropdowns plus q —
      the field/subject/branch selection is rendered as the `.exp-fbheading`
      breadcrumb instead, and status/filekind as their own highlighted rows, so
@@ -288,7 +288,7 @@ export default function ExploreBrowse() {
                 right of the results header competed with the result count. */}
           </div>
 
-          {/* ⚠ The RESULTS tree first, the /facets/ one only as a fallback.
+          {/* Note: The RESULTS tree first, the /facets/ one only as a fallback.
               /explore/facets/ is fetched once on mount with no parameters and
               never refetched, so its counts are the whole library's forever —
               searching "physics" (1 hit) still advertised "Engineering 1", and
@@ -362,7 +362,7 @@ export default function ExploreBrowse() {
                animated one. */
             <div className="exp-in">
               <div className={`exp-results-body${busy ? " is-busy" : ""}`} aria-busy={busy}>
-                {/* ⚠ Gate on `results.length`, NOT on `count`. `count` is the
+                {/* Note: Gate on `results.length`, NOT on `count`. `count` is the
                     TOTAL across all pages, so a page past the end (a stale
                     bookmark, a shared link, or documents deleted since) took
                     this branch with an empty `results`: an empty grid, and no

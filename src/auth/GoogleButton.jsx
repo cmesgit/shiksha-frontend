@@ -129,7 +129,7 @@ export default function GoogleButton({ onCredential, text = "continue_with", dis
       // parent is the only way to stop a second click mid-request.
       style={{
         display: "flex",
-        // ⚠ Was justifyContent:"center" with NO max-width, so the holder
+        // Note: Was justifyContent:"center" with NO max-width, so the holder
         // spanned the whole 62% form column and Google's 400px button was
         // centred in THAT — landing well right of the email field and
         // overhanging the divider. Cap it to the same measure as every other

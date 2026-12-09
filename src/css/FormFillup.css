@@ -523,7 +523,7 @@
 }
 
 /* ═══════════════════════════════════════════
-   YES / NO TOGGLE BUTTONS
+   Yes / no toggle buttons
 ═══════════════════════════════════════════ */
 .ff-yesno-group {
   display: flex;
@@ -557,7 +557,7 @@
 }
 
 /* ═══════════════════════════════════════════
-   USERNAME + PHOTO ROW
+   Username + photo row
 ═══════════════════════════════════════════ */
 .ff-username-photo-row {
   display: flex;
@@ -606,7 +606,7 @@
 }
 
 /* ═══════════════════════════════════════════
-   EMAIL LOCK ICON
+   Email lock icon
 ═══════════════════════════════════════════ */
 .ff-input-icon-wrapper {
   position: relative;

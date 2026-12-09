@@ -52,7 +52,7 @@
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent 100%)}
 .fc-grid::-webkit-scrollbar{display:none}
 /* Auto-scrolling marquee (FeaturedCourses.jsx): the card set is rendered
-   twice and the rail scrolls continuously, wrapping seamlessly. Snap is off
+   twice and the rail scrolls continuously, wrapping smoothly. Snap is off
    while it moves — mandatory snap would yank every sub-pixel step back to a
    card edge — and both edges fade, since cards now enter from the right and
    leave on the left. */

@@ -10,7 +10,7 @@
    …then replace hex literals with var(--…) as screens are touched. New
    components must not introduce raw hex values.
 
-   TRACK IDENTITY DECISION (resolves the doc-vs-mockup conflict):
+   Track identity decision (resolves the doc-vs-mockup conflict):
    the sidebar chrome stays constant slate across tracks — what changes per
    track is the ACCENT. Academy = teal/blue accents, Skill Dev = orange.
    Apply by putting data-track="academy" | "skill" on the app root; the

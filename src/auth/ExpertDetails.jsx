@@ -6,7 +6,7 @@ import { Field } from "./AuthKit";
    ExpertDetails — what a new Skill Dev expert needs before learners
    can find them, asked at the moment they commit rather than never.
 
-   WHY THIS EXISTS (and why it reverses a previous decision on purpose)
+   Why this exists (and why it reverses a previous decision on purpose)
    ───────────────────────────────────────────────────────────────────
    BecomeTeacher's docstring used to say, of the Skill track: "nothing new is
    COLLECTED here… the one-click design is deliberate — a marketplace listing
@@ -42,12 +42,12 @@ import { Field } from "./AuthKit";
    documents already use. With it, this form produces a LISTED expert in one
    request.
 
-   ⚠ The server re-checks these bytes with Pillow and refuses anything that
+   Note: The server re-checks these bytes with Pillow and refuses anything that
    merely CLAIMS to be an image, or whose real format disagrees with its
    declared type. The checks below are the friendly half; they are not the
    security boundary and must not be described as one.
 
-   VALIDATION HERE IS LOAD-BEARING, NOT BELT-AND-BRACES
+   Validation here is essential, not belt-and-braces
    ────────────────────────────────────────────────────
    `_provision_expert` catches ValidationError and persists whatever cleanly
    applied — "never block account creation on optional signup-time profile

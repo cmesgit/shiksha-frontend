@@ -4,7 +4,7 @@
 
 /* "1 document" / "3 documents", never "1 documents".
  *
- * ⚠ This exists because the count and its noun were being concatenated by hand
+ * Note: This exists because the count and its noun were being concatenated by hand
  * at six separate sites, and every one of them read "1 docs" / "1 views" /
  * "1 likes" on a library this young — the singular case is the COMMON case
  * here, not an edge case. Keeping the number and the noun in one function is

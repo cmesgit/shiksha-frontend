@@ -63,7 +63,7 @@ export function ExploreProvider({ children }) {
   const libRef = useRef(lib);
   useEffect(() => { libRef.current = lib; }, [lib]);
 
-  // ⚠ Save / Like / Follow all POST to IsAuthenticated endpoints
+  // Note: Save / Like / Follow all POST to IsAuthenticated endpoints
   // (documents/views.py ToggleSaveView, ToggleLikeView, FollowAuthorView), but
   // the controls render for anonymous visitors on /explore and /explore/browse,
   // which are AllowAny. So a logged-out click 401'd, apiClient's interceptor
@@ -81,7 +81,7 @@ export function ExploreProvider({ children }) {
     return false;
   }, [isAuthenticated, openAuth]);
 
-  /* ⚠ The request fires OUTSIDE the updater. These three used to call
+  /* Note: The request fires OUTSIDE the updater. These three used to call
      saveDocument / followAuthor / likeDocument *inside* `setLib(s => …)`,
      and StrictMode (on, see main.jsx) deliberately double-invokes updaters —
      so every click sent the write TWICE. Against the old blind-toggle

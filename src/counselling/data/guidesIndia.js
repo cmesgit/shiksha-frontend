@@ -1,5 +1,5 @@
 // Short, Shiksha-style India career guides (3–5 min reads), condensed from
-// MIDDLE 2.0, HIGH SECONDARY SCHOOL 2.0 (9–10), HIGHER SECONDARY SCHOOL 2.0
+// Middle 2.0, high secondary school 2.0 (9–10), higher secondary school 2.0
 // (11–12) and UG 2.0. Each chapter is one short page: a key takeaway, a few
 // short sections, one table or card set, and FAQs where useful.
 

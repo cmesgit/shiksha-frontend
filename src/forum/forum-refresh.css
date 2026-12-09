@@ -221,7 +221,7 @@
 @media(max-width:760px){
   .fm2-shell .fm2-wrap{padding-top:18px}
 
-  /* 🔴 forum.css hides `.fm2-sidebar` outright at this width, which left a
+  /* Note: forum.css hides `.fm2-sidebar` outright at this width, which left a
      phone with NO forum navigation at all — Categories, Spaces, Saved,
      Answer Queue and the dashboard were reachable only by typing the URL.
      The nav card comes back as a horizontal rail above the feed. The topic

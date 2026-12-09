@@ -12,14 +12,14 @@ import {
  * since launch, and the link 404'd. Terms §12 pointed at https://shikshacom.com
  * (the homepage) for it, so there was no policy anywhere on the site.
  *
- * ── READ BEFORE EDITING ──────────────────────────────────────────────────
+ * ── read before editing ──────────────────────────────────────────────────
  * Every factual claim below was checked against the models, views, Celery beat
  * schedule and settings — not assumed. If you change how the platform handles
  * data, change this page in the same commit. Four things are easy to get wrong:
  *
  *  1. Closing an account does NOT hard-delete anything today. It deactivates
  *     the account, revokes sessions and writes an AccountDeletionRequest with
- *     purge_after = +30 days — but NOTHING CONSUMES THAT ROW
+ *     purge_after = +30 days — but nothing consumes that row
  *     (accounts/settings_models.py:169; no task, command or beat entry).
  *     §14 says exactly that and no more. DeleteAccountView's own docstring
  *     claims a purge job runs; the docstring is wrong.

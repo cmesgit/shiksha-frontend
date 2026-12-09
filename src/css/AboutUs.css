@@ -1,5 +1,5 @@
 /* ============================================================================
-   SHIKSHACOM — ABOUT US PAGE
+   Shikshacom — about us page
    ----------------------------------------------------------------------------
    Extracted verbatim from the design handoff's AboutUs.jsx, where it shipped as
    a 30 kB template literal rendered through <style dangerouslySetInnerHTML>.
@@ -14,7 +14,7 @@
    ============================================================================ */
 
 /* ============================================================================
-   SHIKSHACOM — ABOUT US PAGE
+   Shikshacom — about us page
    Everything is scoped under .about-page and uses ap-* class names so it can
    never affect the global header, footer, navigation or other WordPress/Elementor
    widgets. Design tokens inherited from the Home & Course pages.
@@ -402,7 +402,7 @@
 .about-page .ap-feat p{font-size:13.5px;color:rgba(255,255,255,.85)}
 
 /* ============================================================================
-   5 · WHY CHOOSE SHIKSHACOM  (four premium feature cards)
+   5 · why choose shikshacom  (four premium feature cards)
    ============================================================================ */
 .about-page .ap-why{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .about-page .ap-wcard{position:relative;overflow:hidden;background:#fff;border:1px solid var(--ap-line);

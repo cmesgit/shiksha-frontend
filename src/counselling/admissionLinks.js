@@ -4,7 +4,7 @@
 // deep-link into the Admission in India directory, or keep the coming-soon
 // modal.
 //
-// WHY THIS EXISTS: the directory is NIRF 2025 top-50 **engineering**
+// Why this exists: the directory is NIRF 2025 top-50 **engineering**
 // institutions — that is all the bundle shipped. But the Colleges tab is on
 // every career detail page, including Medical, Law, Business and Civil
 // Services. Wiring the button unconditionally would send a prospective
