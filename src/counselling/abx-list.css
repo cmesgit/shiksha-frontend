@@ -134,7 +134,6 @@ html:has(.axl-page) { overflow-x: clip }
 .axl-pg-step:disabled { color: rgba(20,32,26,.4); cursor: default }
 .axl-gap { padding: 0 4px; font: 600 13px Poppins, sans-serif; color: rgba(20,32,26,.6) }
 .axl-pager-info { font: 500 12.5px Poppins, sans-serif; color: rgba(20,32,26,.72) }
-.axl-source { font: 500 12px/1.6 Poppins, sans-serif; color: rgba(20,32,26,.6); margin: 4px 0 0 }
 
 @media (max-width: 760px) {
   .axl-filterbtn { display: inline-flex }

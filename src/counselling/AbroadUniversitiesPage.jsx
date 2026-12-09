@@ -143,7 +143,6 @@ export default function AbroadUniversitiesPage() {
     patch(key, list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
   };
 
-  const edition = ABROAD_100[0].qsEdition;
 
   const flagOf = useMemo(() => {
     const m = new Map();
@@ -487,13 +486,6 @@ export default function AbroadUniversitiesPage() {
                   </div>
                 </nav>
               )}
-
-              {/* Provenance belongs on the page, not in a footnote nobody reads. */}
-              <p className="axl-source">
-                Source: QS World University Rankings {edition} and official university pages. Tuition is
-                shown with its evidence label and is not verified for every programme — always confirm
-                current details before applying.
-              </p>
             </div>
           </div>
         </main>
