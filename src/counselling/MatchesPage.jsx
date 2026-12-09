@@ -9,7 +9,8 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuthModal } from "../contexts/AuthModalContext";
-import { getCounsellors, getMatches } from "../api/counselling";
+import { getCounsellors, getMatches, getSlots } from "../api/counselling";
+import { StarIc } from "./ccIcons";
 import { submitContactMessage } from "../api/contentApi";
 import JoinCounsellorLink from "./JoinCounsellorLink";
 import CounsellingShell, { initialsOf, gradOf, matchPercent, EXPERIENCE_LABELS } from "./CounsellingShell";
@@ -139,39 +140,49 @@ export default function MatchesPage() {
     return () => { live = false; };
   }, [isAuthenticated, authLoading]);
 
+  // The board's "Available" badge, made true: the first real open slot in
+  // the next week, from the slots endpoint (same rule as the landing page).
+  const [nextFree, setNextFree] = useState({});
+  useEffect(() => {
+    if (!rows?.length) return undefined;
+    let live = true;
+    rows.forEach(({ counselor: c }) => getSlots(c.id, 7)
+      .then((r) => live && setNextFree((m) => ({ ...m, [c.id]: (r.slots || [])[0] || false })))
+      .catch(() => {}));
+    return () => { live = false; };
+  }, [rows]);
+
   const maxScore = mode === "matched" && rows?.length
     ? Math.max(...rows.map((r) => r.match_score || 0))
     : 0;
 
+  const goWizard = () => (isAuthenticated
+    ? navigate("/counselling/profile")
+    : openAuth({ reason: "counselling", next: "/counselling/profile" }));
+
+  // Markup is the v3 board's MATCHES / DIRECTORY block, element for element.
   return (
-    <CounsellingShell crumb=" / Counsellors" step="matches">
-      <div className="sc-h2row" style={{ marginTop: 0 }}>
+    <CounsellingShell crumb=" / Counsellors" step="matches" board>
+      <div className="sc-h2row" style={{ marginTop: "0" }}>
         <div>
           <h1 className="sc-h1">{mode === "matched" ? "Your recommended counsellors" : "Counsellor directory"}</h1>
-          <p className="sc-sub" style={{ marginBottom: 0 }}>
-            {mode === "matched"
-              ? "Ranked for your interests, stream and language — with the reasons shown."
-              : "Browse everyone. Complete your career profile to get ranked matches with a match score."}
-          </p>
         </div>
-        {mode === "directory" && (
-          <button className="sc-btn" onClick={() =>
-            isAuthenticated
-              ? navigate("/counselling/profile")
-              : openAuth({ reason: "counselling", next: "/counselling/profile" })
-          }>
-            Get my matches →
-          </button>
-        )}
       </div>
+      {mode !== "matched" && (
+        <div className="sc-matchbar">
+          <div><b>Get counsellors ranked for you</b><span>Build a quick career profile to see match scores and the reasons behind them.</span></div>
+          <button className="sc-btn sm" onClick={goWizard} style={{ borderRadius: "10px" }}>Build my profile →</button>
+        </div>
+      )}
 
       {error && <div className="sc-error">{error}</div>}
 
       {rows === null ? (
-        <div className="sc-grid2" style={{ marginTop: 18 }}>
-          {[0, 1, 2, 3].map((i) => <div key={i} className="sc-skel" style={{ height: 190 }} />)}
+        <div className="sc-grid3" style={{ marginTop: "18px" }}>
+          {[0, 1, 2].map((i) => <div key={i} className="sc-skel" style={{ height: 230 }} />)}
         </div>
       ) : rows.length === 0 ? (
+        // Not on the board, which always has demo counsellors to show.
         <div className="sc-empty" style={{ marginTop: 18 }}>
           Counsellors are onboarding right now — check back soon, or{" "}
           <Link to="/counselling/india" style={{ color: "#1b9c85", fontWeight: 700 }}>read the guides</Link>{" "}
@@ -180,43 +191,45 @@ export default function MatchesPage() {
           <JoinCounsellorLink />
         </div>
       ) : (
-        <div className="sc-grid2" style={{ marginTop: 18 }}>
-          {rows.map(({ counselor: c, match_score, reasons }) => {
+        <div className="sc-grid3" style={{ marginTop: "18px" }}>
+          {rows.map(({ counselor: c, match_score }) => {
             const pct = mode === "matched" ? matchPercent(match_score, maxScore) : null;
+            const free = nextFree[c.id];
             return (
-              <div key={c.id} className="sc-card sc-cslr">
-                <div className="sc-cslr-head">
-                  <span className="sc-avatar" style={{ background: gradOf(c.display_name) }}>
-                    {c.photo_url ? <img src={c.photo_url} alt="" /> : initialsOf(c.display_name)}
-                  </span>
-                  <div>
-                    <div className="sc-cslr-name">{c.display_name}</div>
-                    <div className="sc-cslr-meta">
-                      {EXPERIENCE_LABELS[c.years_experience] || "Counsellor"}
-                      {c.languages?.length ? ` · ${c.languages.join(", ")}` : ""}
-                      {Number(c.avg_rating) > 0 ? ` · ★ ${c.avg_rating}` : ""}
+              <div key={c.id} className="lms-cslr"><div className="lms-cslr-b sc-cslr">
+                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "8px" }}>
+                  <div className="sc-cslr-head">
+                    <span className="sc-avatar" style={{ background: gradOf(c.display_name) }}>
+                      {c.photo_url ? <img src={c.photo_url} alt="" /> : <span className="sc-interp">{initialsOf(c.display_name)}</span>}
+                    </span>
+                    <div>
+                      <div className="sc-cslr-name"><span className="sc-interp">{c.display_name}</span></div>
+                      <div className="sc-cslr-meta"><span className="sc-interp">{c.qualifications || EXPERIENCE_LABELS[c.years_experience] || "Counsellor"}</span></div>
                     </div>
                   </div>
                   {mode === "matched" && (
-                    <div className="sc-matchpct">
-                      {pct !== null ? <><b>{pct}%</b><span>match</span></> : <><b>New</b><span>match</span></>}
-                    </div>
+                    <div className="sc-matchpct"><b><span className="sc-interp">{pct !== null ? `${pct}%` : "New"}</span></b><span>match</span></div>
+                  )}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "14px", padding: "10px 0", borderTop: "1px solid rgba(18,45,30,.07)", borderBottom: "1px solid rgba(18,45,30,.07)" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                    <StarIc />
+                    <span style={{ font: "700 12.5px 'Poppins',sans-serif", color: "#14201a" }}><span className="sc-interp">{Number(c.avg_rating) > 0 ? Number(c.avg_rating).toFixed(1) : "New"}</span></span>
+                  </div>
+                  <span style={{ font: "400 11.5px 'Poppins',sans-serif", color: "#8a9e82" }}><span className="sc-interp">{c.session_count || 0}</span>+ sessions</span>
+                  {free !== undefined && (
+                    <span style={{ marginLeft: "auto", font: "600 10.5px 'Poppins',sans-serif", color: free ? "#0d7a67" : "#8a9e82", background: free ? "rgba(13,122,103,.09)" : "rgba(18,45,30,.05)", borderRadius: "100px", padding: "3px 9px", whiteSpace: "nowrap" }}>
+                      {free ? "Available" : "Booked up this week"}
+                    </span>
                   )}
                 </div>
                 <div className="sc-tags">
-                  {(c.specializations || []).slice(0, 4).map((s) => (
-                    <span key={s.id} className="sc-badge teal">{s.name}</span>
-                  ))}
+                  {(c.specializations || []).slice(0, 3).map((t) => <span key={t.id} className="sc-badge teal"><span className="sc-interp">{t.name}</span></span>)}
                 </div>
-                {reasons?.length > 0 && (
-                  <div className="sc-reasons">
-                    {reasons.slice(0, 3).map((r, i) => <div key={i} className="sc-reason">{r}</div>)}
-                  </div>
-                )}
                 <div className="sc-cslr-actions">
-                  <Link className="sc-btn green sm" to={`/counselling/counsellors/${c.id}`}>View profile & book</Link>
+                  <Link className="sc-btn green sm" to={`/counselling/counsellors/${c.id}`} style={{ borderRadius: "10px" }}>View profile &amp; book</Link>
                 </div>
-              </div>
+              </div></div>
             );
           })}
         </div>

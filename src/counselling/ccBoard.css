@@ -409,6 +409,9 @@
 .ccb.ccb .stu-rail-help-a{display:inline-block;font:700 12px 'Poppins',sans-serif;color:#8fd6c4;cursor:pointer;text-decoration:none}
 .ccb.ccb .stu-rail-help-a:hover{color:#b6ecdc}
 .ccb.ccb .ses-av.lg{width:52px;height:52px;font-size:18px;border-radius:14px}
+.ccb.ccb .hdash-seshd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.ccb.ccb .hdash-sestitle{font:900 20px/1 'Montserrat',sans-serif;color:#125027;letter-spacing:-.3px;margin:0}
+.ccb.ccb .hdash-sessub{font:400 12.5px/1.6 'Poppins',sans-serif;color:#8a9e82;margin:7px 0 0;max-width:560px;text-wrap:pretty}
 .ccb.ccb .ses-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin-bottom:20px;background:#fff;border:1px solid #d8e6c8;border-radius:12px;padding:13px 16px;box-shadow:0 1px 3px rgba(14,28,15,.05)}
 .ccb.ccb .ses-tabrow{display:flex;gap:0;flex-wrap:wrap;border-bottom:1.5px solid #e3ecdd;margin-bottom:18px}
 .ccb.ccb .ses-tab{display:inline-flex;align-items:center;gap:8px;padding:11px 4px;margin-bottom:-1.5px;border:none;background:none;border-bottom:2.5px solid transparent;font:600 14px 'Poppins',sans-serif;color:#8a9e82;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s}

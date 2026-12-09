@@ -287,7 +287,7 @@ export default function ProfileWizard() {
             <>
               {current.fields.map((f) => (
                 <div key={f.key} className="sc-field">
-                  <label className="sc-label">{f.label}</label>
+                  <label className="sc-label">{audience === "child" && f.parentLabel ? f.parentLabel : f.label}</label>
 
                   {f.type === "text" && (
                     <input className="sc-input" placeholder={f.placeholder || ""}

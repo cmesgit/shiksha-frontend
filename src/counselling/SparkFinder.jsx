@@ -22,13 +22,11 @@
 // intake endpoint as career_interest_ids, same as before.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { getSpecializations, saveIntake } from "../api/counselling";
 import CounsellingShell from "./CounsellingShell";
-import {
-  SPARK_PERSONAS, assertPersonaSpecsExist, hasFullDetail, toCareerKey,
-} from "./careerVocab";
+import { SPARK_PERSONAS, assertPersonaSpecsExist } from "./careerVocab";
 
 // Statement → the persona it scores for. Order is the v3 order: categories
 // are interleaved so no one persona's questions arrive in a block.
@@ -115,97 +113,105 @@ export default function SparkFinder() {
       }
 
       await saveIntake({ career_interest_ids: ids });
-      navigate("/counselling/path");
+      // As on the board: the result pre-picks the interests and opens the
+      // profile wizard, rather than jumping straight to a report.
+      navigate("/counselling/profile");
     } catch {
       setError("Couldn't save your answers — check your connection and try again.");
       setBusy(false);
     }
   };
 
-  const answer = (weight) => setAnswers([...answers, weight]);
-  const back = () => setAnswers(answers.slice(0, -1));
-  const restart = () => { setAnswers([]); setError(""); };
+  const answer = (weight) => { setAnswers([...answers, weight]); window.scrollTo(0, 0); };
+  const back = () => { setAnswers(answers.slice(0, -1)); window.scrollTo(0, 0); };
+  const restart = () => { setAnswers([]); setError(""); window.scrollTo(0, 0); };
 
+  const total = QUESTIONS.length;
+  const progress = `${Math.round((Math.min(step, total) / total) * 100)}%`;
+  const anyStream = /any/i.test(primary.persona.stream || "");
+
+  // Markup is the v3 board's SPARK FINDER block, element for element
+  // (inline styles as the board has them), styled by ccBoard.css.
   return (
-    <CounsellingShell crumb=" / Spark Finder">
-      <div className="sc-wizard">
-        <span className="sc-eyebrow">2-minute quiz</span>
-        <h1 className="sc-h1">Spark Finder</h1>
-        <p className="sc-sub">
-          Twelve statements, no right answers. Rate how much each one sounds
-          like you and we'll show you which kind of work fits — then turn it
-          into career interests on your profile.
-        </p>
-
-        <div className="sc-wizbar">
-          {QUESTIONS.map((_, i) => <i key={i} className={i < step ? "on" : ""} />)}
-        </div>
+    <CounsellingShell crumb=" / Spark Finder" board>
+      <div className="sc-spark">
         {error && <div className="sc-error">{error}</div>}
 
-        {!done ? (
+        {!done && (
           <>
-            <p className="sc-note sp-count">Question {step + 1} of {QUESTIONS.length}</p>
-            <div className="sc-card sp-qcard">
-              <p className="sp-q">{QUESTIONS[step][0]}</p>
-              <div className="sp-opts">
+            <div className="sc-spark-head">
+              <span className="sc-spark-badge">✦ Spark Finder</span>
+              <h1 className="sc-h1" style={{ margin: "12px 0 5px" }}>What kind of thinker are you?</h1>
+              <p className="sc-sub" style={{ margin: "0 auto", maxWidth: "480px" }}>12 honest taps. No right answers — just pick what feels most like you.</p>
+            </div>
+            <div className="sc-spark-card">
+              <div style={{ display: "flex", alignItems: "center", gap: "14px", marginBottom: "24px" }}>
+                <div style={{ flex: "1", height: "4px", background: "rgba(18,45,30,.08)", borderRadius: "100px", overflow: "hidden" }}>
+                  <div style={{ height: "100%", background: "linear-gradient(90deg,#1b9c85,#125027)", borderRadius: "100px", width: progress, transition: "width .35s cubic-bezier(.4,0,.2,1)" }} />
+                </div>
+                <div style={{ font: "600 12px 'Poppins',sans-serif", color: "#8a9e82", whiteSpace: "nowrap", flex: "none" }}>
+                  <span className="sc-interp">{`Question ${Math.min(step + 1, total)} of ${total}`}</span>
+                </div>
+              </div>
+              <div className="sc-spark-q" style={{ minHeight: "0" }}><span className="sc-interp">{QUESTIONS[step][0]}</span></div>
+              <div className="sc-spark-opts">
                 {OPTIONS.map(([label, sub, icon, cls, weight]) => (
-                  <button key={label} className={`sp-opt ${cls}`} onClick={() => answer(weight)}>
-                    <span className="sp-opt-icon">{icon}</span>
-                    <strong>{label}</strong>
-                    <em>{sub}</em>
+                  <button key={label} className={`sc-spark-opt ${cls}`} onClick={() => answer(weight)}>
+                    <span className="spark-ic"><span className="sc-interp">{icon}</span></span>
+                    <b><span className="sc-interp">{label}</span></b>
+                    <span className="spark-sub"><span className="sc-interp">{sub}</span></span>
                   </button>
                 ))}
               </div>
-            </div>
-            <div className="sc-wiznav">
-              <button className="sc-btn ghost" disabled={step === 0} onClick={back}>← Back</button>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "22px" }}>
+                {step > 0 && (
+                  <button className="sc-spark-backlink" style={{ marginTop: "0" }} onClick={back}>← Back</button>
+                )}
+                <div style={{ flex: "1" }} />
+                <div style={{ font: "400 12px 'Poppins',sans-serif", color: "#b0c0a8" }}>Tap any option to advance</div>
+              </div>
             </div>
           </>
-        ) : (
+        )}
+
+        {done && (
           <>
-            <div className="sc-card sp-result">
-              <span className="sp-result-emoji">{primary.persona.emoji}</span>
-              <span className="sc-eyebrow">You're mostly</span>
-              <h2 className="sp-result-label">{primary.persona.label}</h2>
-              <p className="sp-result-blurb">{primary.persona.blurb}</p>
+            <div className="sc-spark-head">
+              <span className="sc-spark-badge">✦ Spark Finder</span>
+            </div>
+            <div className="sc-spark-result">
+              <div style={{ width: "72px", height: "72px", borderRadius: "18px", background: "linear-gradient(135deg,#0e3f22,#1b9c85)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px", fontSize: "32px", lineHeight: "1" }}>
+                <span className="sc-interp">{primary.persona.emoji}</span>
+              </div>
+              <div style={{ font: "700 11px 'Poppins',sans-serif", color: "#0d7a67", letterSpacing: ".1em", textTransform: "uppercase", marginBottom: "8px" }}>Your spark type</div>
+              <div className="sc-spark-reslabel"><span className="sc-interp">{primary.persona.label}</span></div>
+              <p className="sc-spark-resblurb"><span className="sc-interp">{primary.persona.blurb}</span></p>
               {secondary && (
-                <p className="sc-note">
-                  With a strong streak of {secondary.persona.emoji} {secondary.persona.label}.
-                </p>
-              )}
-              <div className="sp-result-meta">
-                <div>
-                  <span className="cf-kvlabel">Stream this usually points at</span>
-                  <span className="cf-kvvalue">{primary.persona.stream}</span>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "rgba(13,122,103,.07)", border: "1px solid rgba(13,122,103,.18)", borderRadius: "100px", padding: "7px 16px", marginBottom: "22px" }}>
+                  <span style={{ font: "500 12.5px 'Poppins',sans-serif", color: "#0d7a67" }}>Also a streak of</span>
+                  <span style={{ font: "700 12.5px 'Poppins',sans-serif", color: "#0d7a67" }}>
+                    <span className="sc-interp">{`${secondary.persona.emoji} ${secondary.persona.label}`}</span>
+                  </span>
                 </div>
+              )}
+              <div style={{ height: "1px", background: "rgba(18,45,30,.07)", margin: "0 0 22px" }} />
+              <div className="sc-spark-reslead">Careers worth exploring</div>
+              <div className="sc-spark-chips">
+                {careers.map((c) => <span key={c} className="sc-spark-chip"><span className="sc-interp">{c}</span></span>)}
               </div>
-
-              <h3 className="cf-sec-h4">Careers this points at</h3>
-              <div className="sc-tags">
-                {careers.map((c) => (
-                  hasFullDetail(c) ? (
-                    <Link key={c} className="sc-chip sp-chip-link"
-                      to={`/counselling/careers/${encodeURIComponent(toCareerKey(c))}`}>
-                      {c} →
-                    </Link>
-                  ) : <span key={c} className="sc-chip">{c}</span>
-                ))}
+              <div className="sc-spark-streamnote">
+                <span className="sc-interp">{anyStream ? "Open to students from " : "Commonly studied in the "}</span>
+                <b><span className="sc-interp">{anyStream ? "any stream" : primary.persona.stream}</span></b>
+                <span className="sc-interp">{anyStream ? "" : " stream"}</span>
               </div>
-              <p className="sc-note sp-foot">
-                This is a nudge, not a verdict — it's based on twelve questions.
-                A counsellor will go much deeper.
-              </p>
+              <div className="sc-spark-actions">
+                <button className="sc-btn" onClick={useResult} disabled={busy}>
+                  {busy ? "Saving…" : "Use this to build my profile"}
+                </button>
+                <button className="sc-btn ghost" onClick={() => navigate("/counselling/india")}>Explore related guides</button>
+              </div>
+              <button className="sc-spark-backlink" onClick={restart}>↻ Retake the quiz</button>
             </div>
-
-            <div className="sc-wiznav sp-resnav">
-              <button className="sc-btn ghost" onClick={restart} disabled={busy}>Try again</button>
-              <button className="sc-btn green" onClick={useResult} disabled={busy}>
-                {busy ? "Saving…" : "Use these interests →"}
-              </button>
-            </div>
-            <p className="sc-note sp-foot">
-              Prefer to pick your own? <Link to="/counselling/profile">Build the full career profile →</Link>
-            </p>
           </>
         )}
       </div>

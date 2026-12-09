@@ -24,6 +24,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import useHeaderOffset from "./useHeaderOffset";
 import CounsellingShell from "./CounsellingShell";
 import { toCareerKey } from "./careerVocab";
 import { CAREER_DETAIL } from "./data/careerDetail";
@@ -36,31 +37,6 @@ const FROM = {
   "hub-abroad": { cfFrom: "hub", hubReg: "abroad" },
   path: { cfFrom: "", hubReg: "india" },
 };
-
-// The board's career header is sticky at top:0 and its tab strip at 66px —
-// under the board's own (non-fixed) header. Ours is position:fixed and
-// 72–118px tall (announcement bar, breakpoint, scrolled state), so both
-// would slide underneath it. Measure the live spacer, as AboutUs.jsx does,
-// and counselling.css adds it to both offsets via --cf-header-h.
-function useHeaderOffset(ref) {
-  useEffect(() => {
-    const root = ref.current;
-    const spacer = document.querySelector(".skn-spacer");
-    if (!root || !spacer) return undefined;
-    const apply = () => {
-      const h = Math.round(spacer.getBoundingClientRect().height);
-      if (h > 0) root.style.setProperty("--cf-header-h", `${h}px`);
-    };
-    apply();
-    if (!("ResizeObserver" in window)) {
-      window.addEventListener("resize", apply, { passive: true });
-      return () => window.removeEventListener("resize", apply);
-    }
-    const ro = new ResizeObserver(apply);
-    ro.observe(spacer);
-    return () => ro.disconnect();
-  }, [ref]);
-}
 
 export default function CareerDetailPage() {
   const { key } = useParams();
@@ -75,7 +51,8 @@ function CareerDetailReader({ careerSlug }) {
 
   const [st, setSt] = useState(() => ({
     careerFullTab: "overview",
-    collegeRegion: from.hubReg === "abroad" ? "abroad" : "india",
+    // The report passes the region whose report you were reading.
+    collegeRegion: (location.state?.region || from.hubReg) === "abroad" ? "abroad" : "india",
     viewedTabs: ["overview"],
     collegeTypeFilter: "All",
     collegeSort: "rank",
