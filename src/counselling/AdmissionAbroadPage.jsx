@@ -11,16 +11,12 @@
 // ── Every number on this screen is DERIVED ───────────────────────────
 // Nothing here is typed in from the board. The university and country
 // totals count `abroad100.js` / `abroadCountries.js` at render; the guide's
-// phase and topic counts come from the CMS over the wire. So the page
-// cannot drift from the data, and cannot claim what the data does not hold.
+// phase and topic counts come from the board's own guide/index.json
+// (public/abroad-guide/) — 16 phases, 697 topics, as the board prints.
+// Owner decision 2026-12-09: nothing on this screen comes from the CMS.
 //
-// Two places it therefore prints a different figure from the board, both
-// the "refuse a number the data cannot support" rule, not an oversight:
-//   * The board's GUIDE block says "16 phases and 697 topics". The imported
-//     guide has 17 phases — the board's 16 is only reachable by dropping a
-//     phase whose ~1,850 sections then land in the wrong chapter (see the
-//     manifest's note on PHASE 13) — and its own topic total is what the
-//     API reports, not 697.
+// One place it still differs from the board, by the "refuse a number the
+// data cannot support" rule:
 //   * The board draws a fourth browse tab, "Funding". There is no funding
 //     or scholarship field in abroad100.js — its read-me lists "confirmed
 //     scholarship" as explicitly out of scope — so a tab that silently
@@ -40,13 +36,12 @@ import AbroadNav from "./AbroadNav";
 import { ABROAD_100 } from "./data/abroad100";
 import { ABROAD_COUNTRIES } from "./data/abroadCountries";
 import { EXTRA_FLAGS, areasOf, countrySlug, fundingLabel, fundingOf, uniSlug } from "./data/abroadFacets";
-import { getGuide } from "../api/guidesApi";
+import { guidePath, loadGuideIndex } from "./abroadGuide";
 
 const DIRECTORY = "/admission/abroad/universities";
 const COUNTRIES = "/admission/abroad/countries";
 // The board's destOrder, verbatim.
 const DEST_ORDER = ["United States", "United Kingdom", "Canada", "Australia", "Germany", "Ireland"];
-const GUIDE_SLUG = "study-abroad";
 
 // The board labels these "USA" and "UK", not the dataset's full names, and
 // closes with a rank cut rather than a sixth country.
@@ -76,13 +71,14 @@ const BROWSE_TABS = [
 // which is why Funding, at two, has none.
 const FACET_PREVIEW = 4;
 
+// The board's STEPS, verbatim — each opens its guide phase (the third field).
 const STEPS = [
-  ["Choose your course", "Match your academic background and career goals to the right programme and study level."],
-  ["Pick a destination", "Compare countries on cost, intakes, visa rules, work rights and career outcomes."],
-  ["Shortlist universities", "Use rankings, course content, fees and entry requirements to build a balanced list."],
-  ["Check eligibility & tests", "Confirm grades, IELTS/TOEFL/PTE, GRE/GMAT and documents for each programme."],
-  ["Apply & fund", "Submit SOPs, LORs and applications; plan scholarships, loans and proof of funds."],
-  ["Visa & travel", "Accept your offer, apply for the student visa and prepare to move."],
+  ["Choose your course", "Match your academic background and career goals to the right programme and study level.", 3],
+  ["Pick a destination", "Compare countries on cost, intakes, visa rules, work rights and career outcomes.", 4],
+  ["Shortlist universities", "Use rankings, course content, fees and entry requirements to build a balanced list.", 5],
+  ["Check eligibility & tests", "Confirm grades, IELTS/TOEFL/PTE, GRE/GMAT and documents for each programme.", 6],
+  ["Apply & fund", "Submit SOPs, LORs and applications; plan scholarships, loans and proof of funds.", 7],
+  ["Visa & travel", "Accept your offer, apply for the student visa and prepare to move.", 9],
 ];
 
 // Inline, not an icon package — this app has no icon dependency beyond its
@@ -136,16 +132,10 @@ export default function AdmissionAbroadPage() {
   const [region, setRegion] = useState("Worldwide");
   const [guide, setGuide] = useState(null);
 
-  // The guide's phase list and per-phase topic counts come from the CMS, so
-  // the "complete guide" block can never disagree with what the reader opens.
+  // The board's own guide index (16 phases, 697 sections) — not the CMS.
   useEffect(() => {
     let alive = true;
-    // getGuide returns {status, guide}, NOT the guide — unwrapping it wrong
-    // makes `chapters` undefined, which hides the whole block silently
-    // rather than erroring.
-    getGuide(GUIDE_SLUG)
-      .then((res) => alive && setGuide(res && res.status === "ok" ? res.guide : false))
-      .catch(() => alive && setGuide(false));
+    loadGuideIndex().then((gi) => alive && setGuide(gi));
     return () => { alive = false; };
   }, []);
 
@@ -228,8 +218,10 @@ export default function AdmissionAbroadPage() {
   const qs = params.toString();
   if (qs) return <Navigate to={`${DIRECTORY}?${qs}`} replace />;
 
-  const phases = guide && guide.chapters ? guide.chapters : [];
-  const topics = phases.reduce((n, c) => n + (c.section_count || 0), 0);
+  // board guideNote / guideTiles / featureStrip, from guide/index.json.
+  const phases = Array.isArray(guide) ? guide : [];
+  const topics = phases.reduce((n, p) => n + p.sections.length, 0);
+  const firstPhase = phases[0] ? phases[0].n : 1;
 
   return (
     <CounsellingShell nav={<AbroadNav current="home" />}>
@@ -290,7 +282,7 @@ export default function AdmissionAbroadPage() {
             <small>Across {facets.region.length} world regions</small>
           </span>
         </Link>
-        <Link className="ab2-stat" to={`/counselling/guides/${GUIDE_SLUG}`}>
+        <Link className="ab2-stat" to={guidePath(firstPhase, 0)}>
           <span className="ab2-stat-ic">{IcBook}</span>
           <span>
             <b>{topics ? `${topics.toLocaleString()} guide topics` : "Study abroad guide"}</b>
@@ -440,9 +432,9 @@ export default function AdmissionAbroadPage() {
           Six steps from choosing a course to landing on campus. Tap a step to read the full guide.
         </p>
         <ol className="ab2-steps">
-          {STEPS.map(([title, detail], i) => (
+          {STEPS.map(([title, detail, n], i) => (
             <li key={title}>
-              <Link to={`/counselling/guides/${GUIDE_SLUG}`}>
+              <Link to={guidePath(n, 0)}>
                 <span className="ab2-step-n">{i + 1}</span>
                 <span className="ab2-step-t">{title}</span>
                 <span className="ab2-step-d">{detail}</span>
@@ -463,16 +455,15 @@ export default function AdmissionAbroadPage() {
                 study abroad to scholarships, visas and course-wise guidance.
               </p>
             </div>
-            <Link className="ab2-allink" to={`/counselling/guides/${GUIDE_SLUG}`}>Start reading →</Link>
+            <Link className="ab2-allink" to={guidePath(firstPhase, 0)}>Start reading →</Link>
           </div>
           <div className="ab2-phases">
-            {phases.slice(0, 8).map((c) => (
-              <Link key={c.slug} className="ab2-phase"
-                    to={`/counselling/guides/${GUIDE_SLUG}?chapter=${c.slug}`}>
-                <span className="ab2-phase-n">{c.number}</span>
+            {phases.slice(0, 8).map((p) => (
+              <Link key={p.n} className="ab2-phase" to={guidePath(p.n, 0)}>
+                <span className="ab2-phase-n">{p.n}</span>
                 <span className="ab2-phase-tx">
-                  <b>{String(c.title).replace(/^\d+:\s*/, "")}</b>
-                  <small>{c.section_count} topics</small>
+                  <b>{p.title}</b>
+                  <small>{p.sections.length} topics</small>
                 </span>
               </Link>
             ))}

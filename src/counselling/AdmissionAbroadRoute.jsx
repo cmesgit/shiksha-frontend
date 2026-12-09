@@ -38,6 +38,7 @@ const AbroadUniversitiesPage = lazy(() => import("./AbroadUniversitiesPage"));
 const AbroadCountryPage = lazy(() => import("./AbroadCountryPage"));
 const AbroadUniversityDetailPage = lazy(() => import("./AbroadUniversityDetailPage"));
 const AbroadComparePage = lazy(() => import("./AbroadComparePage"));
+const AbroadGuidePage = lazy(() => import("./AbroadGuidePage"));
 
 // Every Admission Abroad screen goes through THIS component, chosen by the
 // `screen` prop, so the flag keeps exactly one gate. Adding a second route
@@ -50,6 +51,7 @@ const SCREENS = {
   country: AbroadCountryPage,       // one destination, /countries/:slug
   university: AbroadUniversityDetailPage, // one university, /universities/:slug
   compare: AbroadComparePage,       // the sticky bar's "Compare now"
+  guide: AbroadGuidePage,           // the board's own guide, /guide/:n/:i
 };
 
 const CENTRED = {

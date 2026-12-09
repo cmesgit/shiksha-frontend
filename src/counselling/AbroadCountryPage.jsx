@@ -14,29 +14,19 @@
 //   · four fact cards · "QS-ranked universities in X" · IN THIS GUIDE
 //   · the rankings/currency footnote
 //
-// ── Two data gaps, deliberately VISIBLE rather than papered over ─────
-// 1. THE FACT CARDS. The board fills all four. `abroadCountries.js` carries
-//    only `intakes` — the UK's text on the board is that field verbatim, so
-//    the board is reading the same dataset with three more columns. `cost`,
-//    `visa` and `work` do not exist on any of the 56 entries.
-//    Rather than hide the cards (which would quietly redesign the page) or
-//    invent text (which on visa and work rules would be actively harmful),
-//    each renders a named "not published yet" state. A missing field should
-//    look missing, and these three are a content task.
-//
-// 2. THE "IN THIS GUIDE" RAIL. The board lists the country's 16-section
-//    guide — Country Overview, Education System, … Who Should Consider X.
-//    That content exists: it is chapter 13 of the Study Abroad guide, 1,850
-//    sections covering ~53 destinations. It is NOT addressable per country.
-//    Only 22 of those destinations kept a parseable header through the
-//    import (13.1, 13.5, 13.22… the numbering jumps), so there is no
-//    reliable boundary to slice on, and the chapter is a 1.9 MB payload that
-//    must not be fetched to render one country anyway. The fix is upstream:
-//    split chapter 13 into per-country chapters at import time, which needs
-//    the source document to mark every country the same way. Until then the
-//    rail links to the chapter rather than faking a per-country index.
+// ── Board data, not CMS (owner decision 2026-12-09) ──────────────────
+// The four fact cards and the hero blurb read the board's own
+// countries/index.json (why · intakes · cost · visa · work), and IN THIS
+// GUIDE renders the board's countries/<slug>.json — its sections, each a
+// list of questions that open to answers — exactly as the board's COUNTRY
+// view does (secNav, "Jump to section" select, prev/next). Both files are
+// copied verbatim into public/abroad-countries/. Like the board, a fact with
+// no text is left out rather than drawn empty (Canada has no intakes line).
+// The older notes — three fact cards "not published yet", and an "In this
+// guide" that linked to a CMS chapter — described the CMS-era page.
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { blocksView, loadCountryGuide, loadCountryIndex } from "./abroadGuide";
 import useCounsellorCtaAction from "./useCounsellorCtaAction";
 import { Link, Navigate, useParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
@@ -48,7 +38,6 @@ import { countrySlug, uniSlug } from "./data/abroadFacets";
 
 const COUNTRIES = "/admission/abroad/countries";
 const UNIVERSITIES = "/admission/abroad/universities";
-const GUIDE_CHAPTER = "/counselling/guides/study-abroad?chapter=13-country-wise-education-guide";
 
 const Ic = ({ d }) => (
   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
@@ -85,6 +74,22 @@ export default function AbroadCountryPage() {
   const { slug } = useParams();
   const [helpOpen, setHelpOpen] = useState(false);
   const talkToCounsellor = useCounsellorCtaAction(() => setHelpOpen(true));
+  // Keyed by slug, so moving to another country never shows the last one's
+  // guide for a frame and needs no reset inside the effect.
+  const [loaded, setLoaded] = useState({});   // slug → {board, guide}
+  const [secBySlug, setSecBySlug] = useState({});
+
+  useEffect(() => {
+    if (!slug || loaded[slug]) return undefined;
+    let alive = true;
+    Promise.all([loadCountryIndex(), loadCountryGuide(slug)]).then(([idx, g]) => {
+      if (alive) setLoaded((m) => ({ ...m, [slug]: { board: idx.find((c) => c.slug === slug) || {}, guide: g } }));
+    });
+    return () => { alive = false; };
+  }, [slug, loaded]);
+  const board = loaded[slug] ? loaded[slug].board : null;  // countries/index.json record
+  const guide = loaded[slug] ? loaded[slug].guide : null;  // countries/<slug>.json
+  const sec = secBySlug[slug] || 0;
 
   const country = useMemo(
     () => ABROAD_COUNTRIES.find((c) => countrySlug(c) === slug),
@@ -115,6 +120,15 @@ export default function AbroadCountryPage() {
   const rankLabel = (r) =>
     !r.ranked ? "NR" : `${tiedRanks.get(r.qsRank) > 1 ? "=" : "#"}${r.qsRank}`;
 
+  // board ct.secNav / goSec: one section open at a time, scroll to top.
+  const secs = (guide && guide.sections) || [];
+  const ci = Math.min(sec, Math.max(0, secs.length - 1));
+  const cur = secs[ci];
+  const goSec = (i) => {
+    setSecBySlug((m) => ({ ...m, [slug]: i }));
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch { /* old browsers */ }
+  };
+
   return (
     <CounsellingShell nav={<AbroadNav current="countries" />}>
       <nav className="ac-crumb" aria-label="Breadcrumb">
@@ -129,7 +143,7 @@ export default function AbroadCountryPage() {
         <span className="abc-flag" aria-hidden="true">{country.flag}</span>
         <div className="abc-hero-tx">
           <h1 className="abc-h1">Study in {country.name}</h1>
-          {country.blurb && <p className="abc-blurb">{country.blurb}</p>}
+          {(board?.why || country.blurb) && <p className="abc-blurb">{board?.why || country.blurb}</p>}
         </div>
         <button className="abc-cta" onClick={talkToCounsellor}>Talk to a counsellor</button>
       </header>
@@ -143,20 +157,15 @@ export default function AbroadCountryPage() {
       />
 
       <div className="abc-facts">
-        {FACTS.map((f) => {
-          const value = country[f.key];
-          return (
-            <section key={f.key} className={`abc-fact${value ? "" : " empty"}`}>
-              <h2 className="abc-fact-h">
-                <span className="abc-fact-ic">{f.icon}</span>
-                {f.label}
-              </h2>
-              {value
-                ? <p>{value}</p>
-                : <p className="abc-missing">Not published yet for {country.name}.</p>}
-            </section>
-          );
-        })}
+        {FACTS.filter((f) => board?.[f.key]).map((f) => (
+          <section key={f.key} className="abc-fact">
+            <h2 className="abc-fact-h">
+              <span className="abc-fact-ic">{f.icon}</span>
+              {f.label}
+            </h2>
+            <p>{board[f.key]}</p>
+          </section>
+        ))}
       </div>
 
       <section className="abc-unis">
@@ -187,22 +196,54 @@ export default function AbroadCountryPage() {
         )}
       </section>
 
-      {/* The board puts the country's 16-section guide here. See the header
-          comment: chapter 13 is not addressable per country yet, so this
-          links to the chapter rather than drawing a rail that cannot be
-          filled. */}
-      <section className="abc-guide">
-        <h2 className="abc-h2">In this guide</h2>
-        <p className="abc-missing">
-          The full country-by-country guide — education system, study options, admission,
-          English requirements, costs, scholarships, visa, work rights and life after
-          graduation — is published as one chapter covering every destination. A
-          per-destination index for {country.name} is not available yet.
-        </p>
-        <Link className="abc-guide-link" to={GUIDE_CHAPTER}>
-          Open the country-wise education guide →
-        </Link>
-      </section>
+      {/* IN THIS GUIDE — the board's COUNTRY view, from countries/<slug>.json. */}
+      {!guide && <div className="abg-skel abc-guide-skel" />}
+      {guide && secs.length > 0 && (
+        <div className="abg-wrap">
+          <nav aria-label="Guide sections" className="abg-side abc-side">
+            <h2 className="abc-side-h">In this guide</h2>
+            <div className="abc-side-list">
+              {secs.map((x, i) => (
+                <button type="button" key={i} className={`abc-side-btn${i === ci ? " on" : ""}`}
+                        onClick={() => goSec(i)}>{x.title}</button>
+              ))}
+            </div>
+          </nav>
+          <div className="abg-main">
+            <label className="abg-sel abc-sel">Jump to section
+              <select value={String(ci)} onChange={(e) => goSec(+e.target.value)}>
+                {secs.map((x, i) => <option key={i} value={String(i)}>{x.title}</option>)}
+              </select>
+            </label>
+            <section className="abc-guidecard">
+              <h2 className="abc-guide-h">{cur ? cur.title : ""}</h2>
+              <div className="abc-qas">
+                {(cur ? cur.qa : []).map((x, k) => (
+                  <details key={`${ci}-${k}`} className="abc-qa">
+                    <summary><span className="abc-chev" aria-hidden="true">›</span>{x.q}</summary>
+                    <div className="abg-prose abc-qa-body">
+                      {blocksView(x.blocks).map((b, j) => {
+                        if (b.kind === "h") return <h3 key={j}>{b.text}</h3>;
+                        if (b.kind === "ul") return <ul key={j}>{b.items.map((li, n) => <li key={n}>{li}</li>)}</ul>;
+                        if (b.kind === "p") return <p key={j}>{b.text}</p>;
+                        return null; // the board's country template draws no tables
+                      })}
+                    </div>
+                  </details>
+                ))}
+              </div>
+              <div className="abc-pager">
+                <button type="button" className="abg-nav" disabled={ci <= 0}
+                        style={{ visibility: ci > 0 ? "visible" : "hidden" }}
+                        onClick={() => ci > 0 && goSec(ci - 1)}>‹ {ci > 0 ? secs[ci - 1].title : ""}</button>
+                <button type="button" className="abg-nav" disabled={ci >= secs.length - 1}
+                        style={{ visibility: ci < secs.length - 1 ? "visible" : "hidden" }}
+                        onClick={() => ci < secs.length - 1 && goSec(ci + 1)}>{ci < secs.length - 1 ? secs[ci + 1].title : ""} ›</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
 
       <p className="ab-source">
         Rankings: QS World University Rankings {ABROAD_100[0].qsEdition}. Course and fee

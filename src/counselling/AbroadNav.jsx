@@ -30,6 +30,9 @@
 // reader. `Talk to counsellor` has no Navbar equivalent and is kept.
 //
 // ── Guide ────────────────────────────────────────────────────────────
+// 2026-12-09: now the board's OWN guide (AbroadGuidePage, /admission/abroad/
+// guide/:n/:i) — owner decision "ignore CMS". The history below is why it
+// used to point at the CMS guide:
 // Points at the CMS guide "Study Abroad — Admissions Handbook"
 // (/counselling/guides/study-abroad), the exact twin of the India side's
 // "Study in India — Admissions Handbook". There is NO Guide artboard — the
@@ -60,7 +63,7 @@ const ABROAD_TABS = [
   ["home", "Home", "/admission/abroad"],
   ["universities", "Universities", "/admission/abroad/universities"],
   ["countries", "Countries", "/admission/abroad/countries"],
-  ["guide", "Guide", "/counselling/guides/study-abroad"],
+  ["guide", "Guide", "/admission/abroad/guide/1/0"],
 ];
 
 export default function AbroadNav({ current = "" }) {

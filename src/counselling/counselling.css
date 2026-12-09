@@ -1762,7 +1762,8 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
 .abu-cta-row { display: flex; gap: 10px; flex-wrap: wrap }
 
 .abu-admcards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 16px }
-.abu-admcard { border: 1px solid rgba(18,45,30,.1); border-radius: 10px; padding: 12px 14px }
+.abu-admcard { display: block; border: 1px solid rgba(18,45,30,.1); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: inherit }
+.abu-admcard:hover { border-color: #0d7f50; text-decoration: none }
 .abu-admcard b { display: block; font: 700 13px 'Montserrat', sans-serif; color: #0e2a18; margin-bottom: 4px }
 .abu-admcard p { margin: 0; font: 400 12px/1.5 'Poppins', sans-serif; color: rgba(20,32,26,.6) }
 .abu-callout { background: #ebf5e8; border-radius: 10px; padding: 14px 16px; font: 400 13px/1.6 'Poppins', sans-serif;
@@ -2185,3 +2186,75 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
 /* …and its reading-progress bar is fixed at top:0 of the window, which is
    behind our fixed header; run it along the header's bottom edge instead. */
 .ccb.ccb .art .art-prog { top: var(--cf-header-h, 78px) }
+
+/* ── Admission Abroad · GUIDE (AbroadGuidePage) and the country page's
+   IN THIS GUIDE — the Admission Abroad board's GUIDE / COUNTRY views, its
+   own numbers (ab-prose, ab-skel, ab-guide-side/sel, ab-qa). Board data,
+   not CMS (owner decision 2026-12-09). ───────────────────────────────── */
+.abg-hero { margin: 0 0 20px; padding: clamp(22px,3vw,30px) clamp(16px,3.5vw,28px); border: 1px solid rgba(18,45,30,.06); border-radius: 18px;
+  background-color: #fbfcfb; background-image: radial-gradient(700px 360px at 92% 0%, rgba(34,139,96,.14), transparent 70%), radial-gradient(520px 300px at 0% 100%, rgba(255,166,77,.18), transparent 70%), linear-gradient(90deg, rgba(255,255,255,.75), transparent 22%) }
+.abg-kicker { font: 700 12px 'Poppins', sans-serif; color: #8A4300; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px }
+.abg-h1 { font: 800 clamp(24px,3vw,34px) 'Poppins', sans-serif; color: #125027; margin: 0 0 6px; letter-spacing: -.6px }
+.abg-sub { font: 500 13.5px 'Poppins', sans-serif; color: rgba(20,32,26,.72); margin: 0 }
+.abg-wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 16px }
+.abg-side { flex: 1 1 260px; min-width: 0; background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 16px; padding: 14px;
+  position: sticky; top: calc(var(--cf-header-h, 78px) + 12px); max-height: calc(100vh - var(--cf-header-h, 78px) - 40px); overflow-y: auto }
+.abg-phase { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 9px 8px; border: none; border-radius: 9px; cursor: pointer;
+  font: 600 13px/1.35 'Poppins', sans-serif; background: transparent; color: #14201a; text-decoration: none }
+.abg-phase:hover { background: #f4f7f4; text-decoration: none }
+.abg-phase.on { font-weight: 700; background: #eaf5ee; color: #125027 }
+.abg-phase-n { width: 26px; height: 26px; border-radius: 8px; background: #f1f5f2; color: #125027; font: 800 11px 'Poppins', sans-serif;
+  display: flex; align-items: center; justify-content: center; flex: none }
+.abg-phase.on .abg-phase-n { background: #125027; color: #fff }
+.abg-secs { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 8px 34px; border-left: 2px solid #e4eee7; padding-left: 8px }
+.abg-sec { text-align: left; padding: 6px 8px; border: none; border-radius: 7px; cursor: pointer; font: 500 12.5px/1.35 'Poppins', sans-serif; background: transparent; color: rgba(20,32,26,.78) }
+.abg-sec.on { font-weight: 700; background: #f4f7f4; color: #125027 }
+.abg-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px }
+.abg-sel { display: none; gap: 8px; flex-wrap: wrap }
+.abg-sel label, label.abg-sel { flex: 1 1 200px; flex-direction: column; gap: 4px; font: 600 12px 'Poppins', sans-serif; color: rgba(20,32,26,.72) }
+.abg-sel label { display: flex }
+.abg-sel select { width: 100%; min-width: 0; max-width: 100%; padding: 10px 12px; border: 1px solid rgba(18,45,30,.2); border-radius: 10px; font: 500 13.5px 'Poppins', sans-serif; background: #fff; color: #14201a }
+.abg-art { background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 16px; padding: clamp(20px,3vw,34px) }
+.abg-seclabel { font: 700 11.5px 'Poppins', sans-serif; color: #0d7f50; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px }
+.abg-h2 { font: 800 clamp(20px,2.4vw,26px)/1.25 'Poppins', sans-serif; margin: 0 0 16px; color: #0f4a2a; letter-spacing: -.4px }
+.abg-skel { height: 200px; border-radius: 12px; background: linear-gradient(90deg, #eef3ee 25%, #f7faf7 50%, #eef3ee 75%); background-size: 200% 100%; animation: abgsk 1.2s infinite }
+@keyframes abgsk { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { .abg-skel { animation: none } }
+.abg-prose p { margin: 0 0 12px; font: 400 14px/1.75 'Poppins', sans-serif; color: rgba(20,32,26,.82); text-wrap: pretty }
+.abg-prose h3 { margin: 22px 0 8px; font: 700 15.5px/1.4 'Poppins', sans-serif; color: #0f4a2a }
+.abg-prose ul { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px }
+.abg-prose li { font: 400 13.5px/1.6 'Poppins', sans-serif; color: rgba(20,32,26,.82) }
+.abg-table { border: 1px solid rgba(18,45,30,.12); border-radius: 12px; overflow-x: auto; margin: 0 0 16px }
+.abg-table table { width: 100%; border-collapse: collapse; font: 500 13px/1.5 'Poppins', sans-serif }
+.abg-table thead tr { background: #f4f7f4; text-align: left }
+.abg-table th { padding: 10px 14px; font: 700 11px 'Poppins', sans-serif; color: rgba(20,32,26,.72); text-transform: uppercase; letter-spacing: .05em }
+.abg-table tbody tr { border-top: 1px solid rgba(18,45,30,.08) }
+.abg-table td { padding: 10px 14px; color: #14201a }
+.abg-pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(18,45,30,.08); flex-wrap: wrap }
+.abg-nav { padding: 10px 16px; border-radius: 10px; font: 700 12.5px 'Poppins', sans-serif; max-width: 48%; text-align: left; border: 1.5px solid #125027; background: #fff; color: #125027; cursor: pointer }
+.abg-nav:disabled { border-color: rgba(18,45,30,.12); color: rgba(20,32,26,.35); cursor: default }
+.abg-help { background: #125027; border-radius: 16px; padding: 20px 22px; color: #fff; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between }
+.abg-help span { font: 500 14px/1.55 'Poppins', sans-serif }
+.abg-help button { padding: 10px 20px; font: 700 13px 'Poppins', sans-serif; color: #125027; background: #fff; border: none; border-radius: 9px; cursor: pointer }
+/* country page: IN THIS GUIDE (board COUNTRY view) */
+.abc-guide-skel { height: 240px; margin-bottom: 16px }
+label.abc-sel { flex: none }
+.abc-side { flex: 1 1 230px; max-height: none; overflow: visible }
+.abc-side-h { font: 800 12px 'Poppins', sans-serif; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .08em; color: rgba(20,32,26,.7) }
+.abc-side-list { display: flex; flex-direction: column; gap: 2px }
+.abc-side-btn { text-align: left; padding: 8px 10px; border: none; border-radius: 8px; cursor: pointer; font: 500 13px/1.35 'Poppins', sans-serif; background: transparent; color: #14201a }
+.abc-side-btn.on { font-weight: 700; background: #eaf5ee; color: #125027 }
+.abc-guidecard { background: #fff; border: 1px solid rgba(18,45,30,.1); border-radius: 16px; padding: clamp(18px,2.6vw,28px) }
+.abc-guide-h { font: 700 19px 'Poppins', sans-serif; margin: 0 0 14px; color: #0f4a2a }
+.abc-qas { display: flex; flex-direction: column; gap: 8px }
+.abc-qa { border: 1px solid rgba(18,45,30,.1); border-radius: 12px; background: #fff }
+.abc-qa > summary { display: flex; gap: 10px; align-items: center; padding: 14px 16px; font: 600 14px/1.4 'Poppins', sans-serif; color: #14201a; list-style: none; cursor: pointer }
+.abc-qa > summary::-webkit-details-marker { display: none }
+.abc-chev { display: inline-block; width: 10px; flex: none; color: #0d7f50; font-weight: 800; transition: transform .15s }
+.abc-qa[open] > summary .abc-chev { transform: rotate(90deg) }
+.abc-qa-body { padding: 0 16px 6px 36px }
+.abc-pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: wrap }
+@media (max-width: 760px) {
+  .abg-side { display: none !important }
+  .abg-sel { display: flex }
+}

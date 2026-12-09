@@ -40,6 +40,7 @@
 import React, { useMemo, useState } from "react";
 import CounsellorCta from "./CounsellorCta";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { guidePath } from "./abroadGuide";
 import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
 import AdmissionHelpModal from "./AdmissionHelpModal";
@@ -66,11 +67,12 @@ const FEES_INTRO =
 // Same four cards, same one-line blurbs, on both universities the board was
 // driven on — this is the board's generic admission-planning copy, not
 // something to vary per school.
+// Each opens its phase of the board's own guide (board admCards: 6, 7, 8, 9).
 const ADMISSION_CARDS = [
-  ["Eligibility & requirements", "Academic, language-test and document requirements explained."],
-  ["Application process", "SOPs, LORs, CVs, portfolios, deadlines and interviews."],
-  ["Scholarships & funding", "Scholarships, education loans and proof of funds."],
-  ["Student visa", "Offer acceptance, visa documents, biometrics and arrival."],
+  ["Eligibility & requirements", "Academic, language-test and document requirements explained.", 6],
+  ["Application process", "SOPs, LORs, CVs, portfolios, deadlines and interviews.", 7],
+  ["Scholarships & funding", "Scholarships, education loans and proof of funds.", 8],
+  ["Student visa", "Offer acceptance, visa documents, biometrics and arrival.", 9],
 ];
 
 const FactRow = ({ label, value, href }) => (
@@ -244,7 +246,7 @@ export default function AbroadUniversityDetailPage() {
                     Official fee source ↗
                   </a>
                 )}
-                <Link className="sc-btn ghost" to="/counselling/guides/study-abroad?chapter=8-scholarships-financial-planning">
+                <Link className="sc-btn ghost" to={guidePath(8, 0)}>
                   Scholarships &amp; financial planning →
                 </Link>
               </div>
@@ -256,11 +258,11 @@ export default function AbroadUniversityDetailPage() {
               <h2>Admission planning</h2>
               <p>{row.applying}</p>
               <div className="abu-admcards">
-                {ADMISSION_CARDS.map(([title, blurb]) => (
-                  <div key={title} className="abu-admcard">
+                {ADMISSION_CARDS.map(([title, blurb, n]) => (
+                  <Link key={title} className="abu-admcard" to={guidePath(n, 0)}>
                     <b>{title}</b>
                     <p>{blurb}</p>
-                  </div>
+                  </Link>
                 ))}
               </div>
               {country && (

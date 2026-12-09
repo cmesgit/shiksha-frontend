@@ -648,6 +648,10 @@ function App() {
         {/* The sticky compare bar's "Compare now" — same gate as every
             other abroad screen. */}
         <Route path="/admission/abroad/compare"       element={<Page><AdmissionAbroad screen="compare" /></Page>} />
+        {/* The board's own study-abroad guide (its GUIDE view) — same gate. */}
+        <Route path="/admission/abroad/guide"          element={<Page><AdmissionAbroad screen="guide" /></Page>} />
+        <Route path="/admission/abroad/guide/:n"       element={<Page><AdmissionAbroad screen="guide" /></Page>} />
+        <Route path="/admission/abroad/guide/:n/:i"    element={<Page><AdmissionAbroad screen="guide" /></Page>} />
         <Route path="/admission/india/all"            element={<Page><AdmissionIndiaAll /></Page>} />
         {/* One institution. Route param is the directory position (`pos` in
             admissionIndia.json, the old nirf980 `listRank`), not a name slug —
