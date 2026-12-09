@@ -648,9 +648,9 @@ function App() {
             other abroad screen. */}
         <Route path="/admission/abroad/compare"       element={<Page><AdmissionAbroad screen="compare" /></Page>} />
         <Route path="/admission/india/all"            element={<Page><AdmissionIndiaAll /></Page>} />
-        {/* One institution. Route param is `listRank` (nirf980.js's own
-            unique integer), not a name slug — 980 rows have near-collisions
-            a derived slug can't be trusted against. */}
+        {/* One institution. Route param is the directory position (`pos` in
+            admissionIndia.json, the old nirf980 `listRank`), not a name slug —
+            980 rows have near-collisions a derived slug can't be trusted against. */}
         <Route path="/admission/india/all/:rank"      element={<Page><AdmissionIndiaDetail /></Page>} />
         {/* The sticky compare bar's "Compare now". */}
         <Route path="/admission/india/compare"        element={<Page><AdmissionIndiaCompare /></Page>} />
