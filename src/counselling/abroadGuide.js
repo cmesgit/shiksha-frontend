@@ -1,3 +1,4 @@
+import { useEffect as useEffectH, useState as useStateH } from "react";
 // The Admission Abroad board's own study-abroad guide — shared by the guide
 // reader (AbroadGuidePage) and every screen that links into it (home's
 // steps / guide teaser / stats strip, the university page's planning cards).
@@ -69,3 +70,37 @@ export const blocksView = (bl) =>
     if (b.h) return { kind: "h", text: b.h };
     return { kind: "p", text: b.p || "" };
   });
+
+// ── The live header height ───────────────────────────────────────────
+// `--skn-header-h` is a fixed 82px, but the real fixed header is 78px, or
+// 118px under the announcement bar (72/112px on phones). The guide's sticky
+// side list and the section-change scroll both need the REAL figure, or the
+// list's top slides under the header (seen on Ireland, 2026-12-10). Read
+// it off `.skn-spacer`, the element that holds content below the header.
+export const liveHeaderH = () => {
+  const el = typeof document !== "undefined" && document.querySelector(".skn-spacer");
+  return el ? el.getBoundingClientRect().height : 82;
+};
+export function useLiveHeaderH() {
+  const [h, setH] = useStateH(82);
+  useEffectH(() => {
+    const el = document.querySelector(".skn-spacer");
+    const read = () => setH(liveHeaderH());
+    read();
+    if (!el || typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", read);
+      return () => window.removeEventListener("resize", read);
+    }
+    const ro = new ResizeObserver(read);   // also fires when the bar is dismissed
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return h;
+}
+
+/** Bring the top of `el` to just under the fixed header (instead of the page top). */
+export function scrollToUnderHeader(el) {
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - liveHeaderH() - 12;
+  try { window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } catch { window.scrollTo(0, Math.max(0, y)); }
+}

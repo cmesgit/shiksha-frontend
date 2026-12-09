@@ -21,7 +21,7 @@ import CounsellingShell from "./CounsellingShell";
 import AbroadNav from "./AbroadNav";
 import AdmissionHelpModal from "./AdmissionHelpModal";
 import useCounsellorCtaAction from "./useCounsellorCtaAction";
-import { loadGuideIndex, guidePath, GUIDE_BASE, blocksView } from "./abroadGuide";
+import { loadGuideIndex, guidePath, GUIDE_BASE, blocksView, useLiveHeaderH } from "./abroadGuide";
 
 const COUNTRIES = "/admission/abroad/countries";
 
@@ -34,6 +34,7 @@ const getJson = (path) =>
 export default function AbroadGuidePage() {
   const params = useParams();
   const navigate = useNavigate();
+  const headerH = useLiveHeaderH();
   const [index, setIndex] = useState(null);
   const [phases, setPhases] = useState({}); // n → phase-n.json
   const [p12s, setP12s] = useState({});     // file → p12/<i>.json
@@ -110,7 +111,7 @@ export default function AbroadGuidePage() {
         <p className="abg-sub">{`${gSecs.length} sections · section ${gi + 1} of ${gSecs.length}`}</p>
       </header>
 
-      <div className="abg-wrap">
+      <div className="abg-wrap" style={{ "--abg-top": `${headerH}px` }}>
         <nav aria-label="Guide phases" className="abg-side">
           {GI.map((p) => {
             const on = p.n === gp.n;

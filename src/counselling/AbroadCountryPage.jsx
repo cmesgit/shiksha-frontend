@@ -25,8 +25,8 @@
 // The older notes — three fact cards "not published yet", and an "In this
 // guide" that linked to a CMS chapter — described the CMS-era page.
 
-import React, { useEffect, useMemo, useState } from "react";
-import { blocksView, loadCountryGuide, loadCountryIndex } from "./abroadGuide";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { blocksView, loadCountryGuide, loadCountryIndex, scrollToUnderHeader, useLiveHeaderH } from "./abroadGuide";
 import useCounsellorCtaAction from "./useCounsellorCtaAction";
 import { Link, Navigate, useParams } from "react-router-dom";
 import CounsellingShell from "./CounsellingShell";
@@ -78,6 +78,8 @@ export default function AbroadCountryPage() {
   // guide for a frame and needs no reset inside the effect.
   const [loaded, setLoaded] = useState({});   // slug → {board, guide}
   const [secBySlug, setSecBySlug] = useState({});
+  const guideRef = useRef(null);
+  const headerH = useLiveHeaderH();
 
   useEffect(() => {
     if (!slug || loaded[slug]) return undefined;
@@ -120,13 +122,17 @@ export default function AbroadCountryPage() {
   const rankLabel = (r) =>
     !r.ranked ? "NR" : `${tiedRanks.get(r.qsRank) > 1 ? "=" : "#"}${r.qsRank}`;
 
-  // board ct.secNav / goSec: one section open at a time, scroll to top.
+  // board ct.secNav / goSec: one section open at a time. The board scrolls to
+  // the page top, which in its own frame is the guide; here the hero, facts
+  // and university list sit above it (~860px on Ireland), so a section click
+  // landed out of sight and read as "nothing happened". Bring the guide's top
+  // under the header instead.
   const secs = (guide && guide.sections) || [];
   const ci = Math.min(sec, Math.max(0, secs.length - 1));
   const cur = secs[ci];
   const goSec = (i) => {
     setSecBySlug((m) => ({ ...m, [slug]: i }));
-    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch { /* old browsers */ }
+    scrollToUnderHeader(guideRef.current);
   };
 
   return (
@@ -199,7 +205,7 @@ export default function AbroadCountryPage() {
       {/* IN THIS GUIDE — the board's COUNTRY view, from countries/<slug>.json. */}
       {!guide && <div className="abg-skel abc-guide-skel" />}
       {guide && secs.length > 0 && (
-        <div className="abg-wrap">
+        <div className="abg-wrap" ref={guideRef} style={{ "--abg-top": `${headerH}px` }}>
           <nav aria-label="Guide sections" className="abg-side abc-side">
             <h2 className="abc-side-h">In this guide</h2>
             <div className="abc-side-list">
