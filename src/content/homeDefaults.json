@@ -1,12 +1,12 @@
 {
   "hero": {
-    "eyebrow": "Live classes · Class 8–12 · CBSE & MBSE",
-    "heading": "Empowerment\nThrough",
-    "heading_secondary": "Education.",
-    "subhead": "Start learning right where you are.",
+    "eyebrow": "Empowerment Through Education",
+    "heading": "Empowering Students Through",
+    "heading_secondary": "Better Learning.",
+    "subhead": "ShikshaCom combines quality education, expert mentorship, collaborative learning, and trusted resources to help every student reach their academic goals.",
     "cta_primary_label": "Explore Courses",
     "cta_primary_href": "/courses",
-    "cta_secondary_label": "Find a Teacher",
+    "cta_secondary_label": "Book a Tutor",
     "cta_secondary_href": "/skill/browse"
   },
   "cta": {
@@ -31,8 +31,8 @@
   },
   "resources": {
     "eyebrow": "Resources & Support",
-    "heading": "More on ShikshaCom",
-    "subhead": "For teachers, partners and life after class"
+    "heading": "Beyond the classroom",
+    "subhead": "Extra resources, guidance and opportunities to support students throughout their academic journey."
   },
   "teachers_students": {
     "eyebrow": "Teachers & Students",
@@ -125,12 +125,5 @@
     "cta_primary_href": "/courses",
     "cta_secondary_label": "Create free account",
     "cta_secondary_href": "/register"
-  },
-  "download_app": {
-    "eyebrow": "Mobile App",
-    "heading": "Take ShikshaCom with you",
-    "body": "Live classes, assignments, quizzes and expert sessions \u2014 the same account you already use here, now on your phone.",
-    "cta_primary_label": "Download for Android",
-    "cta_primary_href": "/download-app"
   }
 }
