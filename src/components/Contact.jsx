@@ -7,7 +7,7 @@ import { useHomeContent } from "../hooks/useHomeContent";
 import { sanitizeInline } from "../utils/sanitizeInline";
 import { submitContactMessage, subscribeNewsletter } from "../api/contentApi";
 import ScribbleIcon from "./icons/ScribbleIcon";
-import aizawlPhoto from "../assets/aizawl.jpeg";
+import aizawlPhoto from "../assets/aizawl.webp";
 import { REGISTERED_OFFICE_HTML } from "../config/org";
 
 /**

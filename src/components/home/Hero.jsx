@@ -5,11 +5,12 @@ import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
 import { PLAY_DEMO_EVENT } from "./DemoVideoButton";
 import ScribbleIcon from "../icons/ScribbleIcon";
-import heroPhoto from "../../assets/home/hero.jpg";
-import heroBg1 from "../../assets/home/hero-bg-1.jpg";
-import heroBg2 from "../../assets/home/hero-bg-2.jpg";
-import heroBg3 from "../../assets/home/hero-bg-3.jpg";
-import heroBg4 from "../../assets/home/hero-bg-4.jpg";
+import { isLiteConnection } from "../../utils/connection";
+import heroPhoto from "../../assets/home/hero.webp";
+import heroBg1 from "../../assets/home/hero-bg-1.webp";
+import heroBg2 from "../../assets/home/hero-bg-2.webp";
+import heroBg3 from "../../assets/home/hero-bg-3.webp";
+import heroBg4 from "../../assets/home/hero-bg-4.webp";
 import discoverExplore from "../../assets/home/discover-explore.webp";
 import discoverBlogs from "../../assets/home/discover-blogs.webp";
 import discoverQuiz from "../../assets/home/discover-quiz.webp";
@@ -386,6 +387,9 @@ const css = `.sh-hero{
 @media (max-width:380px){
   .sh-cta-row .sh-btn{width:100%;min-width:0}
 }
+/* Data Saver / 2G: one still photo, no crossfade (see isLiteConnection). Same
+   look as the reduced-motion rule below. */
+.sh-hero-bg--still img{animation:none;opacity:.55}
 @media (prefers-reduced-motion:reduce){
   .sh-hero *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .sh-rise{opacity:1!important;transform:none!important}
@@ -437,16 +441,22 @@ export default function Hero() {
       + `${(demo.title || "demo").toLowerCase()}`
     : "";
 
+  /* On Data Saver or a 2G-class link, the three extra backdrop photos (~280 KB)
+     are pure decoration — and `loading="lazy"` does not save them, because
+     they are stacked inside the viewport. Render only the first, still. */
+  const [lite] = useState(isLiteConnection);
+  const bgPhotos = lite ? HERO_BG_PHOTOS.slice(0, 1) : HERO_BG_PHOTOS;
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <section className="sh-hero" aria-labelledby="sh-hero-title">
         <div
-          className="sh-hero-bg"
+          className={lite ? "sh-hero-bg sh-hero-bg--still" : "sh-hero-bg"}
           aria-hidden="true"
-          style={{ "--n": HERO_BG_PHOTOS.length, "--dur": `${HERO_BG_SECONDS}s` }}
+          style={{ "--n": bgPhotos.length, "--dur": `${HERO_BG_SECONDS}s` }}
         >
-          {HERO_BG_PHOTOS.map((src, i) => (
+          {bgPhotos.map((src, i) => (
             <img
               key={src}
               src={src}

@@ -4,7 +4,7 @@ import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
 import ScribbleIcon from "../icons/ScribbleIcon";
 import { sanitizeInline } from "../../utils/sanitizeInline";
-import whyPhoto from "../../assets/lecture-hall-sunrise.jpeg";
+import whyPhoto from "../../assets/lecture-hall-sunrise.webp";
 
 /* Section-scoped styles, ported from the design handoff's WhyChooseShiksha.jsx —
    shared tokens (--coral, --violet, --green, etc.) come from ShikshaHome.css,
@@ -320,6 +320,8 @@ export default function WhyChooseShiksha({ compact = false }) {
                       the default sunlit-lecture-hall photo (whyPhoto). */}
                   <img
                     className="why-photo"
+                    loading="lazy"
+                    decoding="async"
                     src={homeField("why_choose", block, "img") || whyPhoto}
                     alt=""
                   />

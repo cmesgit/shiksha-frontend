@@ -7,8 +7,8 @@ import { sanitizeInline } from "../utils/sanitizeInline";
 import { EcoIllustration } from "./about/aboutArt";
 import { ICONS, icon } from "./about/aboutIcons";
 import ScribbleIcon from "./icons/ScribbleIcon";
-import visionPhoto from "../assets/classroom-sunlit.jpeg";
-import valuesPhoto from "../assets/classroom-board.jpeg";
+import visionPhoto from "../assets/classroom-sunlit.webp";
+import valuesPhoto from "../assets/classroom-board.webp";
 
 /**
  * ShikshaCom — About Us.

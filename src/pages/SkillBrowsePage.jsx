@@ -34,7 +34,7 @@ import {
 } from "../api/skillApi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import skillHeroPhoto from "../assets/skill-classroom.jpeg";
+import skillHeroPhoto from "../assets/skill-classroom.webp";
 import SkillFilters from "../components/skill/SkillFilters";
 import TeacherCard from "../components/skill/TeacherCard";
 import IntroVideoModal from "../components/skill/IntroVideoModal";

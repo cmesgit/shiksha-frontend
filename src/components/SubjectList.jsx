@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ScribbleIcon from './icons/ScribbleIcon';
 import PageBack from './PageBack';
 import { resolveCourseVideo } from '../utils/courseVideo';
-import coverPlaceholder from '../assets/course-cover-placeholder.png';
+import coverPlaceholder from '../assets/course-cover-placeholder.webp';
 import { getPublicCatalog } from '../api/coursesApi';
 
 import '../css/SubjectList.css';

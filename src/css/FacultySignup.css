@@ -18,7 +18,7 @@
  * viewport, so the page renders without the marketing <Page> chrome.
  */
 
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+/* Fonts: loaded once in index.html (see the note there). */
 
 .fs-root {
   --blue-900:#0b1f47; --blue-800:#12326b; --blue-700:#1d4a8f; --blue-600:#2454a6;

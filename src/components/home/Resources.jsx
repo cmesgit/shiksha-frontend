@@ -2,10 +2,10 @@ import { homeField, homeCollection } from "../../content/homeDisplay";
 import { useEffect, useRef } from "react";
 import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
-import t1 from "../../assets/home/resource-educators.jpg";
-import t2 from "../../assets/home/resource-collab.jpg";
-import t3 from "../../assets/home/resource-app.jpg";
-import t4 from "../../assets/home/resource-beyond.jpg";
+import t1 from "../../assets/home/resource-educators.webp";
+import t2 from "../../assets/home/resource-collab.webp";
+import t3 from "../../assets/home/resource-app.webp";
+import t4 from "../../assets/home/resource-beyond.webp";
 import skillDevThumb from "../../assets/home/resource-skilldev.svg";
 
 /* design_handoff_homepage_v5 §3.8 — a straight restyle of the section's
@@ -121,7 +121,7 @@ export default function Resources() {
                   to={c.cta_href || "#"}
                   key={c.id ?? i}
                 >
-                  <img className="res-thumb" src={thumb} alt="" />
+                  <img className="res-thumb" src={thumb} alt="" loading="lazy" decoding="async" />
                   <span className="res-copy">
                     {c.subtitle && <span className={`res-kicker ${kickerClass}`}>{c.subtitle}</span>}
                     <span className="res-title">{c.title}</span>
