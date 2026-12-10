@@ -164,7 +164,7 @@ export default function BrowseCategories() {
                         an uploaded photo could be any brightness. */}
                     {c.img ? (
                       <>
-                        <img className="cat-head-img" src={c.img} alt="" />
+                        <img className="cat-head-img" src={c.img} alt="" loading="lazy" decoding="async" />
                         <span className="cat-head-scrim" aria-hidden="true" />
                       </>
                     ) : null}

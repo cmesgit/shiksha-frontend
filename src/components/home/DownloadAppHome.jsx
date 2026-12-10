@@ -73,7 +73,7 @@ export default function DownloadAppHome() {
               </div>
               <div className="dlh-vis">
                 <div className="dlh-card">
-                  <img src="/app-download-qr.png" alt="QR code linking to the Shikshacom app download" />
+                  <img src="/app-download-qr.png" loading="lazy" decoding="async" alt="QR code linking to the Shikshacom app download" />
                   <div className="dlh-card-copy">
                     <b>Scan to install</b>
                     <p>Android only, direct download.</p>

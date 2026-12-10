@@ -2,7 +2,7 @@ import { homeCollection } from "../../content/homeDisplay";
 import { useHomeContent } from "../../hooks/useHomeContent";
 import CtaLink from "./CtaLink";
 import { sanitizeInline } from "../../utils/sanitizeInline";
-import learnerPhoto from "../../assets/home/learners.jpg";
+import learnerPhoto from "../../assets/home/learners.webp";
 import "./bandCard.css";
 
 /* design_handoff_homepage_v5 §3.3: the old symmetric "teach vs learn" duo
@@ -54,7 +54,7 @@ export default function TeachersStudents() {
       <section className="bc-sec lc-sec">
         <div className="bc-wrap">
           <article className="bc-card">
-            <img className="bc-photo" src={learnerPhoto} alt="Teacher presenting a lesson on a smart board" />
+            <img className="bc-photo" src={learnerPhoto} loading="lazy" decoding="async" alt="Teacher presenting a lesson on a smart board" />
             <div className="bc-mask">
               <span className="bc-cat">FOR LEARNERS</span>
               <h2 className="bc-title">{learner.title}</h2>

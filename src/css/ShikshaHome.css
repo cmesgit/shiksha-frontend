@@ -4,8 +4,7 @@
    per-section. Ported verbatim from the design handoff — including its
    duplicate `.badge` / keyframe rules — so the cascade order stays exactly
    what the design was authored and tested against. */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+/* Fonts: loaded once in index.html (see the note there). */
 :root{
     --coral:#0F9D6B; --coral-dark:#0B5B3E; --coral-soft:#E7F6EE;
     --ink:#0B2E20; --ink-2:#2B4237; --body:#5E7469;

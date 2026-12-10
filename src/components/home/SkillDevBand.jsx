@@ -1,11 +1,11 @@
 import CtaLink from "./CtaLink";
-import skillPhoto from "../../assets/it.jpeg";
+import skillPhoto from "../../assets/it.webp";
 import "./bandCard.css";
 
 /* design_handoff_homepage_v5 §3.4 — new section, key `skill_dev`.
    Static copy, not CMS-driven: "The band's copy is static in Phase 1-5
    (homeData.js). Making it CMS-editable is optional later work — don't
-   block on it." Reuses the existing src/assets/it.jpeg, which the handoff's
+   block on it." Reuses the existing src/assets/it.webp, which the handoff's
    own README confirms IS reference/assets/skilldev-learners.jpg, rather than
    importing a duplicate file.
 
@@ -29,7 +29,7 @@ export default function SkillDevBand() {
       <section className="bc-sec sdb-sec">
         <div className="bc-wrap">
           <article className="bc-card is-flipped">
-            <img className="bc-photo" src={skillPhoto} alt="Learners practising a skill together at a ShikshaCom centre" />
+            <img className="bc-photo" src={skillPhoto} loading="lazy" decoding="async" alt="Learners practising a skill together at a ShikshaCom centre" />
             <div className="bc-mask">
               <span className="bc-cat">SKILL DEV · BEYOND THE SYLLABUS</span>
               <h2 className="bc-title">Learn a skill from someone who does it</h2>

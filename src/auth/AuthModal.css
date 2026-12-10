@@ -4,7 +4,7 @@
    (theme.css --sk-green family); they are restated locally because the
    popup is portalled to <body> and some pages (ExpertProfilePage, Skill
    Development) re-point --sk-green to orange. */
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+/* Fonts: loaded once in index.html (see the note there). */
 
 .sam-root,
 .sam-scope {

@@ -44,16 +44,23 @@
     <!-- ✅ Umami Analytics -->
     <script defer src="https://analytics.shikshacom.com/script.js" data-website-id="04fc97f7-06d2-4416-85c6-fa16427f97fc"></script>
 
-    <!-- Fonts -->
-    <!-- Poppins 500 and 800 are used by /about (.ap-eyebrow, .ap-scard__num,
-         .ap-init-head h3) and by several homepage sections. They used to arrive
-         only via ShikshaHome.css's @import, so any page that did not pull that
-         sheet in synthesised them from 400/700 instead. Declared here so the
-         weight range does not depend on which chunk happened to load. -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Fonts — ONE request for every family the site uses, loaded without
+         blocking the first paint. On a slow connection the page renders at
+         once in the system font and swaps to these when they arrive
+         (display=swap), instead of showing a blank screen while Google answers.
+         Plus Jakarta Sans and Inter used to arrive through @import lines in
+         AuthModal.css / ShikshaHome.css; an @import inside the main stylesheet
+         made the browser wait for HTML -> CSS -> font CSS -> font files one
+         after another. Do not add @import url(fonts.googleapis…) to src/ CSS:
+         add the family here instead.
+         Poppins 500 and 800 are used by /about and several homepage sections,
+         which is why the full weight range is listed. Font Awesome used to be
+         loaded here too; nothing on the site used it, so it is gone. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"></noscript>
   </head>
 
   <body>

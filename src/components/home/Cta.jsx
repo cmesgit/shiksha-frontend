@@ -5,7 +5,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import CtaLink from "./CtaLink";
 import ScribbleIcon from "../icons/ScribbleIcon";
 import { sanitizeInline } from "../../utils/sanitizeInline";
-import ctaBg from "../../assets/home/cta_bg.jpg";
+import ctaBg from "../../assets/home/cta_bg.webp";
 
 /* design_handoff_homepage_v5 §3.9 — new layout (photo-under-overlay card,
    copy left / buttons right), so new --sk-* classes rather than restyling
@@ -87,7 +87,7 @@ export default function Cta() {
         <section className="cta2-sec">
           <div className="cta2-wrap">
             <div className="cta2 rv">
-              <img className="cta2-bg" src={ctaBg} alt="" />
+              <img className="cta2-bg" src={ctaBg} alt="" loading="lazy" decoding="async" />
               <div className="cta2-in">
                 <div className="cta2-copy">
                   {eyebrow && <span className="cta2-kicker">{eyebrow}</span>}
