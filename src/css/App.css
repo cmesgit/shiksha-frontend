@@ -1,4 +1,4 @@
-/* ===== ROOT APP STYLES ===== */
+/* ===== root app styles ===== */
 
 .app {
   margin: 0;
@@ -20,7 +20,7 @@
   background-color: #ffffff;
 }
 
-/* ===== HOME PAGE PC-SCALE FIX ===== */
+/* ===== home page pc-scale fix ===== */
 
 .home-scale-wrapper {
   transform-origin: top center;

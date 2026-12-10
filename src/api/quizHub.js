@@ -21,7 +21,7 @@
  * a stale cookie is treated as a guest instead of getting a 401 on a public
  * endpoint.
  *
- * ── The normalisers at the bottom are load-bearing ──────────────────────────
+ * ── The normalisers at the bottom are essential ──────────────────────────
  * The page was ported from a design whose fixtures used `{q, o[], a, e, t}`
  * per question. Rather than rewrite ~1,200 lines of JSX to speak the API's
  * shape, the server payload is mapped INTO that shape here. `a` (the correct

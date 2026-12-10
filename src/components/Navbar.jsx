@@ -17,7 +17,7 @@ import { HashLink } from "react-router-hash-link";
 import ScribbleIcon from "./icons/ScribbleIcon";
 
 import { useAuth } from "../contexts/AuthContext";
-import { APP_URL, TEACHER_URL, TEACHER_DASHBOARD_URL } from "../config/urls";
+import { APP_URL, TEACHER_URL, TEACHER_DASHBOARD_URL, TEACHER_COUNSELLOR_URL } from "../config/urls";
 import ProfileSwitcher from "../shared/ProfileSwitcher";
 import { safeReturnPath } from "../auth/returnTo";
 import NotificationBell from "./NotificationBell";
@@ -542,7 +542,7 @@ const readDismissedAnnouncements = () => {
 const SIGNED_IN_HINT_KEY = "sk-was-signed-in";
 
 const Navbar = () => {
-  const { isAuthenticated, user, loading, isTeacherContext } = useAuth();
+  const { isAuthenticated, user, loading, isTeacherContext, hasRole } = useAuth();
   // Auth bootstrap for a logged-out visitor is two round trips (/me/ 401,
   // then a refresh 401), and the account area used to render nothing until
   // both landed — Log in/Sign up popped in late on every page load. Most
@@ -834,6 +834,28 @@ const Navbar = () => {
     }
   };
 
+  const accountActions = [
+    {
+      label: "Dashboard",
+      icon: <ScribbleIcon name="dashboard" size={17} />,
+      // Delegate, don't re-implement. This used to inline
+      // `isTeacherContext ? TEACHER_DASHBOARD_URL : APP_URL`, which sent a
+      // TEACHER browsing in learner context — the default landing state — to
+      // APP_URL, i.e. the Learn app. Wrong destination for a control labelled
+      // "Dashboard", and a duplicate of the Learn pill this same menu already
+      // renders via learnUrl. handleDashboard sends that case to /pick-profile.
+      onClick: handleDashboard,
+    },
+    // An approved counsellor (the COUNSELOR role is granted on approval) had
+    // no way back to the counsellor console from this site: nothing linked to
+    // /teacher/counsellor, so after signing in they landed as a learner.
+    ...(hasRole?.("COUNSELOR") ? [{
+      label: "Counsellor console",
+      icon: <ScribbleIcon name="users" size={17} />,
+      onClick: () => { window.location.href = TEACHER_COUNSELLOR_URL; },
+    }] : []),
+  ];
+
   const rememberCounsellingReturn = () => {
     const target = safeReturnPath(location.pathname + location.search);
     if (!target || !/^\/counselling(?:\/|$)/.test(location.pathname)) return;
@@ -1018,21 +1040,7 @@ const Navbar = () => {
                     teacherSignupUrl="/become-a-teacher"
                     learnUrl={APP_URL}
                     teachUrl={TEACHER_URL}
-                    quickActions={[
-                      {
-                        label: "Dashboard",
-                        icon: <ScribbleIcon name="dashboard" size={17} />,
-                        // Delegate, don't re-implement. This used to inline
-                        // `isTeacherContext ? TEACHER_DASHBOARD_URL : APP_URL`,
-                        // which sent a TEACHER browsing in learner context —
-                        // the default landing state — to APP_URL, i.e. the
-                        // Learn app. Wrong destination for a control labelled
-                        // "Dashboard", and a duplicate of the Learn pill this
-                        // same menu already renders via learnUrl.
-                        // handleDashboard sends that case to /pick-profile.
-                        onClick: handleDashboard,
-                      },
-                    ]}
+                    quickActions={accountActions}
                   />
                 </div>
               ) : (
@@ -1202,6 +1210,9 @@ const Navbar = () => {
           <Link to="/become-faculty?track=skill" className="skn-mlink skn-strong" onClick={closeAll}>
             <span>Teach on Skill Dev</span>
           </Link>
+          <Link to="/become-faculty?track=counsellor" className="skn-mlink skn-strong" onClick={closeAll}>
+            <span>Become a Counsellor</span>
+          </Link>
         </div>
 
         <div className="skn-drawer-cta">
@@ -1220,21 +1231,7 @@ const Navbar = () => {
                     teacherSignupUrl="/become-a-teacher"
                     learnUrl={APP_URL}
                     teachUrl={TEACHER_URL}
-                    quickActions={[
-                      {
-                        label: "Dashboard",
-                        icon: <ScribbleIcon name="dashboard" size={17} />,
-                        // Delegate, don't re-implement. This used to inline
-                        // `isTeacherContext ? TEACHER_DASHBOARD_URL : APP_URL`,
-                        // which sent a TEACHER browsing in learner context —
-                        // the default landing state — to APP_URL, i.e. the
-                        // Learn app. Wrong destination for a control labelled
-                        // "Dashboard", and a duplicate of the Learn pill this
-                        // same menu already renders via learnUrl.
-                        // handleDashboard sends that case to /pick-profile.
-                        onClick: handleDashboard,
-                      },
-                    ]}
+                    quickActions={accountActions}
                   />
                 </div>
                 <button

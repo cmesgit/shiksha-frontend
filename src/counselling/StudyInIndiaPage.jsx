@@ -7,7 +7,7 @@
 // ("Career Counselling project" → "Career Counselling v3"), transcribed in
 // full to docs/STUDY_IN_INDIA_BOARD.md on 2026-11-18.
 //
-// 🔴 That file is the spec of record. The design project is DELETED on
+// Note: That file is the spec of record. The design project is DELETED on
 // 2026-12-14; after that the board cannot be re-read. Change this screen
 // against the transcription, not against memory of the picture.
 //

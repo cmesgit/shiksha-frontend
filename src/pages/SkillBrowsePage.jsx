@@ -102,8 +102,8 @@ function useHeaderOffset(rootRef) {
 /**
  * Reveal-on-scroll.
  *
- * ⚠ The revealed flag is a DATA ATTRIBUTE, not a class, and that is
- * load-bearing. React owns `className` on these nodes and rewrites it whenever
+ * Note: The revealed flag is a DATA ATTRIBUTE, not a class, and that is
+ * essential. React owns `className` on these nodes and rewrites it whenever
  * its value changes, which wipes anything added imperatively. This page
  * re-renders its cards on every filter, sort and page change, and the FAQ
  * rewrites its own class on each toggle — a class-based flag would vanish and
@@ -167,7 +167,7 @@ function CtaLink({ href, className, children }) {
 /**
  * One FAQ row.
  *
- * ⚠ The stylesheet only ever declares `.sk-qa__a { max-height: 0 }` — there is
+ * Note: The stylesheet only ever declares `.sk-qa__a { max-height: 0 }` — there is
  * NO rule that opens the panel. The handoff drives it imperatively
  * (`panel.style.maxHeight = panel.scrollHeight + "px"`), so a port that just
  * toggles the class rotates the "+" into an "×" and expands nothing: the
@@ -762,7 +762,7 @@ export default function SkillBrowsePage() {
           </div>
         </section>
 
-        {/* ========================== 4 · HOW IT WORKS ========================== */}
+        {/* ========================== 4 · how it works ========================== */}
         <section className="sk-sec" id="sk-how">
           <div className="sk-wrap">
             <div className="sk-head sk-rv">
@@ -839,7 +839,7 @@ export default function SkillBrowsePage() {
                          ProtectedRoute — a signed-out visitor clicking it was
                          bounced to /login with no explanation. The intro page
                          works signed in or out and routes to the right door.
-                         ⚠ The CMS row may still hold the old URL; check
+                         Note: The CMS row may still hold the old URL; check
                          skill/marketing/'s teach_banner.cta_url on the live
                          site, since it overrides this fallback. */
                       href={teachBanner?.cta_url || "/become-faculty?track=skill"}

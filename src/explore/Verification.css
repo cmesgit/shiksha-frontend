@@ -6,14 +6,14 @@
    Everything is scoped under .vf (page) or .vf-pill / .vf-prompt (the bits
    that ride on Explore cards), so it never touches the rest of the app.
 
-   ⚠ Colours resolve through Explore's own tokens — --forest, --teal, --ink,
+   Note: Colours resolve through Explore's own tokens — --forest, --teal, --ink,
    --muted, --line, declared on .exp in Explore.css. This file re-declares
    them on .vf because the Verify page is a sibling of .exp, not a child of
    it, so it is outside that cascade. The three state tints are new and have
    no token in Explore.css; they are declared here, once, as --vf-* and used
    by name everywhere below rather than as literals.
 
-   ⚠ Vertical padding longhands, never the `padding` shorthand, on anything
+   Note: Vertical padding longhands, never the `padding` shorthand, on anything
    that also carries .exp-wrap — that class sets `padding: 0 24px` at equal
    specificity, and a shorthand here silently wipes the page gutter. This bit
    this module once already; see the note on .exp-docpage in Explore.css.

@@ -16,7 +16,7 @@ export function CollectionsList() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
-  /* ⚠ A bare .then here meant any failed request left `cols` null and this
+  /* Note: A bare .then here meant any failed request left `cols` null and this
      rendered <Loading/> forever — an outage was indistinguishable from a slow
      connection, with nothing on screen ever saying so. Note the empty case is
      deliberately NOT the same thing: an empty array is a real answer ("no

@@ -5,7 +5,7 @@
 // uploads, who you're following and your own collections.
 // Spec: shiksha-backend/docs/EXPLORE_VERIFICATION.md §8.
 //
-// ⚠ This REPLACED a six-tab dashboard (Overview, Reading History, My Uploads,
+// Note: This REPLACED a six-tab dashboard (Overview, Reading History, My Uploads,
 // Saved, Following, Collections) on 2026-11-12, dropping Overview and Reading
 // History on purpose (DashboardPage.jsx is still on disk, unchanged, if those
 // are ever wanted back). My Uploads, Following and Collections are back as
@@ -38,7 +38,7 @@ export default function MyLibraryPage() {
   const { openAuth } = useAuthModal();
   const { isAuthenticated } = useAuth();
   const store = useExplore();
-  // ⚠ `saved`, NOT `lib.saved`. ExploreStore's context value SPREADS lib
+  // Note: `saved`, NOT `lib.saved`. ExploreStore's context value SPREADS lib
   // (`{...lib, isSaved, …}`), so there is no `lib` key to destructure. Reading
   // it gave `undefined`, `lib?.saved || []` swallowed that into `[]`, and
   // `load()` below short-circuited to `setDocs([])` — so this page showed
@@ -56,7 +56,7 @@ export default function MyLibraryPage() {
     if (!savedIds.length) { setDocs([]); setFailed(false); return; }
     getDocumentsByIds(savedIds)
       .then((rows) => { setDocs(rows || []); setFailed(false); })
-      /* ⚠ Not `setDocs([])`. An outage and an empty library look identical to
+      /* Note: Not `setDocs([])`. An outage and an empty library look identical to
          a reader otherwise, and "Nothing saved yet" is reassuring in a way a
          failed request should not be — the admin.js safe() lesson. */
       .catch(() => { setDocs(null); setFailed(true); });

@@ -3,13 +3,13 @@
  *
  * Runtime gate on `admission_abroad_enabled` for /admission/abroad.
  *
- * WHY A PUBLIC FLAG, not `feature_flags`: this is a logged-out marketing
+ * Why a public flag, not `feature_flags`: this is a logged-out marketing
  * page. A flag delivered on /accounts/me/ is absent for every visitor who
  * actually reaches it, so the gate would test green in every authenticated
  * session and be wide open in the one case that matters. It is read from
  * GET /api/public-config/, whose server-side allowlist names it explicitly.
  *
- * WHY IT SHIPS OFF: the 100-institution dataset behind the screen is cited
+ * Why it ships off: the 100-institution dataset behind the screen is cited
  * and dated (QS 2027, workbook prepared 14 Oct 2026), but the study-abroad
  * *guidance* around it is not finished — the country guides and phase index
  * come from a source document that still needs a human dedupe pass, and

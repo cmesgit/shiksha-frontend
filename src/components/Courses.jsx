@@ -215,7 +215,7 @@ const Courses = () => {
       if (cancelled) return;
       setActiveCourseLoading(false);
       if (!detail) {
-        /* ⚠ An unknown slug used to fall through here and quietly show the
+        /* Note: An unknown slug used to fall through here and quietly show the
            whole catalogue — the visitor's link looked like it "worked" while
            taking them somewhere else entirely.
            This route MATCHES, so the catch-all 404 (the other redirect call

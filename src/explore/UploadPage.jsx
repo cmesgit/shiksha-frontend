@@ -39,7 +39,7 @@ const uploadErrorText = (e) => {
   return detail || "The upload failed. Nothing has been lost; you can try again.";
 };
 
-/* ⚠ Returns the REAL extension. This used to know only the Office types and
+/* Note: Returns the REAL extension. This used to know only the Office types and
    `return "PDF"` for anything else, while ALLOWED_EXTS below lists ~45 — so a
    .png/.mp4/.zip was labelled "PDF" in the review list and posted as
    `filetype: "PDF"`. The server copies that onto the set's first
@@ -60,7 +60,7 @@ const extType = (name = "") => {
    a set carries SEVERAL — the spec's own example is tagged under both Civil
    Engineering and Sociology, and EITHER one qualifies a reviewer.
 
-   ⚠ This replaced a comma-separated free-text "Tags" field. The design
+   Note: This replaced a comma-separated free-text "Tags" field. The design
    removed that deliberately: the path IS the tag system now, because it is
    also what decides who may verify the set. A free-text tag cannot do that. */
 function TagPicker({ tree, tags, onAdd, onRemove }) {
@@ -195,7 +195,7 @@ export default function UploadPage() {
      feature is off, in which case the footnote is not shown anyway. */
   const [confirmationsNeeded, setConfirmationsNeeded] = useState(3);
   const [verifyOn, setVerifyOn] = useState(false);
-  /* ⚠ getOverview() is an IsAuthenticated endpoint and this effect runs
+  /* Note: getOverview() is an IsAuthenticated endpoint and this effect runs
      BEFORE the `if (!isAuthenticated)` return below — hooks always do. Signed
      out it 401'd, apiClient's interceptor tried a refresh, that 401'd too, and
      redirectToLogin() did `window.location.href = LOGIN_URL`. So on any box
@@ -241,12 +241,12 @@ export default function UploadPage() {
   // drag-and-drop path bypasses the input's `accept` entirely — so an
   // oversized or wrong-type file only failed after the upload, as a 400.
   /* shiksha-backend/docs/EXPLORE_VERIFICATION.md §7 — the widened rules.
-     ⚠ These MUST stay in step with config/upload_validation.py's
+     Note: These MUST stay in step with config/upload_validation.py's
      LIBRARY_EXTS / LIBRARY_MAX_MB. The server is the real boundary; this
      list exists so a member is told at pick time instead of after the whole
      upload finishes. A client list that is narrower than the server's reads
      as a broken picker; wider, as a random failure at the end. */
-  /* ⚠ 50, not the design's 200 — reverted by the owner 2026-11-13. Must
+  /* Note: 50, not the design's 200 — reverted by the owner 2026-11-13. Must
      match LIBRARY_MAX_MB in config/upload_validation.py; if this is the
      larger of the two, a member uploads for a minute and is refused at the
      end, which reads as a random failure rather than as a rule. */
@@ -321,7 +321,7 @@ export default function UploadPage() {
   const canPublish = files.length > 0 && form.title.trim() && tags.length > 0 && !busy;
 
   const publish = async () => {
-    // ⚠ This had no try/catch at all. Every reachable failure — 401, 403 for a
+    // Note: This had no try/catch at all. Every reachable failure — 401, 403 for a
     // banned uploader, 400 from validate_file, 429 from the documents_upload
     // throttle — left `busy` true forever, and `disabled={!form.title || busy}`
     // then locked the only button with no message shown anywhere. The user's

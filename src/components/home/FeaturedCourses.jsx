@@ -124,7 +124,7 @@ export default function FeaturedCourses() {
   const rootRef = useRef(null);
   const gridRef = useRef(null);
   // True once the rail is wider than its viewport and motion is allowed —
-  // only then is the card set rendered twice for the seamless loop.
+  // only then is the card set rendered twice for the smooth loop.
   const [looping, setLooping] = useState(false);
   const navigate = useNavigate();
   const { block } = useHomeContent("featured_courses");

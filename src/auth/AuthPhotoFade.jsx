@@ -6,7 +6,7 @@ import "./AuthPhotoFade.css";
    AuthPhotoFade — a slow crossfade of real photos for the sign-up panel,
    in place of the drawn AuthArt scene.
 
-   WHERE THE PHOTOS COME FROM
+   Where the photos come from
    The public course catalogue's thumbnails (Course.thumbnail on Bunny) —
    real study photos that an admin already manages in the CMS, so nothing is
    hard-coded here and a new course picture shows up without a deploy.

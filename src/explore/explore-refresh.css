@@ -11,7 +11,7 @@
 /* Values come from the sitewide --sk-* tokens (css/theme.css) so Explore is
    the same green as the homepage rather than a near-miss of it.
 
-   🔴 --hl-display and --hl-sans used to name 'Plus Jakarta Sans' and 'Inter'.
+   Note: --hl-display and --hl-sans used to name 'Plus Jakarta Sans' and 'Inter'.
    index.html loads NEITHER — only Poppins and Montserrat — so every heading
    and every line of body text on Explore fell back to system-ui for anyone
    without those fonts installed. Measured with canvas measureText, not
@@ -45,7 +45,7 @@ html .exp button,html .exp input,html .exp select,html .exp textarea{font-family
 
 /* ---------- type ---------- */
 html .exp h1, html .exp h2, html .exp h3 { font-family: var(--hl-display); color: var(--ink); letter-spacing: -.02em; }
-/* ⚠ The blanket rule above is `html .exp h3` — specificity (0,1,2) — so it
+/* Note: The blanket rule above is `html .exp h3` — specificity (0,1,2) — so it
    also beats Explore.css's `.exp-col h3 { color:#fff }` and
    `.exp-authbanner h1 { color:#fff }`, which are only (0,1,1). Those two sit
    on DARK gradients, so every one of them rendered --ink on near-black:

@@ -134,7 +134,7 @@ const asPairs = (served, fallback) =>
    Back — dropped every answer and returned to step 1. Re-typing all of it is
    the single most annoying thing about applying.
 
-   DELIBERATELY NOT PERSISTED:
+   Deliberately not persisted:
    - the password / confirm fields. Never write a credential to disk.
    - `id_number` (Aadhaar/PAN/etc). A government identifier sitting in
      localStorage on a shared or family device is exactly the kind of thing
@@ -329,7 +329,7 @@ export default function FacultySignup({
     currently_employed: false, current_institution: "", current_position: "",
     govt_id_type: "", id_number: "",
     // Spread last so a restored draft wins — but `id_number` is never in the
-    // draft (see the DELIBERATELY NOT PERSISTED note above), so it stays "".
+    // draft (see the deliberately not persisted note above), so it stays "".
     ...(draft?.f || {}),
   }));
   const set = (k) => (e) => { setError(""); setF((p) => ({ ...p, [k]: e.target.value })); };
@@ -927,7 +927,7 @@ export default function FacultySignup({
           </div>
           )}
 
-          {/* ── STEP 2: TEACHING PROFILE ── */}
+          {/* ── step 2: teaching profile ── */}
           <div className={`fs-screen ${step === 2 ? "fs-active" : ""}`}>
             <div className="fs-form-header">
               <div className="fs-form-eyebrow">Step {dispNum(2)} of {totalSteps}</div>
@@ -1167,7 +1167,7 @@ export default function FacultySignup({
             </div>
           </div>
 
-          {/* ── STEP 3: AGREEMENT LETTER ── */}
+          {/* ── step 3: agreement letter ── */}
           <div className={`fs-screen ${step === 3 ? "fs-active" : ""}`}>
             <div className="fs-form-header">
               <div className="fs-form-eyebrow">Step {dispNum(3)} of {totalSteps}</div>
@@ -1294,7 +1294,7 @@ export default function FacultySignup({
             </div>
           </div>
 
-          {/* ── STEP 4: VERIFY EMAIL ── */}
+          {/* ── step 4: verify email ── */}
           <div className={`fs-screen ${step === 4 ? "fs-active" : ""}`}>
             <div className="fs-verify-card">
               <div className="fs-verify-icon"><Mail /></div>

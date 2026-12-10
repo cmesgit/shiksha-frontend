@@ -15,7 +15,7 @@
 //   * Fee PERIODS are not interchangeable (per semester / quarter / credit /
 //     course / year / full programme all occur). Never annualise or compare
 //     these numerically; feeDetail carries its own caveats.
-//   * subjects are MAIN POSTGRADUATE AREAS, not a course catalogue. The
+//   * subjects are main postgraduate areas, not a course catalogue. The
 //     source is explicit that it is "not a complete individual degree,
 //     module or intake inventory".
 //

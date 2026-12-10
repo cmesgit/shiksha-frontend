@@ -9,7 +9,7 @@ import "./bandCard.css";
    own README confirms IS reference/assets/skilldev-learners.jpg, rather than
    importing a duplicate file.
 
-   ⚠ The reference copy says "verified experts" — do not ship that. Skill Dev
+   Note: The reference copy says "verified experts" — do not ship that. Skill Dev
    has no qualification check or admin review (SkillIntro.jsx's own FAQ says
    so explicitly), so this uses "independent experts" instead.
 

@@ -38,7 +38,7 @@
    AdmissionAbroadPage ("Admission abroad") and AdmissionIndiaPage
    ("...admission in India"), and neither of those boards has a highlight.
 
-   box-decoration-break: clone is load-bearing. The phrase wraps across two
+   box-decoration-break: clone is essential. The phrase wraps across two
    lines; without it the band paints as one box spanning both, leaving a
    stripe through the gap and no stroke under the second line. */
 .sc-mark {
@@ -720,7 +720,7 @@
 .ab-rank.banded { font-size: 12px; font-weight: 700; color: #8a6a3a; letter-spacing: -.1px; }
 
 /* Cross-link between the two India directories. They read different NIRF
-   tables, so the note under the link is load-bearing, not decoration. */
+   tables, so the note under the link is essential, not decoration. */
 .ai-switch {
   margin: 18px 0 0; padding: 14px 16px; border-radius: 12px;
   background: #ebf5e8; border: 1px solid rgba(18,80,39,.12);
@@ -954,7 +954,7 @@
 .sc-spark-mini:hover { border-color: #125027; transform: translateY(-1px) }
 .sc-spark-mini-ic { flex: none; width: 30px; height: 30px; border-radius: 8px; background: #ebf5e8; color: #125027; display: flex; align-items: center; justify-content: center; font-size: 14px }
 .sc-spark-mini-b { flex: 1; min-width: 0 }
-/* `display: block` is load-bearing, not cosmetic: these are <span>s nested
+/* `display: block` is essential, not cosmetic: these are <span>s nested
    inside an <a> (a <div> there would be invalid HTML), so without it they
    lay out inline and render as "Play Spark FinderA 2-minute tap quiz…" on
    one line, with the margin-top silently ignored. */
@@ -1138,7 +1138,7 @@ a.sc-explore-card:hover { box-shadow: 0 12px 28px -20px rgba(14,28,15,.2); trans
    solid dark-green bar down its left edge — not as bare text on the section
    tint. Confirmed by zooming the artboard: the bar's top corner follows the
    card's radius, so it is a left border on the card, not a separate rule.
-   ⚠ The radius, bar width and padding below are matched by eye. The board
+   Note: The radius, bar width and padding below are matched by eye. The board
    renders in a cross-origin iframe at a scale that is not 1:1 with CSS px,
    its zoom caps near 1.2x, and the artifact's file bytes are not fetchable
    (only the manifest is) — so these are the file's existing card vocabulary,
@@ -1147,7 +1147,7 @@ a.sc-explore-card:hover { box-shadow: 0 12px 28px -20px rgba(14,28,15,.2); trans
   background: #fff; border: 1px solid rgba(18,45,30,.08); border-left: 5px solid #125027;
   border-radius: 14px; padding: 24px 26px }
 
-/* 🔴 .sii-head is SHARED with StudyAbroadPage. The card treatment above was
+/* Note: .sii-head is SHARED with StudyAbroadPage. The card treatment above was
    added for the Study in India board match and silently landed on
    /counselling/abroad too — carded hero, green bar, still on the old tint,
    because only the India page had been switched to sc-page--plain. These two
@@ -1332,8 +1332,8 @@ a.sc-explore-card:hover { box-shadow: 0 12px 28px -20px rgba(14,28,15,.2); trans
  * tinted stats band and a real ranking TABLE that the directory does not
  * have. Sharing them would have meant one set of rules serving two layouts.
  *
- * 🔴 Every interactive card here is an <a>. `text-decoration: none` is
- * therefore load-bearing, not cosmetic — the facet cards and ranking rows
+ * Note: Every interactive card here is an <a>. `text-decoration: none` is
+ * therefore essential, not cosmetic — the facet cards and ranking rows
  * shipped UNDERLINED when they were converted from <button> to <Link> in
  * the Home/Universities split.
  * ───────────────────────────────────────────────────────────────────────── */
@@ -2125,7 +2125,7 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
 .sc-page--bare .sc-h1 { font-weight: 800; letter-spacing: -1.1px; font-size: clamp(30px, 4.1vw, 50px) }
 .sc-page--bare .sc-herowrap .sc-h1 { font-size: clamp(30px, 4.1vw, 50px) }
 
-/* 🔴 MEASURED FROM THE BOARD, not guessed. Its hero divides as
+/* Note: Measured from the board, not guessed. Its hero divides as
    47.4% copy · 14.8% gap · 37.7% card. Ours was 54.3 · 3.1 · 42.6, which is
    why the headline wrapped "Let's map your" instead of breaking after
    "Let's" — a too-wide column, not a font difference.
@@ -2188,7 +2188,7 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
 .ccb.ccb .art .art-prog { top: var(--cf-header-h, 78px) }
 
 /* ── Admission Abroad · GUIDE (AbroadGuidePage) and the country page's
-   IN THIS GUIDE — the Admission Abroad board's GUIDE / COUNTRY views, its
+   In this guide — the Admission Abroad board's GUIDE / COUNTRY views, its
    own numbers (ab-prose, ab-skel, ab-guide-side/sel, ab-qa). Board data,
    not CMS (owner decision 2026-12-09). ───────────────────────────────── */
 .abg-hero { margin: 0 0 20px; padding: clamp(22px,3vw,30px) clamp(16px,3.5vw,28px); border: 1px solid rgba(18,45,30,.06); border-radius: 18px;
@@ -2236,7 +2236,7 @@ a.ab2-tr:hover { background: rgba(27,156,133,.04) }
 .abg-help { background: #125027; border-radius: 16px; padding: 20px 22px; color: #fff; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between }
 .abg-help span { font: 500 14px/1.55 'Poppins', sans-serif }
 .abg-help button { padding: 10px 20px; font: 700 13px 'Poppins', sans-serif; color: #125027; background: #fff; border: none; border-radius: 9px; cursor: pointer }
-/* country page: IN THIS GUIDE (board COUNTRY view) */
+/* country page: In this guide (board COUNTRY view) */
 .abc-guide-skel { height: 240px; margin-bottom: 16px }
 label.abc-sel { flex: none }
 /* Keeps the shared max-height + scroll: a 16–34 item list is taller than the

@@ -33,7 +33,7 @@ export default function NotFound() {
 
   /* Before telling anyone their link is dead, ask whether an admin has
      already fixed it.
-     ⚠ This is the ONLY place site redirects can fire. nginx serves
+     Note: This is the ONLY place site redirects can fire. nginx serves
      index.html for every unmatched path, so Django — and
      django.contrib.redirects with it — never sees the request. The SPA's
      catch-all is the first code that knows the URL failed.

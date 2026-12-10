@@ -26,7 +26,7 @@ import { REGISTERED_OFFICE_HTML } from "../config/org";
  * that) this page renders the new layout with the old copy. That is the wiring
  * working, not a bug. Same story as the /about redesign.
  *
- * THREE DELIBERATE DEPARTURES FROM THE HANDOFF
+ * Three deliberate departures from the handoff
  *
  * 1. **Both forms are real.** The handoff faked success in the browser and
  *    threw the message away — a visitor was told "we got it" while nobody ever
@@ -416,7 +416,7 @@ function useHeaderOffset(rootRef) {
  * changed React `key` makes React destroy and recreate the node. That exact bug
  * shipped on /about.
  *
- * ⚠ The revealed flag is a DATA ATTRIBUTE, not a class, and that is load-
+ * Note: The revealed flag is a DATA ATTRIBUTE, not a class, and that is load-
  * bearing. React owns `className` on these nodes and rewrites it whenever its
  * value changes — so a `.cp-in` added imperatively here is wiped the instant
  * anything re-renders the element with a different class string. The FAQ items

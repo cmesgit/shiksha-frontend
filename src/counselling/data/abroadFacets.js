@@ -17,7 +17,7 @@
 // grid of 12 numbers — is exactly how the previous pass shipped a browse
 // block that disagreed with the design without anyone noticing.
 //
-// ⚠ Matching all 12 totals does NOT prove the per-row assignment is
+// Note: Matching all 12 totals does NOT prove the per-row assignment is
 // identical to the board's. A handful of subjects were placed to reconcile
 // a total ("public health" under Social Sciences & Policy; "human factors"
 // and "surveying" each counted under two areas), and a different split

@@ -97,7 +97,7 @@ const BlogBody = ({ html, blocks, theme }) => {
     );
   }, [html, blocks, theme, hasBlocks]);
 
-  // Bumped by the iframe's own load event. THIS IS LOAD-BEARING: navigation
+  // Bumped by the iframe's own load event. This is essential: navigation
   // to the `about:srcdoc` document is asynchronous, so on a bare [srcDoc]
   // effect `contentDocument` is still the iframe's initial about:blank
   // document. It has a documentElement, so the guard below passed, and then

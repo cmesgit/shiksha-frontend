@@ -1,7 +1,7 @@
 // PLACEMENT: src/counselling/CounsellorPage.jsx   (landing/frontend app)
 //
 // Counsellor profile → book → confirmation. The markup is the v3 board's
-// COUNSELLOR PROFILE + BOOKING block, converted element for element and
+// Counsellor profile + booking block, converted element for element and
 // styled by ccBoard.css; the data is real:
 //   • slots come from GET /counselors/<id>/slots/ (already minus booked
 //     times). The backend re-validates on POST, so a raced slot returns 409
@@ -397,7 +397,7 @@ function CounsellorProfile({ id }) {
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "6px" }}>
                   <span style={{ font: "500 12px 'Poppins',sans-serif", color: "#8a9e82" }}>
-                    <span className="sc-interp">{`Online · ${c.session_duration_minutes} min · No charge`}</span>
+                    <span className="sc-interp">{`Online · ${c.session_duration_minutes} min`}</span>
                   </span>
                 </div>
               </div>

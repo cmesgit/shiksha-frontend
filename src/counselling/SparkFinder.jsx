@@ -7,7 +7,7 @@
 //   • 12 statements rated on a 3-point scale (Not me / A little / That's me,
 //     weighted 0/1/2), not 7 either-or taps. Weighting is what lets a
 //     lukewarm "a little" register without outvoting a real "that's me".
-//   • Scores land on EIGHT NAMED PERSONAS (SPARK_PERSONAS in careerVocab.js)
+//   • Scores land on eight named personas (SPARK_PERSONAS in careerVocab.js)
 //     rather than straight onto specialization names, so the result can be
 //     explained to the student instead of just silently applied.
 //   • There is a RESULT SCREEN. The old version saved and redirected without

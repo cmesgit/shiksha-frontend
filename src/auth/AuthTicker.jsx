@@ -16,7 +16,7 @@ import "./AuthTicker.css";
  * AuthShell is untouched apart from mounting these: "the form column, its
  * measure and the step animation are untouched."
  *
- * ⚠ Both read the flag through getPublicConfig (inside useTickerSlot), never
+ * Note: Both read the flag through getPublicConfig (inside useTickerSlot), never
  * feature_flags — these screens are pre-auth, so /accounts/me/ has not been
  * called and never will be. That is the whole reason Phase 0 put
  * live_ticker_enabled in PUBLIC_FLAGS.
@@ -132,7 +132,7 @@ export function AuthTickerCard({ slot, variant = "rotate" }) {
  * scheduling, status, revisions and the media library's delete guard for
  * free (README §5).
  *
- * ⚠ **No "Meet the mentors" link, deliberately (2026-09-10).** The design
+ * Note: **No "Meet the mentors" link, deliberately (2026-09-10).** The design
  * put one here pointing at `/about` — but `/about` has no mentors section
  * (its sections are hero / vision / mission / values / why-choose), so the
  * CTA led nowhere. A link that goes somewhere irrelevant is worse than no
@@ -140,7 +140,7 @@ export function AuthTickerCard({ slot, variant = "rotate" }) {
  * the photo, the name and the subject. Restore the link when `/about`
  * actually has people on it.
  *
- * ⚠ Manual only. It is NOT wired to TeacherProfile: no public endpoint
+ * Note: Manual only. It is NOT wired to TeacherProfile: no public endpoint
  * exposes teachers today, so feeding real staff here would newly publish real
  * people's names and photos on a pre-auth screen — a consent decision, not a
  * technical one.

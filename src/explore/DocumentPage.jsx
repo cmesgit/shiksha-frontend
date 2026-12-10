@@ -15,14 +15,14 @@
 //
 // Two behaviours here are deliberate and easy to undo by accident:
 //
-//  1. LIKES HAVE ONE SOURCE OF TRUTH. There are two like affordances on this
+//  1. Likes have one source of truth. There are two like affordances on this
 //     page on purpose — a count in the meta line under the title, and the
 //     button in the action rail. They used to be two independent components
 //     writing to the same endpoint with different payloads and different ideas
 //     of "liked", so clicking one never updated the other. Now the state lives
 //     here and both read it; only the rail button writes.
 //
-//  2. A VIEW IS RECORDED WHEN THE DOCUMENT IS ACTUALLY READ, not when this
+//  2. A view is recorded when the document is actually read, not when this
 //     route renders. Opening a card used to count as a view, which made the
 //     number meaningless. See recordRead() below for what counts.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -76,7 +76,7 @@ export default function DocumentPage() {
   // the reader loads or the user re-clicks Download.
   const viewRecorded = useRef(false);
 
-  /* ⚠ The .catch is what makes the two states below reachable. The backend
+  /* Note: The .catch is what makes the two states below reachable. The backend
      answers an unknown or removed document with get_object_or_404, so axios
      REJECTS; with a bare .then that rejection went nowhere, `data` stayed
      null, and this rendered a spinner forever. "Document not found" — the
@@ -315,7 +315,7 @@ export default function DocumentPage() {
             )}
 
             {/* shiksha-backend/docs/EXPLORE_VERIFICATION.md §8 — FILES.
-                ⚠ Not cosmetic. A set holds several files and the viewer and
+                Note: Not cosmetic. A set holds several files and the viewer and
                 the Download button both only ever point at the FIRST one, so
                 without this panel a set's second and third files are
                 unreachable from the page that is supposed to be about them. */}

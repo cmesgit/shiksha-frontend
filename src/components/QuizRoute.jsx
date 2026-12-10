@@ -11,11 +11,11 @@
  * promised a feature that has now shipped, so leaving it as the off-state
  * would have told visitors the hub was on its way while it was merely paused.
  *
- * WHY A SEPARATE COMPONENT rather than a conditional inside QuizHub: the hub
+ * Why a separate component rather than a conditional inside QuizHub: the hub
  * is a lazy chunk, and a visitor who cannot use it should not download it.
  * Branching inside the page would pull it into the bundle regardless.
  *
- * THE FLASH IS DELIBERATE, AND SO IS ITS DIRECTION. The flag arrives over the
+ * The flash is deliberate, and so is its direction. The flag arrives over the
  * network, so there is a moment where neither state can be drawn. Rendering
  * nothing for that moment is correct; rendering the notice optimistically
  * would flash "unavailable" at every visitor for a beat on a working site.

@@ -5,7 +5,7 @@ import AuthForm from "./AuthForm";
 /* ════════════════════════════════════════════════════════════════
    Register — account-first signup. ONE screen, three fields.
 
-   WHAT THIS REPLACES
+   What this replaces
    ──────────────────
    `Signup.jsx` opens by asking "are you a student or a teacher?" — a
    decision taken BEFORE the account exists, which is why every later

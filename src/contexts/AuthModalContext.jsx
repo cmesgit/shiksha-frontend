@@ -13,7 +13,7 @@ import { useAuth } from "./AuthContext";
        openAuth({ mode: "signup", reason: "enroll", subject: "Class 10 · CBSE",
                   next: "/courses?board=cbse&open=12" });
 
-   WHY THE PROVIDER SITS ABOVE <AuthLoader> (main.jsx)
+   Why the provider sits above <AuthLoader> (main.jsx)
    ───────────────────────────────────────────────────
    login() / signInWithGoogle() flip `loading` on while they re-bootstrap the
    session, and both AuthLoader and App swap their whole subtree for a
